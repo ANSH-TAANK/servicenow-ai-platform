@@ -47,3 +47,11 @@ CATEGORY = f"{TABLE_API}/sys_choice"
 # ============================================================
 
 APPROVAL_REQUEST = f"{TABLE_API}/x_2108899_servic_0_approval_request"
+
+# ============================================================
+# Incident Assignment Routing (Scripted REST API)
+# ============================================================
+
+INCIDENT_ASSIGNMENT_ROUTING = (
+    "/api/x_2108899_servic_0/incident_assignment_routing/resolve"
+)

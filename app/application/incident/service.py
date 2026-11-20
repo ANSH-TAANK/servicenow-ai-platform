@@ -17,6 +17,7 @@ from app.infrastructure.ai.base import AIProvider
 from app.infrastructure.ai.models import AIProviderRequest
 from app.infrastructure.email.models import EmailMessage
 from app.infrastructure.email.service import EmailService
+from app.infrastructure.servicenow.assignment_service import ServiceNowAssignmentService
 from app.infrastructure.servicenow.client import ServiceNowClient
 
 logger = get_logger(__name__)
@@ -38,6 +39,7 @@ class IncidentService:
         provider: AIProvider,
         servicenow: ServiceNowClient,
         email_service: EmailService,
+        assignment_service: ServiceNowAssignmentService,
     ) -> None:
         """
         Initialize the service with its dependencies.
@@ -46,6 +48,7 @@ class IncidentService:
         self._provider = provider
         self._servicenow = servicenow
         self._email_service = email_service
+        self._assignment_service = assignment_service
 
     # ========================================================
     # Create Incident
@@ -123,6 +126,25 @@ class IncidentService:
             caller_id=request.caller_id,
         )
 
+        # ----------------------------------------------------
+        # Resolve ServiceNow Assignment Group
+        # ----------------------------------------------------
+
+        resolved_group = self._assignment_service.resolve(
+            suggested_group=ai_response.prediction.assignment_group,
+            category=ai_response.prediction.category,
+            subcategory=ai_response.prediction.subcategory,
+        )
+
+        # ServiceNow assignment_group is a reference field.
+        # It must receive the actual sys_id, not the AI group name.
+        servicenow_request.assignment_group = resolved_group.sys_id
+
+        logger.info(
+            "Assignment group resolved to %s.",
+            resolved_group.name,
+        )
+
         logger.info(
             "Prediction mapped to ServiceNow request.",
         )
@@ -154,7 +176,7 @@ class IncidentService:
                 description=ai_response.prediction.description,
                 category=ai_response.prediction.category,
                 subcategory=ai_response.prediction.subcategory,
-                assignment_group=ai_response.prediction.assignment_group,
+                assignment_group=resolved_group.name,
                 impact=ai_response.prediction.impact.value,
                 urgency=ai_response.prediction.urgency.value,
             ),

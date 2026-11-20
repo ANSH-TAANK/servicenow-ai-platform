@@ -22,6 +22,7 @@ from app.infrastructure.database.models.user import User
 from app.infrastructure.database.repositories.user import UserRepository
 from app.infrastructure.database.session import get_db
 from app.infrastructure.email.service import EmailService
+from app.infrastructure.servicenow.assignment_service import ServiceNowAssignmentService
 
 # ============================================================
 # Incident Access Dependency
@@ -106,15 +107,21 @@ def get_incident_service(
     ),
 ) -> IncidentService:
     """
-    Return an IncidentService instance.
+    Return an IncidentService instance with
+    AI, ServiceNow, assignment routing, and email.
     """
 
     provider = get_ai_provider_dependency()
 
     servicenow = get_servicenow_client()
 
+    assignment_service = ServiceNowAssignmentService(
+        client=servicenow,
+    )
+
     return IncidentService(
         provider=provider,
         servicenow=servicenow,
         email_service=email_service,
+        assignment_service=assignment_service,
     )
