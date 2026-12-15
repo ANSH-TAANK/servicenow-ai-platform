@@ -2,9 +2,9 @@
 Incident Application Service
 
 Purpose:
-
-- Orchestrate the complete incident
-  creation workflow.
+- Orchestrate the complete incident creation workflow.
+- Resolve ServiceNow assignment groups and assignees.
+- Send incident confirmation emails.
 """
 
 from app.application.incident.mappers import map_prediction_to_servicenow_request
@@ -30,8 +30,7 @@ logger = get_logger(__name__)
 
 class IncidentService:
     """
-    Application service responsible
-    for creating incidents.
+    Application service responsible for creating incidents.
     """
 
     def __init__(
@@ -60,14 +59,22 @@ class IncidentService:
         *,
         user_email: str,
         user_full_name: str,
+        user_servicenow_sys_id: str | None,
     ) -> CreateIncidentResponse:
         """
-        Create a ServiceNow incident from a
-        natural language issue description.
+        Create a ServiceNow incident from a natural language
+        issue description.
 
-        The incident is created first. Once the incident
-        is successfully created, a confirmation email is
-        sent to the verified platform user's email address.
+        Workflow:
+        1. Validate the request.
+        2. Generate an AI prediction.
+        3. Standardize the short description.
+        4. Map the prediction to ServiceNow fields.
+        5. Resolve the assignment group.
+        6. Resolve an eligible assignee when possible.
+        7. Create the ServiceNow incident.
+        8. Build the application response.
+        9. Send the confirmation email.
         """
 
         logger.info(
@@ -75,7 +82,7 @@ class IncidentService:
         )
 
         # ----------------------------------------------------
-        # Validate request
+        # Validate Request
         # ----------------------------------------------------
 
         validate_create_incident_request(
@@ -107,10 +114,15 @@ class IncidentService:
             ai_response.provider.value,
         )
 
+        # ----------------------------------------------------
+        # Generate Standardized Short Description
+        # ----------------------------------------------------
+
         ai_response.prediction.short_description = generate_short_description(
             category=ai_response.prediction.category,
             subcategory=ai_response.prediction.subcategory,
             description=ai_response.prediction.description,
+            ai_short_description=ai_response.prediction.short_description,
         )
 
         logger.info(
@@ -118,12 +130,12 @@ class IncidentService:
         )
 
         # ----------------------------------------------------
-        # Map Prediction
+        # Map Prediction to ServiceNow Request
         # ----------------------------------------------------
 
         servicenow_request = map_prediction_to_servicenow_request(
             prediction=ai_response,
-            caller_id=request.caller_id,
+            caller_id=user_servicenow_sys_id,
         )
 
         # ----------------------------------------------------
@@ -137,13 +149,49 @@ class IncidentService:
         )
 
         # ServiceNow assignment_group is a reference field.
-        # It must receive the actual sys_id, not the AI group name.
+        # It must receive the actual group sys_id.
         servicenow_request.assignment_group = resolved_group.sys_id
 
         logger.info(
             "Assignment group resolved to %s.",
             resolved_group.name,
         )
+
+        # ----------------------------------------------------
+        # Resolve Assigned To
+        # ----------------------------------------------------
+
+        # Default to unassigned.
+        # Never trust an AI-generated user name or sys_id.
+        servicenow_request.assigned_to = None
+
+        try:
+            assigned_user_sys_id = self._assignment_service.resolve_assignee(
+                group_sys_id=resolved_group.sys_id,
+            )
+
+            if assigned_user_sys_id is not None:
+                servicenow_request.assigned_to = assigned_user_sys_id
+
+                logger.info("Eligible ServiceNow assignee resolved.")
+
+            else:
+                logger.info(
+                    "No unique eligible assignee found. "
+                    "Incident will remain unassigned within "
+                    "the resolved assignment group."
+                )
+
+        except Exception:
+            logger.exception(
+                "ServiceNow assignee resolution failed. "
+                "Continuing incident creation with "
+                "the verified assignment group."
+            )
+
+            # Optional assignee lookup failure must not
+            # prevent incident creation.
+            servicenow_request.assigned_to = None
 
         logger.info(
             "Prediction mapped to ServiceNow request.",
@@ -174,8 +222,11 @@ class IncidentService:
                 incident_sys_id=incident.sys_id,
                 short_description=incident.short_description,
                 description=ai_response.prediction.description,
-                category=ai_response.prediction.category,
-                subcategory=ai_response.prediction.subcategory,
+                # Return normalized classification
+                # submitted to ServiceNow.
+                category=servicenow_request.category or "inquiry",
+                subcategory=servicenow_request.subcategory or "",
+                # Return the verified assignment group name.
                 assignment_group=resolved_group.name,
                 impact=ai_response.prediction.impact.value,
                 urgency=ai_response.prediction.urgency.value,
@@ -199,9 +250,8 @@ class IncidentService:
                 incident.number,
             )
 
-            # IMPORTANT:
-            # The incident was already created successfully.
-            # Email failure must not turn the successful
+            # The incident has already been created.
+            # Email failure must not turn a successful
             # incident creation into an API failure.
 
         # ----------------------------------------------------
@@ -222,8 +272,8 @@ class IncidentService:
         user_full_name: str,
     ) -> None:
         """
-        Send a confirmation email containing the
-        successfully created incident details.
+        Send a confirmation email containing
+        the successfully created incident details.
         """
 
         incident = response.incident

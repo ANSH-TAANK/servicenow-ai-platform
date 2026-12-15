@@ -4,6 +4,9 @@ Database Models
 Exports all ORM models.
 """
 
+from app.infrastructure.database.models.incident_resolution import (
+    IncidentResolutionEvent,
+)
 from app.infrastructure.database.models.servicenow_connection import (
     ServiceNowConnection,
 )
@@ -16,4 +19,5 @@ __all__ = [
     "ServiceNowConnection",
     "VerificationCode",
     "UserApproval",
+    "IncidentResolutionEvent",
 ]

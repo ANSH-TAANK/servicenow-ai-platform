@@ -1,0 +1,262 @@
+<!-- Incident Resolution Email Template -->
+
+<div class="text-content">
+
+    <!-- Resolution Status -->
+
+    <div style="
+        text-align: center;
+        margin-bottom: 28px;
+    ">
+
+        <div style="
+            width: 64px;
+            height: 64px;
+            line-height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background-color: #EAF5E7;
+            color: #478B37;
+            font-size: 34px;
+            font-weight: bold;
+        ">
+            &#10003;
+        </div>
+
+        <h2 style="
+            color: #032D42;
+            margin: 0 0 10px;
+            font-size: 24px;
+        ">
+            Incident Resolved Successfully
+        </h2>
+
+        <p style="
+            color: #64748B;
+            font-size: 14px;
+            margin: 0;
+        ">
+            Your reported issue has been resolved.
+        </p>
+
+    </div>
+
+    <!-- Greeting -->
+
+    <p>
+        Hello <strong>{{ full_name }}</strong>,
+    </p>
+
+    <p>
+        We are pleased to inform you that your reported
+        incident has been successfully resolved by
+        our support team.
+    </p>
+
+    <!-- Incident Reference -->
+
+    <div style="
+        background-color: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 24px;
+        margin: 24px 0;
+        text-align: center;
+    ">
+
+        <div style="
+            color: #64748B;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        ">
+            INCIDENT REFERENCE NUMBER
+        </div>
+
+        <div style="
+            color: #032D42;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        ">
+            {{ incident_number }}
+        </div>
+
+        <span style="
+            display: inline-block;
+            background-color: #EAF5E7;
+            color: #367C39;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        ">
+            RESOLVED
+        </span>
+
+    </div>
+
+    <!-- Reported Issue -->
+
+    <h3 style="
+        color: #032D42;
+        font-size: 17px;
+        margin-bottom: 10px;
+    ">
+        Reported Issue
+    </h3>
+
+    <div style="
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 6px;
+        padding: 16px;
+        margin-bottom: 24px;
+        overflow-wrap: anywhere;
+    ">
+        {{ short_description }}
+    </div>
+
+    <!-- Resolution Details -->
+
+    <h3 style="
+        color: #032D42;
+        font-size: 17px;
+        margin-bottom: 12px;
+    ">
+        Resolution Details
+    </h3>
+
+    <table
+        width="100%"
+        cellpadding="12"
+        cellspacing="0"
+        style="
+            border-collapse: collapse;
+            border: 1px solid #E2E8F0;
+            font-size: 14px;
+            margin-bottom: 24px;
+        "
+    >
+
+        <tr style="background-color: #F8FAFC;">
+            <td style="color: #64748B; width: 40%;">
+                Status
+            </td>
+            <td style="color: #367C39; font-weight: bold;">
+                Resolved
+            </td>
+        </tr>
+
+        <tr>
+            <td style="color: #64748B;">
+                Priority
+            </td>
+            <td style="color: #032D42; font-weight: bold;">
+                {{ priority }}
+            </td>
+        </tr>
+
+        <tr style="background-color: #F8FAFC;">
+            <td style="color: #64748B;">
+                Assignment Group
+            </td>
+            <td style="color: #032D42; font-weight: bold;">
+                {{ assignment_group }}
+            </td>
+        </tr>
+
+        <tr>
+            <td style="color: #64748B;">
+                Resolved By
+            </td>
+            <td style="color: #032D42; font-weight: bold;">
+                {{ resolved_by }}
+            </td>
+        </tr>
+
+        <tr style="background-color: #F8FAFC;">
+            <td style="color: #64748B;">
+                Resolution Code
+            </td>
+            <td style="color: #032D42; font-weight: bold;">
+                {{ resolution_code }}
+            </td>
+        </tr>
+
+        <tr>
+            <td style="color: #64748B;">
+                Resolved At
+            </td>
+            <td style="color: #032D42; font-weight: bold;">
+                {{ resolved_at }}
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- Resolution Notes -->
+
+    <h3 style="
+        color: #032D42;
+        font-size: 17px;
+        margin-bottom: 12px;
+    ">
+        Resolution Notes
+    </h3>
+
+    <div style="
+        background-color: #F5F8F3;
+        border-left: 4px solid #81B53F;
+        padding: 18px;
+        margin-bottom: 24px;
+        color: #334155;
+        font-size: 14px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    ">{{ resolution_notes }}</div>
+
+    <!-- Further Assistance -->
+
+    <p>
+        If the issue persists, please contact your
+        support team and reference the incident
+        number above.
+    </p>
+
+    <p>
+        Thank you for using the ServiceNow AI Platform.
+    </p>
+
+    <!-- Signature -->
+
+    <div style="
+        border-top: 1px solid #E2E8F0;
+        padding-top: 20px;
+        margin-top: 28px;
+    ">
+
+        <p style="margin: 0 0 5px;">
+            Best regards,
+        </p>
+
+        <p style="
+            color: #032D42;
+            font-weight: bold;
+            margin: 0 0 5px;
+        ">
+            Enterprise Support Team
+        </p>
+
+        <p style="
+            color: #64748B;
+            font-size: 13px;
+            margin: 0;
+        ">
+            ServiceNow AI Platform
+        </p>
+
+    </div>
+
+</div>

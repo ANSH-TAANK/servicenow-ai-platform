@@ -3,8 +3,8 @@ ServiceNow Assignment Service
 
 Purpose:
 - Resolve AI-suggested assignment groups.
-- Call the ServiceNow Incident Assignment Routing API.
-- Return verified ServiceNow group references.
+- Validate groups through ServiceNow routing API.
+- Resolve a unique active group member for assignment.
 """
 
 from pydantic import BaseModel, Field
@@ -24,8 +24,7 @@ class ResolvedAssignmentGroup(BaseModel):
 
 class ServiceNowAssignmentService:
     """
-    Resolves AI group suggestions using
-    the ServiceNow routing API.
+    Resolve ServiceNow assignment groups and eligible assignees.
     """
 
     def __init__(self, client: ServiceNowClient) -> None:
@@ -49,7 +48,6 @@ class ServiceNowAssignmentService:
             },
         )
 
-        # ServiceNow Scripted REST API response wrapper
         result = response.json().get("result", {})
 
         if not result.get("success") or not result.get("resolved"):
@@ -75,3 +73,78 @@ class ServiceNowAssignmentService:
         )
 
         return resolved
+
+    def resolve_assignee(
+        self,
+        *,
+        group_sys_id: str,
+    ) -> str | None:
+        """
+        Assign only when the group has exactly one
+        unique member and that member is active.
+
+        Return the user's sys_id, or None if the
+        group cannot be safely auto-assigned.
+        """
+
+        if len(group_sys_id) != 32:
+            raise ServiceNowAPIError("Invalid assignment group sys_id.")
+
+        response = self._client.get(
+            endpoint="/api/now/table/sys_user_grmember",
+            params={
+                "sysparm_query": f"group={group_sys_id}",
+                "sysparm_fields": "user",
+                "sysparm_limit": "2",
+                "sysparm_display_value": "false",
+            },
+        )
+
+        memberships = response.json().get("result")
+
+        if not isinstance(memberships, list):
+            raise ServiceNowAPIError("Invalid group membership response.")
+
+        # More than one membership requires a separate
+        # workload-based assignment policy.
+        if len(memberships) != 1:
+            logger.info(
+                "Auto-assignment skipped: group has " "zero or multiple memberships."
+            )
+            return None
+
+        user_reference = memberships[0].get("user")
+
+        # ServiceNow reference fields may be strings
+        # or objects containing a 'value' field.
+        if isinstance(user_reference, dict):
+            user_sys_id = user_reference.get("value")
+        else:
+            user_sys_id = user_reference
+
+        if not isinstance(user_sys_id, str) or len(user_sys_id) != 32:
+            logger.warning("Auto-assignment skipped: invalid user reference.")
+            return None
+
+        user_response = self._client.get(
+            endpoint=f"/api/now/table/sys_user/{user_sys_id}",
+            params={
+                "sysparm_fields": "sys_id,active",
+                "sysparm_display_value": "false",
+            },
+        )
+
+        user = user_response.json().get("result")
+
+        if not isinstance(user, dict):
+            raise ServiceNowAPIError("Invalid ServiceNow user response.")
+
+        active = user.get("active")
+
+        if active not in (True, "true", "1", 1):
+            logger.info("Auto-assignment skipped: group member is inactive.")
+            return None
+
+        logger.info("Unique active group member resolved for assignment.")
+
+        return user_sys_id

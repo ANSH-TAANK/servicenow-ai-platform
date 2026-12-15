@@ -74,6 +74,7 @@ async def create_incident(
         application_request,
         user_email=user.email,
         user_full_name=user.full_name,
+        user_servicenow_sys_id=user.servicenow_sys_id,
     )
 
     logger.info(

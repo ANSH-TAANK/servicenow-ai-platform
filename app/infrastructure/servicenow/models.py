@@ -6,6 +6,8 @@ Purpose:
   ServiceNow client.
 """
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 # ============================================================
@@ -29,11 +31,16 @@ class IncidentCreateRequest(BaseModel):
 
     assignment_group: str | None = None
 
+    assigned_to: str | None = None
+
     impact: str | None = None
 
     urgency: str | None = None
 
     caller_id: str | None = None
+
+    # Source identification for Problem Management and RCA
+    u_created_from: Literal["fastapi_ai_platform"] = "fastapi_ai_platform"
 
 
 # ============================================================
