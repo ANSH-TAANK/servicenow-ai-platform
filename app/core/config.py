@@ -84,6 +84,33 @@ def _load_settings() -> Settings:
         gemini_model=get_env("GEMINI_MODEL"),
         ollama_base_url=get_env("OLLAMA_BASE_URL"),
         ollama_model=get_env("OLLAMA_MODEL"),
+        # Semantic Embedding Configuration
+        embedding_enabled=get_env(
+            "EMBEDDING_ENABLED",
+            default="true",
+            cast=bool,
+        ),
+        ollama_embedding_model=get_env(
+            "OLLAMA_EMBEDDING_MODEL",
+            default="nomic-embed-text",
+        ),
+        gemini_embedding_enabled=get_env(
+            "GEMINI_EMBEDDING_ENABLED",
+            default="false",
+            cast=bool,
+        ),
+        gemini_embedding_model=(
+            get_env(
+                "GEMINI_EMBEDDING_MODEL",
+                default="",
+            ).strip()
+            or None
+        ),
+        embedding_timeout=get_env(
+            "EMBEDDING_TIMEOUT",
+            default="60",
+            cast=int,
+        ),
     )
 
     servicenow = ServiceNowSettings(

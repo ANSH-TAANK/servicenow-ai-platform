@@ -11,7 +11,7 @@ This file DOES NOT load environment variables.
 Environment loading is handled by app/core/config.py.
 """
 
-from pydantic import BaseModel, computed_field
+from pydantic import BaseModel, Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # ============================================================
@@ -60,6 +60,20 @@ class AISettings(ConfigModel):
     ollama_base_url: str
 
     ollama_model: str
+
+    # ========================================================
+    # Semantic Embedding Configuration
+    # ========================================================
+
+    embedding_enabled: bool = True
+
+    ollama_embedding_model: str = "nomic-embed-text"
+
+    gemini_embedding_enabled: bool = False
+
+    gemini_embedding_model: str | None = None
+
+    embedding_timeout: int = Field(default=60, gt=0)
 
 
 # ============================================================
