@@ -62,6 +62,12 @@ class AISettings(ConfigModel):
     ollama_model: str
 
     # ========================================================
+    # Root Cause Analysis Configuration
+    # ========================================================
+
+    gemini_rca_enabled: bool = False
+
+    # ========================================================
     # Semantic Embedding Configuration
     # ========================================================
 

@@ -17,7 +17,14 @@ from unittest.mock import Mock
 
 import pytest
 
+from app.application.problem.hybrid_pattern_detector import (
+    HybridIncidentPatternDetector,
+)
+from app.application.problem.pattern_detector import IncidentPatternDetector
 from app.application.problem.requests import ProblemAnalysisRequest
+from app.application.problem.resilient_pattern_detector import (
+    ResilientIncidentPatternDetector,
+)
 from app.application.problem.service import ProblemManagementService
 from app.domain.problem.entities import RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
@@ -149,12 +156,14 @@ def test_five_related_incidents_create_candidate(
     servicenow_service,
     analysis_request,
     related_incidents,
+    rca_provider,
 ):
 
     servicenow_service.get_historical_incidents.return_value = related_incidents
 
     service = ProblemManagementService(
         servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
     )
 
     response = service.run_analysis(analysis_request)
@@ -249,6 +258,7 @@ def test_existing_problem_is_not_duplicated(
     servicenow_service,
     analysis_request,
     related_incidents,
+    rca_provider,
 ):
 
     servicenow_service.get_historical_incidents.return_value = related_incidents
@@ -263,6 +273,7 @@ def test_existing_problem_is_not_duplicated(
 
     service = ProblemManagementService(
         servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
     )
 
     response = service.run_analysis(analysis_request)
@@ -270,6 +281,9 @@ def test_existing_problem_is_not_duplicated(
     assert response.recurring_patterns_found == 1
     assert response.problems_identified == []
     assert response.problems_created == 0
+
+    rca_provider.analyze.assert_called_once()
+    assert len(response.analyses) == 1
 
 
 # ============================================================
@@ -324,11 +338,11 @@ def test_rca_provider_is_invoked(
 
 
 # ============================================================
-# Test 7 - Duplicate Problem Skips RCA
+# Test 7 - Duplicate Problem Rejected After RCA
 # ============================================================
 
 
-def test_duplicate_problem_skips_rca(
+def test_duplicate_problem_is_rejected_after_rca(
     servicenow_service,
     analysis_request,
     related_incidents,
@@ -354,9 +368,9 @@ def test_duplicate_problem_skips_rca(
 
     assert response.recurring_patterns_found == 1
     assert response.problems_identified == []
-    assert response.analyses == []
+    assert len(response.analyses) == 1
 
-    rca_provider.analyze.assert_not_called()
+    rca_provider.analyze.assert_called_once()
 
 
 # ============================================================
@@ -384,7 +398,7 @@ def test_rca_failure_does_not_break_workflow(
 
     assert response.incidents_analyzed == 5
     assert response.recurring_patterns_found == 1
-    assert len(response.problems_identified) == 1
+    assert response.problems_identified == []
     assert response.analyses == []
     assert response.problems_created == 0
     assert response.dry_run is True
@@ -401,12 +415,14 @@ def test_supporting_incident_ids_are_preserved(
     servicenow_service,
     analysis_request,
     related_incidents,
+    rca_provider,
 ):
 
     servicenow_service.get_historical_incidents.return_value = related_incidents
 
     service = ProblemManagementService(
         servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
     )
 
     response = service.run_analysis(analysis_request)
@@ -429,6 +445,7 @@ def test_shared_servicenow_references_are_mapped(
     servicenow_service,
     analysis_request,
     related_incidents,
+    rca_provider,
 ):
 
     # Simulate mixed ServiceNow reference formats.
@@ -446,6 +463,7 @@ def test_shared_servicenow_references_are_mapped(
 
     service = ProblemManagementService(
         servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
     )
 
     response = service.run_analysis(analysis_request)
@@ -538,3 +556,321 @@ def test_dry_run_does_not_create_records(
         "get_historical_incidents",
         "get_existing_problems",
     ]
+
+
+# ============================================================
+# RCA Evidence Safety Gate Regression Tests
+# ============================================================
+
+
+def test_no_rca_provider_does_not_promote_candidate(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    service = ProblemManagementService(servicenow_service=servicenow_service)
+    response = service.run_analysis(analysis_request)
+    assert response.recurring_patterns_found == 1
+    assert response.problems_identified == []
+    assert response.analyses == []
+    assert response.problems_created == 0
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "insufficient_count",
+        "duplicate_ids",
+        "unknown_id",
+        "blank_id",
+        "whitespace_id",
+        "empty_evidence",
+        "inconclusive",
+        "workaround_only",
+        "pending_status",
+        "missing_root_cause",
+        "placeholder_root_cause",
+        "missing_cause_notes",
+        "invalid_confidence",
+    ],
+)
+def test_invalid_rca_is_not_promoted(
+    scenario,
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    analysis = rca_provider.analyze.return_value
+    ids = analysis.evidence_incident_sys_ids
+    if scenario == "insufficient_count":
+        analysis.evidence_incident_sys_ids = ids[:4]
+    elif scenario == "duplicate_ids":
+        analysis.evidence_incident_sys_ids = ids[:4] + [ids[0]]
+    elif scenario == "unknown_id":
+        analysis.evidence_incident_sys_ids = ids[:4] + ["unknown_id"]
+    elif scenario == "blank_id":
+        analysis.evidence_incident_sys_ids = ids[:4] + [""]
+    elif scenario == "whitespace_id":
+        analysis.evidence_incident_sys_ids = ids[:4] + [ids[4] + " "]
+    elif scenario == "empty_evidence":
+        analysis.evidence_incident_sys_ids = []
+    elif scenario == "inconclusive":
+        analysis.status = RCAStatus.INCONCLUSIVE
+        analysis.outcome = AnalysisOutcome.INSUFFICIENT_EVIDENCE
+        analysis.root_cause = None
+    elif scenario == "workaround_only":
+        analysis.outcome = AnalysisOutcome.WORKAROUND_IDENTIFIED
+        analysis.root_cause = None
+    elif scenario == "pending_status":
+        analysis.status = RCAStatus.PENDING
+    elif scenario == "missing_root_cause":
+        analysis.root_cause = None
+    elif scenario == "placeholder_root_cause":
+        analysis.root_cause = "Identified root cause"
+    elif scenario == "missing_cause_notes":
+        analysis.cause_notes = " "
+    elif scenario == "invalid_confidence":
+        analysis.confidence = 1.5
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+    )
+    response = service.run_analysis(analysis_request)
+    assert response.recurring_patterns_found == 1
+    assert response.problems_identified == []
+    assert response.analyses == [analysis]
+    assert response.problems_created == 0
+    rca_provider.analyze.assert_called_once()
+
+
+def test_candidate_rebuilt_from_retained_evidence(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    excluded = make_incident(6)
+    excluded["cmdb_ci"] = "different_database"
+    incidents = related_incidents + [excluded]
+    servicenow_service.get_historical_incidents.return_value = incidents
+    detector = Mock(spec=["detect_patterns"])
+    detector.detect_patterns.return_value = [incidents]
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        pattern_detector=detector,
+    )
+    response = service.run_analysis(analysis_request)
+    assert len(response.problems_identified) == 1
+    candidate = response.problems_identified[0]
+    assert candidate.supporting_incident_sys_ids == [
+        i["sys_id"] for i in related_incidents
+    ]
+    assert candidate.configuration_item == "production_database"
+    assert (
+        candidate.description
+        == "Recurring incident pattern identified from 5 supporting incidents."
+    )
+    original = rca_provider.analyze.call_args.kwargs["problem"]
+    assert len(original.supporting_incident_sys_ids) == 6
+    assert original.configuration_item is None
+    rca_provider.analyze.assert_called_once()
+    assert response.problems_created == 0
+
+
+def test_requested_threshold_is_enforced_after_rca(
+    servicenow_service,
+    related_incidents,
+    rca_provider,
+):
+    incidents = related_incidents + [make_incident(6)]
+    servicenow_service.get_historical_incidents.return_value = incidents
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+    )
+    response = service.run_analysis(
+        ProblemAnalysisRequest(
+            lookback_days=90,
+            minimum_incidents=6,
+            batch_size=100,
+            dry_run=True,
+        )
+    )
+    assert response.recurring_patterns_found == 1
+    assert response.problems_identified == []
+    assert len(response.analyses) == 1
+
+
+def test_duplicate_source_ids_are_rejected(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    incidents = related_incidents + [related_incidents[0].copy()]
+    servicenow_service.get_historical_incidents.return_value = incidents
+    detector = Mock(spec=["detect_patterns"])
+    detector.detect_patterns.return_value = [incidents]
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        pattern_detector=detector,
+    )
+    response = service.run_analysis(analysis_request)
+    assert response.recurring_patterns_found == 1
+    assert response.problems_identified == []
+    assert len(response.analyses) == 1
+
+
+def test_default_pattern_detector_is_preserved(
+    servicenow_service,
+):
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+    )
+
+    assert isinstance(
+        service._pattern_detector,
+        IncidentPatternDetector,
+    )
+
+
+def test_resilient_detector_integration(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+
+    hybrid_detector = Mock(
+        spec=HybridIncidentPatternDetector,
+    )
+
+    hybrid_detector.detect_patterns.return_value = [related_incidents]
+
+    deterministic_detector = Mock(
+        spec=IncidentPatternDetector,
+    )
+
+    resilient_detector = ResilientIncidentPatternDetector(
+        hybrid_detector=hybrid_detector,
+        deterministic_detector=deterministic_detector,
+    )
+
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        pattern_detector=resilient_detector,
+    )
+
+    response = service.run_analysis(analysis_request)
+
+    assert response.incidents_analyzed == 5
+    assert response.recurring_patterns_found == 1
+    assert len(response.problems_identified) == 1
+    assert len(response.analyses) == 1
+    assert response.problems_created == 0
+    assert response.dry_run is True
+
+    hybrid_detector.detect_patterns.assert_called_once_with(
+        incidents=related_incidents,
+        minimum_incidents=5,
+    )
+
+    deterministic_detector.detect_patterns.assert_not_called()
+
+    rca_provider.analyze.assert_called_once()
+
+
+def test_resilient_detector_fallback_integration(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+
+    deterministic_detector = Mock(
+        spec=IncidentPatternDetector,
+        wraps=IncidentPatternDetector(),
+    )
+
+    resilient_detector = ResilientIncidentPatternDetector(
+        hybrid_detector=None,
+        deterministic_detector=deterministic_detector,
+    )
+
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        pattern_detector=resilient_detector,
+    )
+
+    response = service.run_analysis(analysis_request)
+
+    assert response.incidents_analyzed == 5
+    assert response.recurring_patterns_found == 1
+    assert len(response.problems_identified) == 1
+    assert len(response.analyses) == 1
+    assert response.problems_created == 0
+    assert response.dry_run is True
+
+    deterministic_detector.detect_patterns.assert_called_once_with(
+        incidents=related_incidents,
+        minimum_incidents=5,
+    )
+
+    rca_provider.analyze.assert_called_once()
+
+
+def test_empty_hybrid_result_does_not_trigger_fallback(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+
+    hybrid_detector = Mock(
+        spec=HybridIncidentPatternDetector,
+    )
+
+    hybrid_detector.detect_patterns.return_value = []
+
+    deterministic_detector = Mock(
+        spec=IncidentPatternDetector,
+    )
+
+    resilient_detector = ResilientIncidentPatternDetector(
+        hybrid_detector=hybrid_detector,
+        deterministic_detector=deterministic_detector,
+    )
+
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        pattern_detector=resilient_detector,
+    )
+
+    response = service.run_analysis(analysis_request)
+
+    assert response.incidents_analyzed == 5
+    assert response.recurring_patterns_found == 0
+    assert response.problems_identified == []
+    assert response.analyses == []
+    assert response.problems_created == 0
+    assert response.dry_run is True
+
+    hybrid_detector.detect_patterns.assert_called_once_with(
+        incidents=related_incidents,
+        minimum_incidents=5,
+    )
+
+    deterministic_detector.detect_patterns.assert_not_called()
+
+    rca_provider.analyze.assert_not_called()

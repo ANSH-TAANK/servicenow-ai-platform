@@ -84,6 +84,12 @@ def _load_settings() -> Settings:
         gemini_model=get_env("GEMINI_MODEL"),
         ollama_base_url=get_env("OLLAMA_BASE_URL"),
         ollama_model=get_env("OLLAMA_MODEL"),
+        # Root Cause Analysis Configuration
+        gemini_rca_enabled=get_env(
+            "GEMINI_RCA_ENABLED",
+            default="false",
+            cast=bool,
+        ),
         # Semantic Embedding Configuration
         embedding_enabled=get_env(
             "EMBEDDING_ENABLED",

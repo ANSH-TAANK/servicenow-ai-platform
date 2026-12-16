@@ -20,6 +20,8 @@ from app.application.problem.requests import ProblemAnalysisRequest
 from app.application.problem.responses import ProblemAnalysisResponse
 from app.core.logging import get_logger
 from app.domain.problem.entities import Problem, RCAAnalysis
+from app.domain.problem.enums import AnalysisOutcome, RCAStatus
+from app.infrastructure.ai.rca_models import RCAProviderOutput
 from app.infrastructure.servicenow.problem_service import ServiceNowProblemService
 
 logger = get_logger(__name__)
@@ -38,6 +40,18 @@ class RCAProvider(Protocol):
         ...
 
 
+class PatternDetector(Protocol):
+    """Interface for interchangeable incident pattern detectors."""
+
+    def detect_patterns(
+        self,
+        incidents: list[dict],
+        minimum_incidents: int = 5,
+    ) -> list[list[dict]]:
+        """Detect recurring patterns in historical incidents."""
+        ...
+
+
 class ProblemManagementService:
     """Coordinate recurring incident detection and RCA."""
 
@@ -45,7 +59,7 @@ class ProblemManagementService:
         self,
         servicenow_service: ServiceNowProblemService,
         rca_provider: RCAProvider | None = None,
-        pattern_detector: IncidentPatternDetector | None = None,
+        pattern_detector: PatternDetector | None = None,
     ) -> None:
         self._servicenow_service = servicenow_service
         self._rca_provider = rca_provider
@@ -202,6 +216,120 @@ class ProblemManagementService:
         return False
 
     # ------------------------------------------------------------------
+    # RCA Evidence Safety Gate
+    # ------------------------------------------------------------------
+
+    def _validate_rca_evidence(
+        self,
+        analysis: RCAAnalysis,
+        incidents: list[dict],
+        minimum_incidents: int,
+    ) -> list[dict] | None:
+        """
+        Validate RCA output and retain only supporting incidents.
+
+        Structural validation does not establish causal correctness.
+        Validated candidates still require causal evidence review.
+        """
+
+        # 1. Validate the domain result against existing RCA rules.
+
+        try:
+            validated_output = RCAProviderOutput(
+                status=analysis.status,
+                outcome=analysis.outcome,
+                root_cause=analysis.root_cause,
+                cause_notes=analysis.cause_notes,
+                workaround=analysis.workaround,
+                fix_recommendation=analysis.fix_recommendation,
+                confidence=analysis.confidence,
+                evidence_incident_sys_ids=(analysis.evidence_incident_sys_ids),
+            )
+
+        except ValueError:
+            logger.warning("RCA candidate rejected: invalid structured output.")
+            return None
+
+        # 2. Require a completed root cause analysis.
+
+        if validated_output.status != RCAStatus.COMPLETED:
+            logger.info("RCA candidate rejected: analysis is not completed.")
+            return None
+
+        if validated_output.outcome != AnalysisOutcome.ROOT_CAUSE_IDENTIFIED:
+            logger.info(
+                "RCA candidate rejected: common root cause " "has not been identified."
+            )
+            return None
+
+        # 3. Build a lookup of original candidate incidents.
+
+        incident_lookup: dict[str, dict] = {}
+
+        for incident in incidents:
+
+            incident_id = incident.get("sys_id")
+
+            if (
+                not isinstance(incident_id, str)
+                or not incident_id.strip()
+                or incident_id != incident_id.strip()
+            ):
+                continue
+
+            if incident_id in incident_lookup:
+                logger.warning(
+                    "RCA candidate rejected: duplicate source " "incident identifiers."
+                )
+                return None
+
+            incident_lookup[incident_id] = incident
+
+        # 4. Validate supporting incident identifiers.
+
+        evidence_ids = validated_output.evidence_incident_sys_ids
+
+        unknown_ids = set(evidence_ids) - set(incident_lookup)
+
+        if unknown_ids:
+            logger.warning(
+                "RCA candidate rejected: evidence contains "
+                "unknown incident identifiers."
+            )
+            return None
+
+        # 5. Enforce the minimum supporting incident threshold.
+
+        if len(evidence_ids) < minimum_incidents:
+            logger.info(
+                "RCA candidate rejected: %s supporting incidents "
+                "found, but %s required.",
+                len(evidence_ids),
+                minimum_incidents,
+            )
+            return None
+
+        # 6. Retain only incidents selected as supporting evidence.
+
+        evidence_id_set = set(evidence_ids)
+
+        retained_incidents = [
+            incident
+            for incident_id, incident in incident_lookup.items()
+            if incident_id in evidence_id_set
+        ]
+
+        logger.info(
+            "RCA structural validation passed. "
+            "Original incidents: %s, retained incidents: %s. "
+            "Causal evidence review is still required.",
+            len(incidents),
+            len(retained_incidents),
+        )
+
+        return retained_incidents
+
+    # ------------------------------------------------------------------
     # Main Analysis Workflow
     # ------------------------------------------------------------------
 
@@ -244,29 +372,69 @@ class ProblemManagementService:
         identified_problems: list[Problem] = []
         analyses: list[RCAAnalysis] = []
 
-        # 4. Build candidates and filter duplicates.
+        # 4. Build initial candidates.
+
         for group in recurring_groups:
+
             candidate = self._build_problem_candidate(group)
 
-            if self._is_duplicate(candidate, existing_problems):
+            # 5. Require an RCA provider.
+
+            if self._rca_provider is None:
+                logger.info(
+                    "Candidate not promoted: RCA provider " "is not configured."
+                )
                 continue
 
-            identified_problems.append(candidate)
+            # 6. Perform RCA.
 
-            # 5. Run RCA only when a provider is injected.
-            if self._rca_provider is not None:
-                try:
-                    analysis = self._rca_provider.analyze(
-                        problem=candidate,
-                        incidents=group,
-                    )
-                    analyses.append(analysis)
+            try:
+                analysis = self._rca_provider.analyze(
+                    problem=candidate,
+                    incidents=group,
+                )
 
-                except Exception:
-                    logger.exception(
-                        "RCA analysis failed for pattern: %s",
-                        candidate.short_description,
-                    )
+            except Exception:
+                logger.exception(
+                    "RCA analysis failed for pattern: %s",
+                    candidate.short_description,
+                )
+                continue
+
+            # Preserve RCA results for dry-run diagnostics.
+
+            analyses.append(analysis)
+
+            # 7. Apply the RCA evidence safety gate.
+
+            retained_incidents = self._validate_rca_evidence(
+                analysis=analysis,
+                incidents=group,
+                minimum_incidents=request.minimum_incidents,
+            )
+
+            if retained_incidents is None:
+                continue
+
+            # 8. Rebuild the candidate using retained evidence.
+
+            validated_candidate = self._build_problem_candidate(
+                retained_incidents,
+            )
+
+            # 9. Check for existing Problems using the
+            # rebuilt candidate.
+
+            if self._is_duplicate(
+                validated_candidate,
+                existing_problems,
+            ):
+                continue
+
+            # 10. Retain structurally valid candidates
+            # for further causal evidence review.
+
+            identified_problems.append(validated_candidate)
 
         logger.info(
             "Problem analysis completed. Candidates: %s, RCA analyses: %s",
