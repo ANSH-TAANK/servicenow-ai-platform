@@ -4,7 +4,7 @@ Problem Management Application Service Integration Tests
 Purpose:
 - Validate pattern detector integration.
 - Validate Problem candidate construction.
-- Validate duplicate Problem prevention.
+- Validate advanced duplicate Problem screening and semantic dependency wiring.
 - Validate RCA provider integration.
 - Validate ServiceNow reference handling.
 - Validate dry-run safety.
@@ -13,10 +13,21 @@ External ServiceNow and AI providers are mocked.
 Actual application and pattern detection logic is executed.
 """
 
-from unittest.mock import Mock
+from dataclasses import replace
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import pytest
 
+from app.application.problem.duplicate_detector import (
+    DuplicateDecision,
+    DuplicateDetectionResult,
+    ProblemDuplicateDetector,
+)
+from app.application.problem.embedding_orchestrator import (
+    EmbeddingOrchestrator,
+    EmbeddingResult,
+)
 from app.application.problem.hybrid_pattern_detector import (
     HybridIncidentPatternDetector,
 )
@@ -28,6 +39,7 @@ from app.application.problem.resilient_pattern_detector import (
 from app.application.problem.service import ProblemManagementService
 from app.domain.problem.entities import RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
+from app.exceptions.ai import AIProviderUnavailableError
 from app.infrastructure.servicenow.problem_service import ServiceNowProblemService
 
 # ============================================================
@@ -874,3 +886,484 @@ def test_empty_hybrid_result_does_not_trigger_fallback(
     deterministic_detector.detect_patterns.assert_not_called()
 
     rca_provider.analyze.assert_not_called()
+
+
+# ============================================================
+# Advanced Duplicate Screening Integration
+# ============================================================
+
+
+def test_default_advanced_duplicate_detector_is_preserved(servicenow_service):
+    service = ProblemManagementService(servicenow_service=servicenow_service)
+
+    detector = service._duplicate_detector
+    assert isinstance(detector, ProblemDuplicateDetector)
+    assert detector._embedding_orchestrator is None
+
+
+@pytest.mark.parametrize(
+    "decision, promoted, message_fragment",
+    [
+        (DuplicateDecision.DISTINCT, True, "1 distinct"),
+        (DuplicateDecision.DUPLICATE, False, "1 duplicate"),
+        (DuplicateDecision.REQUIRES_REVIEW, False, "1 require review"),
+    ],
+)
+def test_injected_duplicate_decision_controls_promotion(
+    decision,
+    promoted,
+    message_fragment,
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+
+    detector = Mock(spec=ProblemDuplicateDetector)
+    detector.detect_duplicate.return_value = DuplicateDetectionResult(
+        decision=decision,
+        reasons=["Synthetic screening decision."],
+    )
+
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        duplicate_detector=detector,
+    )
+    response = service.run_analysis(analysis_request)
+
+    assert service._duplicate_detector is detector
+    assert len(response.problems_identified) == int(promoted)
+    assert response.analyses == [rca_provider.analyze.return_value]
+    assert response.problems_created == 0
+    assert response.dry_run is True
+    assert response.message is not None
+    assert message_fragment in response.message
+    detector.detect_duplicate.assert_called_once()
+
+
+def test_duplicate_screening_receives_rebuilt_candidate_and_retained_evidence(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    # The first cluster member is an outlier, excluded by the RCA.
+    # Its different CI and missing Problem association must not leak
+    # into the rebuilt candidate or retained comparison evidence.
+    excluded = make_incident(6, short_description="Unrelated cluster member")
+    excluded["cmdb_ci"] = "different_database"
+    excluded["problem_id"] = "a" * 32
+
+    incidents = [excluded, *related_incidents]
+    existing_problems = [
+        {
+            "sys_id": "b" * 32,
+            "short_description": "Printer paper jam",
+            "cause_notes": "Damaged mechanical roller",
+            "state": "103",
+        }
+    ]
+
+    servicenow_service.get_historical_incidents.return_value = incidents
+    servicenow_service.get_existing_problems.return_value = existing_problems
+
+    pattern_detector = Mock(spec=["detect_patterns"])
+    pattern_detector.detect_patterns.return_value = [incidents]
+
+    duplicate_detector = Mock(spec=ProblemDuplicateDetector)
+    duplicate_detector.detect_duplicate.return_value = DuplicateDetectionResult(
+        decision=DuplicateDecision.DISTINCT,
+        reasons=["Validated retained candidate is distinct."],
+    )
+
+    service = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        pattern_detector=pattern_detector,
+        duplicate_detector=duplicate_detector,
+    )
+
+    response = service.run_analysis(analysis_request)
+    assert len(response.problems_identified) == 1
+
+    candidate = response.problems_identified[0]
+    assert candidate.short_description == related_incidents[0]["short_description"]
+    assert candidate.configuration_item == "production_database"
+    assert candidate.supporting_incident_sys_ids == [
+        incident["sys_id"] for incident in related_incidents
+    ]
+
+    original_candidate = rca_provider.analyze.call_args.kwargs["problem"]
+    assert original_candidate.short_description == "Unrelated cluster member"
+    assert original_candidate.configuration_item is None
+
+    duplicate_detector.detect_duplicate.assert_called_once_with(
+        candidate=candidate,
+        analysis=rca_provider.analyze.return_value,
+        supporting_incidents=related_incidents,
+        existing_problems=existing_problems,
+    )
+
+
+def test_invalid_rca_never_reaches_duplicate_screening(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    analysis = rca_provider.analyze.return_value
+    analysis.evidence_incident_sys_ids = analysis.evidence_incident_sys_ids[:4]
+    detector = Mock(spec=ProblemDuplicateDetector)
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        duplicate_detector=detector,
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.analyses == [analysis]
+    detector.detect_duplicate.assert_not_called()
+
+
+def test_no_rca_provider_never_reaches_duplicate_screening(
+    servicenow_service, analysis_request, related_incidents
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    detector = Mock(spec=ProblemDuplicateDetector)
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        duplicate_detector=detector,
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.analyses == []
+    detector.detect_duplicate.assert_not_called()
+
+
+@pytest.mark.parametrize("bad_result", [None, object()])
+def test_invalid_duplicate_result_fails_closed(
+    bad_result,
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    detector = Mock(spec=ProblemDuplicateDetector)
+    detector.detect_duplicate.return_value = bad_result
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        duplicate_detector=detector,
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.analyses == [rca_provider.analyze.return_value]
+    assert response.message is not None
+    assert "1 failed" in response.message
+    assert response.problems_created == 0
+
+
+def test_malformed_duplicate_decision_fails_closed(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    malformed = DuplicateDetectionResult(
+        decision=DuplicateDecision.DISTINCT,
+        reasons=["Intentionally malformed decision in test."],
+    )
+    # Simulate an injected detector violating its runtime result contract.
+    object.__setattr__(malformed, "decision", "distinct")
+    detector = Mock(spec=ProblemDuplicateDetector)
+    detector.detect_duplicate.return_value = malformed
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        duplicate_detector=detector,
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.message is not None
+    assert "1 failed" in response.message
+    assert response.problems_created == 0
+
+
+def test_duplicate_screening_failure_does_not_break_other_candidates(
+    servicenow_service,
+    analysis_request,
+    related_incidents,
+    rca_provider,
+):
+    second_group = [make_incident(i) for i in range(6, 11)]
+    servicenow_service.get_historical_incidents.return_value = [
+        *related_incidents,
+        *second_group,
+    ]
+
+    pattern_detector = Mock(spec=["detect_patterns"])
+    pattern_detector.detect_patterns.return_value = [related_incidents, second_group]
+
+    first_analysis = rca_provider.analyze.return_value
+    second_analysis = replace(
+        first_analysis,
+        evidence_incident_sys_ids=[incident["sys_id"] for incident in second_group],
+    )
+    rca_provider.analyze.side_effect = [first_analysis, second_analysis]
+
+    detector = Mock(spec=ProblemDuplicateDetector)
+    detector.detect_duplicate.side_effect = [
+        RuntimeError("Synthetic duplicate screening failure."),
+        DuplicateDetectionResult(
+            decision=DuplicateDecision.DISTINCT,
+            reasons=["Second comparison succeeded."],
+        ),
+    ]
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        pattern_detector=pattern_detector,
+        duplicate_detector=detector,
+    ).run_analysis(analysis_request)
+
+    assert len(response.problems_identified) == 1
+    assert response.problems_identified[0].supporting_incident_sys_ids == [
+        incident["sys_id"] for incident in second_group
+    ]
+    assert response.analyses == [first_analysis, second_analysis]
+    assert response.message is not None
+    assert "1 failed" in response.message
+    assert detector.detect_duplicate.call_count == 2
+    assert response.problems_created == 0
+
+
+def test_real_duplicate_screening_blocks_exact_active_problem(
+    servicenow_service, analysis_request, related_incidents, rca_provider
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    servicenow_service.get_existing_problems.return_value = [
+        {
+            "sys_id": "a" * 32,
+            "number": "PRB0000001",
+            "short_description": related_incidents[0]["short_description"],
+            "cause_notes": rca_provider.analyze.return_value.root_cause,
+            "cmdb_ci": related_incidents[0]["cmdb_ci"],
+            "business_service": related_incidents[0]["business_service"],
+            "category": related_incidents[0]["category"],
+            "state": "103",
+        }
+    ]
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.message is not None
+    assert "1 duplicate" in response.message
+    assert len(response.analyses) == 1
+    assert response.problems_created == 0
+
+
+def test_real_duplicate_screening_blocks_missing_linked_problem(
+    servicenow_service, analysis_request, related_incidents, rca_provider
+):
+    related_incidents[0]["problem_id"] = {"value": "a" * 32}
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.message is not None
+    assert "1 require review" in response.message
+    assert len(response.analyses) == 1
+
+
+def test_real_semantic_duplicate_review_blocks_candidate(
+    servicenow_service, analysis_request, related_incidents, rca_provider
+):
+    # No shared lexical tokens or CI across the two Problem records.
+    # Only controlled semantic evidence should escalate this comparison.
+    existing_problem = {
+        "sys_id": "a" * 32,
+        "short_description": "SQL sessions unavailable",
+        "cause_notes": "Inefficient analytics jobs depleted session capacity",
+        "category": "database",
+        "state": "103",
+    }
+
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    servicenow_service.get_existing_problems.return_value = [existing_problem]
+
+    baseline = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+    ).run_analysis(analysis_request)
+    assert len(baseline.problems_identified) == 1
+
+    orchestrator = Mock(spec=EmbeddingOrchestrator)
+    orchestrator.embed.return_value = EmbeddingResult(
+        provider_name="ollama",
+        model_name="nomic-embed-text",
+        embeddings=[
+            [1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.99, 0.0, 0.1],
+            [0.0, 0.99, 0.1],
+        ],
+    )
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        duplicate_detector=ProblemDuplicateDetector(
+            embedding_orchestrator=orchestrator
+        ),
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.message is not None
+    assert "1 require review" in response.message
+    assert len(response.analyses) == 1
+    assert response.problems_created == 0
+
+    orchestrator.embed.assert_called_once_with(
+        [
+            related_incidents[0]["short_description"],
+            rca_provider.analyze.return_value.root_cause,
+            existing_problem["short_description"],
+            existing_problem["cause_notes"],
+        ]
+    )
+
+
+def test_semantic_outage_blocks_otherwise_distinct_candidate(
+    servicenow_service, analysis_request, related_incidents, rca_provider
+):
+    servicenow_service.get_historical_incidents.return_value = related_incidents
+    servicenow_service.get_existing_problems.return_value = [
+        {
+            "sys_id": "a" * 32,
+            "short_description": "Printer paper jam",
+            "cause_notes": "Damaged mechanical roller",
+            "category": "hardware",
+            "state": "103",
+        }
+    ]
+
+    orchestrator = Mock(spec=EmbeddingOrchestrator)
+    orchestrator.embed.side_effect = AIProviderUnavailableError(
+        "Synthetic embedding outage."
+    )
+
+    response = ProblemManagementService(
+        servicenow_service=servicenow_service,
+        rca_provider=rca_provider,
+        duplicate_detector=ProblemDuplicateDetector(
+            embedding_orchestrator=orchestrator
+        ),
+    ).run_analysis(analysis_request)
+
+    assert response.problems_identified == []
+    assert response.message is not None
+    assert "1 require review" in response.message
+    assert response.message is not None
+    assert "0 failed" in response.message
+    assert len(response.analyses) == 1
+    assert response.problems_created == 0
+    orchestrator.embed.assert_called_once()
+
+
+# ============================================================
+# Problem Management Dependency Wiring
+# ============================================================
+
+
+@pytest.mark.parametrize("embedding_enabled", [True, False])
+def test_problem_dependencies_share_embedding_orchestrator(embedding_enabled):
+    # Import here so existing service-only unit tests need not initialize
+    # API dependencies. Patch all factories before calling the dependency.
+    from app.api.dependencies import problem as problem_dependencies
+
+    orchestrator = Mock(spec=EmbeddingOrchestrator)
+    mock_settings = SimpleNamespace(
+        ai=SimpleNamespace(embedding_enabled=embedding_enabled)
+    )
+
+    with (
+        patch.object(problem_dependencies, "settings", mock_settings),
+        patch.object(problem_dependencies, "get_servicenow_client"),
+        patch.object(problem_dependencies, "get_rca_providers", return_value=[Mock()]),
+        patch.object(
+            problem_dependencies,
+            "get_embedding_orchestrator",
+            return_value=orchestrator,
+        ) as factory,
+    ):
+        service = problem_dependencies.get_problem_management_service()
+
+    pattern_detector = service._pattern_detector
+    duplicate_detector = service._duplicate_detector
+
+    assert isinstance(pattern_detector, ResilientIncidentPatternDetector)
+    assert isinstance(duplicate_detector, ProblemDuplicateDetector)
+
+    if embedding_enabled:
+        factory.assert_called_once_with(batch_size=32)
+        hybrid_detector = pattern_detector._hybrid_detector
+        assert isinstance(hybrid_detector, HybridIncidentPatternDetector)
+        assert hybrid_detector._embedding_orchestrator is orchestrator
+        assert duplicate_detector._embedding_orchestrator is orchestrator
+    else:
+        factory.assert_not_called()
+        assert pattern_detector._hybrid_detector is None
+        assert duplicate_detector._embedding_orchestrator is None
+
+    assert isinstance(pattern_detector._deterministic_detector, IncidentPatternDetector)
+    orchestrator.embed.assert_not_called()
+
+
+@pytest.mark.parametrize("embedding_enabled", [True, False])
+def test_standalone_problem_dependency_helpers(embedding_enabled):
+    from app.api.dependencies import problem as problem_dependencies
+
+    orchestrator = Mock(spec=EmbeddingOrchestrator)
+    mock_settings = SimpleNamespace(
+        ai=SimpleNamespace(embedding_enabled=embedding_enabled)
+    )
+
+    with (
+        patch.object(problem_dependencies, "settings", mock_settings),
+        patch.object(
+            problem_dependencies,
+            "get_embedding_orchestrator",
+            return_value=orchestrator,
+        ) as factory,
+    ):
+        pattern_detector = problem_dependencies.get_problem_pattern_detector()
+        duplicate_detector = problem_dependencies.get_problem_duplicate_detector()
+
+    if embedding_enabled:
+        assert factory.call_count == 2
+        hybrid_detector = pattern_detector._hybrid_detector
+        assert isinstance(hybrid_detector, HybridIncidentPatternDetector)
+        assert hybrid_detector._embedding_orchestrator is orchestrator
+        assert duplicate_detector._embedding_orchestrator is orchestrator
+    else:
+        factory.assert_not_called()
+        assert pattern_detector._hybrid_detector is None
+        assert duplicate_detector._embedding_orchestrator is None

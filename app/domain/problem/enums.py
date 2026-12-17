@@ -24,14 +24,17 @@ from enum import Enum
 class ProblemState(str, Enum):
     """
     Represents the native ServiceNow Problem lifecycle states.
+
+    State values verified against the ServiceNow Problem
+    table's active dictionary choices.
     """
 
-    NEW = "1"
-    ASSESS = "2"
-    ROOT_CAUSE_ANALYSIS = "3"
-    FIX_IN_PROGRESS = "4"
-    RESOLVED = "6"
-    CLOSED = "7"
+    NEW = "101"
+    ASSESS = "102"
+    ROOT_CAUSE_ANALYSIS = "103"
+    FIX_IN_PROGRESS = "104"
+    RESOLVED = "106"
+    CLOSED = "107"
 
 
 # ============================================================

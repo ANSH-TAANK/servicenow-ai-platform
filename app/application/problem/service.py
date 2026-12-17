@@ -4,7 +4,8 @@ Problem Management Application Service
 Purpose:
 - Identify recurring patterns in historical incidents.
 - Filter patterns using a minimum incident threshold.
-- Compare candidates with existing ServiceNow Problems.
+- Screen RCA-validated candidates using advanced duplicate detection.
+- Retain only distinct candidates for further human review.
 - Provide an injectable RCA provider interface.
 - Coordinate intelligent incident pattern detection.
 
@@ -12,9 +13,13 @@ It does not create or update
 ServiceNow records.
 """
 
-import re
 from typing import Protocol
 
+from app.application.problem.duplicate_detector import (
+    DuplicateDecision,
+    DuplicateDetectionResult,
+    ProblemDuplicateDetector,
+)
 from app.application.problem.pattern_detector import IncidentPatternDetector
 from app.application.problem.requests import ProblemAnalysisRequest
 from app.application.problem.responses import ProblemAnalysisResponse
@@ -52,14 +57,30 @@ class PatternDetector(Protocol):
         ...
 
 
+class DuplicateDetector(Protocol):
+    """Interface for interchangeable Problem duplicate detectors."""
+
+    def detect_duplicate(
+        self,
+        *,
+        candidate: Problem,
+        analysis: RCAAnalysis,
+        supporting_incidents: list[dict],
+        existing_problems: list[dict],
+    ) -> DuplicateDetectionResult:
+        """Screen a validated Problem candidate against existing Problems."""
+        ...
+
+
 class ProblemManagementService:
-    """Coordinate recurring incident detection and RCA."""
+    """Coordinate incident pattern detection, RCA and duplicate screening."""
 
     def __init__(
         self,
         servicenow_service: ServiceNowProblemService,
         rca_provider: RCAProvider | None = None,
         pattern_detector: PatternDetector | None = None,
+        duplicate_detector: DuplicateDetector | None = None,
     ) -> None:
         self._servicenow_service = servicenow_service
         self._rca_provider = rca_provider
@@ -69,22 +90,11 @@ class ProblemManagementService:
             else IncidentPatternDetector()
         )
 
-    # ------------------------------------------------------------------
-    # Text Normalization
-    # ------------------------------------------------------------------
-
-    @staticmethod
-    def _normalize_text(value: str | None) -> str:
-        """Normalize text for basic pattern matching."""
-
-        if not value:
-            return ""
-
-        value = value.lower().strip()
-        value = re.sub(r"[^a-z0-9\s]", " ", value)
-        value = re.sub(r"\s+", " ", value)
-
-        return value
+        self._duplicate_detector: DuplicateDetector = (
+            duplicate_detector
+            if duplicate_detector is not None
+            else ProblemDuplicateDetector()
+        )
 
     # ------------------------------------------------------------------
     # Incident Pattern Detection
@@ -186,34 +196,65 @@ class ProblemManagementService:
         )
 
     # ------------------------------------------------------------------
-    # Duplicate Problem Detection
+    # Advanced Duplicate Screening
     # ------------------------------------------------------------------
 
-    def _is_duplicate(
+    def _evaluate_duplicate(
         self,
+        *,
         candidate: Problem,
+        analysis: RCAAnalysis,
+        retained_incidents: list[dict],
         existing_problems: list[dict],
-    ) -> bool:
-        """Check whether a matching Problem already exists."""
+    ) -> DuplicateDetectionResult | None:
+        """
+        Evaluate the rebuilt candidate against existing Problems.
 
-        candidate_description = self._normalize_text(candidate.short_description)
+        The detector receives only the RCA-retained supporting incidents.
+        An invalid result or comparison failure must not promote a candidate.
+        A DISTINCT decision is a screening result, not creation authorization.
+        """
 
-        for existing in existing_problems:
-            existing_description = self._normalize_text(
-                existing.get("short_description")
+        try:
+            result = self._duplicate_detector.detect_duplicate(
+                candidate=candidate,
+                analysis=analysis,
+                supporting_incidents=retained_incidents,
+                existing_problems=existing_problems,
             )
 
-            if candidate_description == existing_description:
-                logger.info(
-                    "Matching existing Problem found: %s",
-                    existing.get(
-                        "number",
-                        existing.get("sys_id"),
-                    ),
-                )
-                return True
+            if not isinstance(result, DuplicateDetectionResult):
+                raise TypeError("Duplicate detector returned an invalid result.")
 
-        return False
+            if not isinstance(result.decision, DuplicateDecision):
+                raise ValueError("Duplicate detector returned an invalid decision.")
+
+            if not isinstance(result.reasons, list) or any(
+                not isinstance(reason, str) for reason in result.reasons
+            ):
+                raise TypeError("Duplicate detector returned invalid reasons.")
+
+        except Exception as exc:
+            # Preserve the RCA diagnostics and continue the dry-run, but
+            # fail closed for this particular candidate. Do not include raw
+            # incident notes or provider responses in the warning.
+            logger.warning(
+                "Candidate not promoted: duplicate screening failed (%s).",
+                type(exc).__name__,
+            )
+            return None
+
+        logger.info(
+            "Duplicate screening: decision=%s, matched_problem=%s, "
+            "matched_state=%s, semantic_status=%s, reasons=%s.",
+            result.decision.value,
+            result.matched_problem_number or result.matched_problem_sys_id,
+            result.matched_problem_state,
+            result.semantic_status,
+            "; ".join(result.reasons),
+        )
+
+        return result
 
     # ------------------------------------------------------------------
     # RCA Evidence Safety Gate
@@ -337,7 +378,7 @@ class ProblemManagementService:
         self,
         request: ProblemAnalysisRequest | None = None,
     ) -> ProblemAnalysisResponse:
-        """Run recurring incident detection and optional RCA."""
+        """Run recurring incident detection, RCA and duplicate screening."""
 
         request = request or ProblemAnalysisRequest()
 
@@ -371,6 +412,10 @@ class ProblemManagementService:
 
         identified_problems: list[Problem] = []
         analyses: list[RCAAnalysis] = []
+
+        duplicate_count = 0
+        review_count = 0
+        screening_failure_count = 0
 
         # 4. Build initial candidates.
 
@@ -422,24 +467,45 @@ class ProblemManagementService:
                 retained_incidents,
             )
 
-            # 9. Check for existing Problems using the
-            # rebuilt candidate.
+            # 9. Screen the rebuilt candidate against existing Problems.
+            # Use validated supporting evidence, not the original cluster.
+            duplicate_result = self._evaluate_duplicate(
+                candidate=validated_candidate,
+                analysis=analysis,
+                retained_incidents=retained_incidents,
+                existing_problems=existing_problems,
+            )
 
-            if self._is_duplicate(
-                validated_candidate,
-                existing_problems,
-            ):
+            if duplicate_result is None:
+                screening_failure_count += 1
                 continue
 
-            # 10. Retain structurally valid candidates
-            # for further causal evidence review.
+            if duplicate_result.decision is DuplicateDecision.DUPLICATE:
+                duplicate_count += 1
+                continue
 
+            if duplicate_result.decision is DuplicateDecision.REQUIRES_REVIEW:
+                review_count += 1
+                continue
+
+            # Explicit allow-list: only DISTINCT may proceed.
+            if duplicate_result.decision is not DuplicateDecision.DISTINCT:
+                screening_failure_count += 1
+                continue
+
+            # 10. Retain structurally valid, distinct dry-run candidates.
+            # This does not confirm a root cause or authorize creation.
             identified_problems.append(validated_candidate)
 
         logger.info(
-            "Problem analysis completed. Candidates: %s, RCA analyses: %s",
+            "Problem analysis completed. Candidates: %s, RCA analyses: %s, "
+            "Duplicates: %s, Duplicate review required: %s, "
+            "Duplicate screening failures: %s.",
             len(identified_problems),
             len(analyses),
+            duplicate_count,
+            review_count,
+            screening_failure_count,
         )
 
         return ProblemAnalysisResponse(
@@ -452,6 +518,10 @@ class ProblemManagementService:
             message=(
                 "Dry-run completed. No ServiceNow records were created "
                 "or updated. RCA provider is "
-                f"{'configured' if self._rca_provider else 'not configured'}."
+                f"{'configured' if self._rca_provider else 'not configured'}. "
+                f"Duplicate screening: {len(identified_problems)} distinct, "
+                f"{duplicate_count} duplicate, {review_count} require review, "
+                f"{screening_failure_count} failed. "
+                "Distinct candidates still require causal evidence review."
             ),
         )
