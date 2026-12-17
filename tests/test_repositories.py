@@ -5,7 +5,10 @@ Purpose:
 - Verify repository CRUD operations.
 - Test integration with PostgreSQL.
 - Validate repository behavior.
+- Use fresh test identifiers and transaction-isolated database sessions.
 """
+
+from uuid import uuid4
 
 import pytest
 
@@ -18,9 +21,7 @@ from app.infrastructure.database.repositories.user import UserRepository
 
 
 class TestUserRepository:
-    """
-    Integration tests for UserRepository.
-    """
+    """Integration tests for UserRepository."""
 
     # ============================================================
     # Helper Methods
@@ -31,21 +32,19 @@ class TestUserRepository:
         suffix: str = "1",
     ) -> User:
         """
-        Create a User entity with unique test data.
+        Create a test User with a fresh username and email.
 
-        Args:
-            suffix:
-                Unique suffix used to generate
-                distinct usernames and emails.
-
-        Returns:
-            User entity.
+        The readable suffix identifies the scenario, while the random
+        identifier avoids collisions with earlier test runs.
         """
 
+        identifier = uuid4().hex[:16]
+        username = f"user_{suffix}_{identifier}"
+
         return User(
-            username=f"user_{suffix}",
+            username=username,
             full_name=f"Test User {suffix}",
-            email=f"user_{suffix}@example.com",
+            email=f"{username}@example.com",
             password_hash="test_password_hash",
             is_servicenow_user=False,
         )
@@ -59,21 +58,14 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that a user can be persisted successfully.
-        """
+        """Verify that a user can be persisted successfully."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("create")
-
         created_user = await repository.create(user)
 
         await db.commit()
-
-        # ---------------- Assert ----------------
 
         assert created_user.id is not None
         assert created_user.username == user.username
@@ -90,25 +82,16 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that a user can be retrieved by ID.
-        """
+        """Verify that a user can be retrieved by ID."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("get_by_id")
-
         created = await repository.create(user)
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         found = await repository.get_by_id(created.id)
-
-        # ---------------- Assert ----------------
 
         assert found is not None
         assert found.id == created.id
@@ -123,25 +106,16 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that a user can be retrieved by email.
-        """
+        """Verify that a user can be retrieved by email."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("email")
-
         await repository.create(user)
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         found = await repository.get_by_email(user.email)
-
-        # ---------------- Assert ----------------
 
         assert found is not None
         assert found.email == user.email
@@ -155,25 +129,16 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that a user can be retrieved by username.
-        """
+        """Verify that a user can be retrieved by username."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("username")
-
         await repository.create(user)
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         found = await repository.get_by_username(user.username)
-
-        # ---------------- Assert ----------------
 
         assert found is not None
         assert found.username == user.username
@@ -187,31 +152,27 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that a user can be retrieved by ServiceNow sys_id.
-        """
+        """Verify that a user can be retrieved by ServiceNow sys_id."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("servicenow")
-        user.servicenow_sys_id = "SYS123456789"
+
+        # Use a fresh 32-character hexadecimal ServiceNow-style ID
+        # instead of a constant shared across test executions.
+        servicenow_sys_id = uuid4().hex
+        user.servicenow_sys_id = servicenow_sys_id
 
         await repository.create(user)
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         found = await repository.get_by_servicenow_sys_id(
-            "SYS123456789",
+            servicenow_sys_id,
         )
 
-        # ---------------- Assert ----------------
-
         assert found is not None
-        assert found.servicenow_sys_id == "SYS123456789"
+        assert found.servicenow_sys_id == servicenow_sys_id
 
     # ============================================================
     # Get All
@@ -222,24 +183,16 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that users can be retrieved using get_all().
-        """
+        """Verify that users can be retrieved using get_all()."""
 
         repository = UserRepository(db)
-
-        # ---------------- Arrange ----------------
 
         await repository.create(self._create_user("all1"))
         await repository.create(self._create_user("all2"))
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         users = await repository.get_all()
-
-        # ---------------- Assert ----------------
 
         assert len(users) >= 2
 
@@ -252,27 +205,18 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that exists() correctly detects matching users.
-        """
+        """Verify that exists() correctly detects matching users."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("exists")
-
         await repository.create(user)
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         result = await repository.exists(
             User.email == user.email,
         )
-
-        # ---------------- Assert ----------------
 
         assert result is True
 
@@ -285,13 +229,9 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that count() returns the number of users.
-        """
+        """Verify that count() returns the number of users."""
 
         repository = UserRepository(db)
-
-        # ---------------- Arrange ----------------
 
         initial_count = await repository.count()
 
@@ -299,11 +239,7 @@ class TestUserRepository:
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         new_count = await repository.count()
-
-        # ---------------- Assert ----------------
 
         assert new_count == initial_count + 1
 
@@ -316,29 +252,19 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that user updates are persisted.
-        """
+        """Verify that user updates are persisted."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("update")
-
         created = await repository.create(user)
 
         await db.commit()
 
-        # ---------------- Act ----------------
-
         created.full_name = "Updated Name"
-
         updated = await repository.update(created)
 
         await db.commit()
-
-        # ---------------- Assert ----------------
 
         assert updated.full_name == "Updated Name"
 
@@ -351,28 +277,19 @@ class TestUserRepository:
         self,
         db,
     ) -> None:
-        """
-        Verify that a user can be permanently deleted.
-        """
+        """Verify that a user can be permanently deleted."""
 
         repository = UserRepository(db)
 
-        # ---------------- Arrange ----------------
-
         user = self._create_user("delete")
-
         created = await repository.create(user)
 
         await db.commit()
-
-        # ---------------- Act ----------------
 
         await repository.hard_delete(created)
 
         await db.commit()
 
         deleted = await repository.get_by_id(created.id)
-
-        # ---------------- Assert ----------------
 
         assert deleted is None
