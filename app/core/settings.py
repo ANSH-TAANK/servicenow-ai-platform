@@ -11,6 +11,8 @@ This file DOES NOT load environment variables.
 Environment loading is handled by app/core/config.py.
 """
 
+from uuid import UUID
+
 from pydantic import BaseModel, Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -66,6 +68,12 @@ class AISettings(ConfigModel):
     # ========================================================
 
     gemini_rca_enabled: bool = False
+
+    # ========================================================
+    # Causal Pattern Detection Configuration
+    # ========================================================
+
+    problem_causal_detection_enabled: bool = False
 
     # ========================================================
     # Semantic Embedding Configuration
@@ -187,6 +195,16 @@ class SecuritySettings(ConfigModel):
     access_token_expire_minutes: int
 
     refresh_token_expire_days: int
+
+    # ========================================================
+    # Problem Management Authorization
+    # ========================================================
+
+    problem_authorized_instance_url: str = ""
+
+    problem_submitter_user_ids: frozenset[UUID] = frozenset()
+
+    problem_reviewer_user_ids: frozenset[UUID] = frozenset()
 
 
 # ============================================================

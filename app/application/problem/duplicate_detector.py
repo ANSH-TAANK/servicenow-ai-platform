@@ -18,12 +18,24 @@ This module DOES NOT:
 
 from __future__ import annotations
 
+import logging
 import re
+from math import isfinite
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from html.parser import HTMLParser
 from typing import TYPE_CHECKING
 
+from app.application.problem.duplicate_review import (
+    DuplicateReviewEvidence,
+    DuplicateReviewMatch,
+    build_existing_problems_fingerprint,
+)
+from app.application.problem.duplicate_relevance import (
+    DuplicateRelevanceProvider,
+    parse_relevance_response,
+    validate_relevance_inputs,
+)
 from app.application.problem.semantic_similarity import cosine_similarity
 from app.domain.problem.entities import Problem, RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, ProblemState, RCAStatus
@@ -31,6 +43,8 @@ from app.exceptions.ai import AIProviderUnavailableError
 
 if TYPE_CHECKING:
     from app.application.problem.embedding_orchestrator import EmbeddingOrchestrator
+
+logger = logging.getLogger(__name__)
 
 # ============================================================
 # Duplicate Detection Decision
@@ -73,6 +87,9 @@ class DuplicateDetectionResult:
     embedding_model: str | None = None
     semantic_status: str = "not_attempted"
     semantic_review_count: int = 0
+    relevance_cleared_count: int = 0
+    relevance_assessed: bool = False
+    duplicate_review: DuplicateReviewEvidence | None = None
 
 
 # ============================================================
@@ -250,10 +267,13 @@ class ProblemDuplicateDetector:
     def __init__(
         self,
         embedding_orchestrator: EmbeddingOrchestrator | None = None,
+        *,
+        relevance_provider: DuplicateRelevanceProvider | None = None,
     ) -> None:
-        """Enable semantic evidence only when an orchestrator is injected."""
+        """Enable optional semantic evidence and bounded relevance review."""
 
         self._embedding_orchestrator = embedding_orchestrator
+        self._relevance_provider = relevance_provider
 
     # ========================================================
     # Problem Lifecycle Configuration
@@ -1642,6 +1662,270 @@ class ProblemDuplicateDetector:
 
         return enriched
 
+    # ========================================================
+    # Optional Automatic Relevance Review
+    # ========================================================
+
+    def _review_is_eligible(
+        self,
+        *,
+        candidate: Problem,
+        analysis: RCAAnalysis,
+        existing_problem: dict,
+        supporting_incidents: list[dict],
+        result: DuplicateDetectionResult,
+    ) -> bool:
+        """Do not reconsider strong matches, safeguards or provider failures."""
+
+        if (
+            result.decision is not DuplicateDecision.REQUIRES_REVIEW
+            or result.semantic_status != "completed"
+            or result.semantic_review_count
+        ):
+            return False
+
+        thresholds = self._SEMANTIC_REVIEW_THRESHOLDS.get((
+            (result.embedding_provider or "").strip().casefold(),
+            (result.embedding_model or "").strip().casefold(),
+        ))
+
+        if thresholds is None:
+            return False
+
+        symptom_threshold, causal_threshold = thresholds
+        symptom = result.symptom_semantic_similarity
+        cause = result.causal_semantic_similarity
+
+        if symptom is None or not isfinite(symptom) or symptom >= symptom_threshold:
+            return False
+
+        if cause is not None and (not isfinite(cause) or cause >= causal_threshold):
+            return False
+
+        comparison = self._build_deterministic_comparison(
+            candidate=candidate,
+            analysis=analysis,
+            existing_problem=existing_problem,
+            supporting_incidents=supporting_incidents,
+        )
+
+        infrastructure = comparison.infrastructure
+
+        if (
+            comparison.symptom_exact_match
+            or comparison.causal_exact_match
+            or comparison.has_existing_association
+            or infrastructure.has_infrastructure_match
+            or infrastructure.has_infrastructure_conflict
+            or infrastructure.has_classification_conflict
+            or comparison.problem_state is None
+        ):
+            return False
+
+        if comparison.has_comparable_causal_evidence and cause is None:
+            return False
+
+        return True
+
+    def _review_uncertain_relevance(
+        self,
+        *,
+        candidate: Problem,
+        analysis: RCAAnalysis,
+        supporting_incidents: list[dict],
+        existing_problems: list[dict],
+        results: list[DuplicateDetectionResult],
+    ) -> list[DuplicateDetectionResult]:
+        """Review one bounded batch, retaining original results on any failure."""
+
+        provider = self._relevance_provider
+
+        if provider is None or len(results) != len(existing_problems):
+            return results
+
+        if self._get_linked_problem_ids(supporting_incidents) or any(
+            result.decision is DuplicateDecision.DUPLICATE for result in results
+        ):
+            return results
+
+        # Ambiguous record identifiers are not eligible for automated review.
+        all_ids = [
+            self._get_reference_value(record.get("sys_id"))
+            for record in existing_problems
+        ]
+
+        if (
+            any(value is None or re.fullmatch(r"[0-9a-f]{32}", value) is None
+                for value in all_ids)
+            or len(set(all_ids)) != len(all_ids)
+        ):
+            return results
+
+        candidate_text = {
+            "short_description": self._clean_text(candidate.short_description),
+            "description": self._clean_text(candidate.description),
+            "root_cause": self._clean_text(analysis.root_cause),
+            "cause_notes": self._clean_text(analysis.cause_notes),
+        }
+
+        eligible: list[dict[str, str]] = []
+        indices: dict[str, int] = {}
+
+        for index, (problem, result) in enumerate(zip(existing_problems, results)):
+
+            if not self._review_is_eligible(
+                candidate=candidate,
+                analysis=analysis,
+                existing_problem=problem,
+                supporting_incidents=supporting_incidents,
+                result=result,
+            ):
+                continue
+
+            problem_id = self._get_reference_value(problem.get("sys_id"))
+
+            if problem_id is None or result.matched_problem_sys_id != problem_id:
+                return results
+
+            eligible.append({
+                "problem_sys_id": problem_id,
+                "short_description": self._clean_text(problem.get("short_description")),
+                "description": self._clean_text(problem.get("description")),
+                "cause_notes": self._clean_text(problem.get("cause_notes")),
+            })
+            indices[problem_id] = index
+
+        if not eligible:
+            return results
+
+        try:
+
+            validate_relevance_inputs(
+                candidate=candidate_text,
+                existing_problems=eligible,
+            )
+
+            response_text = provider.review(
+                candidate=dict(candidate_text),
+                existing_problems=[dict(record) for record in eligible],
+            )
+
+            unrelated = parse_relevance_response(
+                response_text=response_text,
+                candidate=candidate_text,
+                existing_problems=eligible,
+            )
+
+        except Exception as exc:
+
+            logger.warning(
+                "Duplicate relevance review did not complete (%s). "
+                "Original screening decisions retained.",
+                type(exc).__name__,
+            )
+
+            return results
+
+        updated = list(results)
+
+        # The entire response was validated, including uncertain items.
+        # Never mark a comparison assessed after a failed/partial response.
+        for index in indices.values():
+            updated[index] = replace(updated[index], relevance_assessed=True)
+
+        for problem_id in unrelated:
+
+            index = indices[problem_id]
+            result = updated[index]
+
+            updated[index] = replace(
+                result,
+                decision=DuplicateDecision.DISTINCT,
+                relevance_cleared_count=1,
+                reasons=[
+                    *result.reasons,
+                    "Bounded relevance review found documented separation; "
+                    "evidence quotations validated. Final human approval is required.",
+                ],
+            )
+
+        logger.info(
+            "Duplicate relevance review completed. Eligible: %s, "
+            "cleared: %s, uncertain: %s.",
+            len(eligible),
+            len(unrelated),
+            len(eligible) - len(unrelated),
+        )
+
+        return updated
+
+    def _attach_residual_duplicate_review(
+        self,
+        final_result: DuplicateDetectionResult,
+        comparisons: list[DuplicateDetectionResult],
+        existing_problems: list[dict],
+        linked_problem_ids: set[str],
+    ) -> DuplicateDetectionResult:
+        if (
+            final_result.decision is not DuplicateDecision.REQUIRES_REVIEW
+            or linked_problem_ids
+            or len(comparisons) != len(existing_problems)
+            or any(item.decision is DuplicateDecision.DUPLICATE for item in comparisons)
+        ):
+            return final_result
+
+        unresolved = [
+            (problem, result)
+            for problem, result in zip(existing_problems, comparisons)
+            if result.decision is DuplicateDecision.REQUIRES_REVIEW
+        ]
+        if not unresolved or any(
+            not result.relevance_assessed
+            or result.semantic_status != "completed"
+            for _, result in unresolved
+        ):
+            return final_result
+
+        try:
+            matches: list[DuplicateReviewMatch] = []
+            for problem, result in unresolved:
+                problem_id = self._get_reference_value(problem.get("sys_id"))
+                if problem_id is None or problem_id != result.matched_problem_sys_id:
+                    raise ValueError("Invalid residual comparison identity.")
+                state = result.matched_problem_state
+                if state is None:
+                    raise ValueError("Unknown residual comparison state.")
+                matches.append(
+                    DuplicateReviewMatch(
+                        problem_sys_id=problem_id,
+                        number=self._clean_text(problem.get("number")),
+                        state=state,
+                        short_description=self._clean_text(problem.get("short_description")),
+                        description=self._clean_text(problem.get("description")),
+                        cause_notes=self._clean_text(problem.get("cause_notes")),
+                        reasons=tuple(result.reasons),
+                    )
+                )
+            dossier = DuplicateReviewEvidence(
+                existing_problems_fingerprint=build_existing_problems_fingerprint(
+                    existing_problems
+                ),
+                comparisons=tuple(sorted(matches, key=lambda item: item.problem_sys_id)),
+            )
+        except (TypeError, ValueError):
+            logger.warning("Residual duplicate review evidence could not be validated.")
+            return final_result
+
+        return replace(
+            final_result,
+            duplicate_review=dossier,
+            reasons=[
+                *final_result.reasons,
+                "Remaining low-relevance comparisons are eligible for explicit "
+                "review in the existing candidate approval workflow.",
+            ],
+        )
+
     @staticmethod
     def _attach_semantic_summary(
         final_result: DuplicateDetectionResult,
@@ -1659,7 +1943,14 @@ class ProblemDuplicateDetector:
 
         first = comparisons[0]
         review_count = sum(result.semantic_review_count for result in comparisons)
+        cleared_count = sum(result.relevance_cleared_count for result in comparisons)
         reasons = list(final_result.reasons)
+
+        if cleared_count:
+            reasons.append(
+                f"Bounded AI relevance screening cleared {cleared_count} "
+                "low-relevance comparison(s); final human approval is required."
+            )
 
         if first.semantic_status == "completed":
             reasons.append(
@@ -1684,6 +1975,7 @@ class ProblemDuplicateDetector:
             embedding_model=first.embedding_model,
             semantic_status=first.semantic_status,
             semantic_review_count=review_count,
+            relevance_cleared_count=cleared_count,
             reasons=reasons,
         )
 
@@ -1708,7 +2000,8 @@ class ProblemDuplicateDetector:
         2. Evaluate existing association safeguards.
         3. Compare individual existing Problems deterministically.
         4. Optionally enrich comparisons with semantic evidence.
-        5. Aggregate decisions without bypassing safeguards.
+        5. Optionally review low-relevance uncertain comparisons.
+        6. Aggregate decisions without bypassing safeguards.
 
         This method does not authorize Problem creation
         or modify ServiceNow records.
@@ -1752,9 +2045,20 @@ class ProblemDuplicateDetector:
             results=results,
         )
 
+        results = self._review_uncertain_relevance(
+            candidate=candidate,
+            analysis=analysis,
+            supporting_incidents=supporting_incidents,
+            existing_problems=existing_problems,
+            results=results,
+        )
+
         final_result = self._aggregate_decisions(
             results=results,
             linked_problem_ids=linked_problem_ids,
         )
 
-        return self._attach_semantic_summary(final_result, results)
+        final_result = self._attach_semantic_summary(final_result, results)
+        return self._attach_residual_duplicate_review(
+            final_result, results, existing_problems, linked_problem_ids
+        )

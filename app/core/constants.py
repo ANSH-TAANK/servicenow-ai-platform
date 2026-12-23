@@ -58,6 +58,7 @@ TABLE_INCIDENTS = "incidents"
 
 TABLE_USER_PREFERENCES = "user_preferences"
 
+TABLE_PROBLEM_CANDIDATES = "problem_candidates"
 
 # ============================================================
 # Password Policy

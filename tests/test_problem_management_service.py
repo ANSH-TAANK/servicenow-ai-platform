@@ -1301,7 +1301,10 @@ def test_problem_dependencies_share_embedding_orchestrator(embedding_enabled):
 
     orchestrator = Mock(spec=EmbeddingOrchestrator)
     mock_settings = SimpleNamespace(
-        ai=SimpleNamespace(embedding_enabled=embedding_enabled)
+        ai=SimpleNamespace(
+            embedding_enabled=embedding_enabled,
+            problem_causal_detection_enabled=False,
+        )
     )
 
     with (
@@ -1343,7 +1346,10 @@ def test_standalone_problem_dependency_helpers(embedding_enabled):
 
     orchestrator = Mock(spec=EmbeddingOrchestrator)
     mock_settings = SimpleNamespace(
-        ai=SimpleNamespace(embedding_enabled=embedding_enabled)
+        ai=SimpleNamespace(
+            embedding_enabled=embedding_enabled,
+            problem_causal_detection_enabled=False,
+        )
     )
 
     with (
@@ -1357,6 +1363,11 @@ def test_standalone_problem_dependency_helpers(embedding_enabled):
         pattern_detector = problem_dependencies.get_problem_pattern_detector()
         duplicate_detector = problem_dependencies.get_problem_duplicate_detector()
 
+    assert isinstance(
+        pattern_detector,
+        ResilientIncidentPatternDetector,
+    )
+
     if embedding_enabled:
         assert factory.call_count == 2
         hybrid_detector = pattern_detector._hybrid_detector
@@ -1367,3 +1378,45 @@ def test_standalone_problem_dependency_helpers(embedding_enabled):
         factory.assert_not_called()
         assert pattern_detector._hybrid_detector is None
         assert duplicate_detector._embedding_orchestrator is None
+
+
+@pytest.mark.parametrize("embedding_enabled", [True, False])
+def test_causal_pattern_detector_dependency(embedding_enabled):
+
+    from app.api.dependencies import problem as problem_dependencies
+
+    detector = Mock()
+
+    mock_settings = SimpleNamespace(
+        ai=SimpleNamespace(
+            embedding_enabled=embedding_enabled,
+            problem_causal_detection_enabled=True,
+        )
+    )
+
+    with (
+        patch.object(
+            problem_dependencies,
+            "settings",
+            mock_settings,
+        ),
+        patch.object(
+            problem_dependencies,
+            "get_causal_pattern_detector",
+            return_value=detector,
+        ) as causal_factory,
+        patch.object(
+            problem_dependencies,
+            "get_embedding_orchestrator",
+        ) as embedding_factory,
+    ):
+
+        result = problem_dependencies.get_problem_pattern_detector()
+
+        assert result is detector
+
+        causal_factory.assert_called_once_with(
+            enable_ollama_fallback=False,
+        )
+
+        embedding_factory.assert_not_called()

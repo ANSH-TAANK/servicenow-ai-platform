@@ -1,5 +1,6 @@
 import os
 from typing import Any, Callable
+from uuid import UUID
 
 from dotenv import load_dotenv
 
@@ -55,6 +56,26 @@ def get_env(
         return str(value).lower() == "true"
 
     return cast(value)
+
+
+# ============================================================
+# UUID Allowlist Parser
+# ============================================================
+
+
+def parse_uuid_allowlist(value: str) -> frozenset[UUID]:
+    """
+    Parse a comma-separated list of platform user IDs.
+
+    An empty value grants no permissions.
+
+    Invalid UUIDs cause configuration loading to fail.
+    """
+
+    if not value.strip():
+        return frozenset()
+
+    return frozenset(UUID(item.strip()) for item in value.split(","))
 
 
 # ============================================================
@@ -116,6 +137,11 @@ def _load_settings() -> Settings:
             "EMBEDDING_TIMEOUT",
             default="60",
             cast=int,
+        ),
+        problem_causal_detection_enabled=get_env(
+            "PROBLEM_CAUSAL_DETECTION_ENABLED",
+            default="false",
+            cast=bool,
         ),
     )
 
@@ -183,6 +209,21 @@ def _load_settings() -> Settings:
         refresh_token_expire_days=get_env(
             "REFRESH_TOKEN_EXPIRE_DAYS",
             cast=int,
+        ),
+        # Problem Management Authorization
+        problem_authorized_instance_url=get_env(
+            "PROBLEM_AUTHORIZED_INSTANCE_URL",
+            default="",
+        ),
+        problem_submitter_user_ids=get_env(
+            "PROBLEM_SUBMITTER_USER_IDS",
+            default="",
+            cast=parse_uuid_allowlist,
+        ),
+        problem_reviewer_user_ids=get_env(
+            "PROBLEM_REVIEWER_USER_IDS",
+            default="",
+            cast=parse_uuid_allowlist,
         ),
     )
 

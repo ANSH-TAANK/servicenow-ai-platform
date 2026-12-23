@@ -67,3 +67,35 @@ class AnalysisOutcome(str, Enum):
     WORKAROUND_IDENTIFIED = "workaround_identified"
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
     NO_RECURRING_PATTERN = "no_recurring_pattern"
+
+
+# ============================================================
+# Problem Candidate Review Status
+# ============================================================
+
+
+class ProblemReviewStatus(str, Enum):
+    """Human review lifecycle of a Problem candidate."""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    STALE = "stale"
+
+
+# ============================================================
+# Problem Creation Execution Status
+# ============================================================
+
+
+class ProblemExecutionStatus(str, Enum):
+    """Execution lifecycle of an approved Problem candidate."""
+
+    NOT_STARTED = "not_started"
+    BLOCKED = "blocked"
+    CREATING = "creating"
+    CREATED = "created"
+    LINKING = "linking"
+    COMPLETED = "completed"
+    PARTIAL_FAILURE = "partial_failure"
+    RECONCILIATION_REQUIRED = "reconciliation_required"

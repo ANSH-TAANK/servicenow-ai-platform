@@ -5,7 +5,7 @@ Purpose:
 - Identify recurring patterns in historical incidents.
 - Filter patterns using a minimum incident threshold.
 - Screen RCA-validated candidates using advanced duplicate detection.
-- Retain only distinct candidates for further human review.
+- Retain distinct candidates and eligible residual duplicate review snapshots.
 - Provide an injectable RCA provider interface.
 - Coordinate intelligent incident pattern detection.
 
@@ -15,18 +15,25 @@ ServiceNow records.
 
 from typing import Protocol
 
+from app.application.problem.creation_contract import (
+    ProblemCreationContract,
+    ProblemCreationSnapshot,
+)
 from app.application.problem.duplicate_detector import (
     DuplicateDecision,
     DuplicateDetectionResult,
     ProblemDuplicateDetector,
 )
+from app.application.problem.duplicate_review import (
+    DuplicateReviewEvidence,
+    build_existing_problems_fingerprint,
+)
 from app.application.problem.pattern_detector import IncidentPatternDetector
+from app.application.problem.rca_evidence import validate_rca_evidence
 from app.application.problem.requests import ProblemAnalysisRequest
 from app.application.problem.responses import ProblemAnalysisResponse
 from app.core.logging import get_logger
 from app.domain.problem.entities import Problem, RCAAnalysis
-from app.domain.problem.enums import AnalysisOutcome, RCAStatus
-from app.infrastructure.ai.rca_models import RCAProviderOutput
 from app.infrastructure.servicenow.problem_service import ServiceNowProblemService
 
 logger = get_logger(__name__)
@@ -105,7 +112,7 @@ class ProblemManagementService:
         incidents: list[dict],
         minimum_incidents: int,
     ) -> list[list[dict]]:
-        """Detect recurring incidents using the pattern detector."""
+        """Detect recurring patterns using the pattern detector."""
 
         return self._pattern_detector.detect_patterns(
             incidents=incidents,
@@ -173,7 +180,10 @@ class ProblemManagementService:
         first_incident = incidents[0]
 
         return Problem(
-            short_description=first_incident.get("short_description", ""),
+            short_description=first_incident.get(
+                "short_description",
+                "",
+            ),
             description=(
                 f"Recurring incident pattern identified from "
                 f"{len(incidents)} supporting incidents."
@@ -235,13 +245,17 @@ class ProblemManagementService:
                 raise TypeError("Duplicate detector returned invalid reasons.")
 
         except Exception as exc:
-            # Preserve the RCA diagnostics and continue the dry-run, but
-            # fail closed for this particular candidate. Do not include raw
-            # incident notes or provider responses in the warning.
+
+            # Preserve the RCA diagnostics and continue the dry-run,
+            # but fail closed for this particular candidate.
+            # Do not include raw incident notes or provider responses
+            # in the warning.
+
             logger.warning(
                 "Candidate not promoted: duplicate screening failed (%s).",
                 type(exc).__name__,
             )
+
             return None
 
         logger.info(
@@ -267,108 +281,21 @@ class ProblemManagementService:
         minimum_incidents: int,
     ) -> list[dict] | None:
         """
-        Validate RCA output and retain only supporting incidents.
+        Delegate RCA evidence validation to the shared validator.
 
-        Structural validation does not establish causal correctness.
-        Validated candidates still require causal evidence review.
+        Preserve the existing analysis workflow contract.
         """
 
-        # 1. Validate the domain result against existing RCA rules.
-
-        try:
-            validated_output = RCAProviderOutput(
-                status=analysis.status,
-                outcome=analysis.outcome,
-                root_cause=analysis.root_cause,
-                cause_notes=analysis.cause_notes,
-                workaround=analysis.workaround,
-                fix_recommendation=analysis.fix_recommendation,
-                confidence=analysis.confidence,
-                evidence_incident_sys_ids=(analysis.evidence_incident_sys_ids),
-            )
-
-        except ValueError:
-            logger.warning("RCA candidate rejected: invalid structured output.")
-            return None
-
-        # 2. Require a completed root cause analysis.
-
-        if validated_output.status != RCAStatus.COMPLETED:
-            logger.info("RCA candidate rejected: analysis is not completed.")
-            return None
-
-        if validated_output.outcome != AnalysisOutcome.ROOT_CAUSE_IDENTIFIED:
-            logger.info(
-                "RCA candidate rejected: common root cause " "has not been identified."
-            )
-            return None
-
-        # 3. Build a lookup of original candidate incidents.
-
-        incident_lookup: dict[str, dict] = {}
-
-        for incident in incidents:
-
-            incident_id = incident.get("sys_id")
-
-            if (
-                not isinstance(incident_id, str)
-                or not incident_id.strip()
-                or incident_id != incident_id.strip()
-            ):
-                continue
-
-            if incident_id in incident_lookup:
-                logger.warning(
-                    "RCA candidate rejected: duplicate source " "incident identifiers."
-                )
-                return None
-
-            incident_lookup[incident_id] = incident
-
-        # 4. Validate supporting incident identifiers.
-
-        evidence_ids = validated_output.evidence_incident_sys_ids
-
-        unknown_ids = set(evidence_ids) - set(incident_lookup)
-
-        if unknown_ids:
-            logger.warning(
-                "RCA candidate rejected: evidence contains "
-                "unknown incident identifiers."
-            )
-            return None
-
-        # 5. Enforce the minimum supporting incident threshold.
-
-        if len(evidence_ids) < minimum_incidents:
-            logger.info(
-                "RCA candidate rejected: %s supporting incidents "
-                "found, but %s required.",
-                len(evidence_ids),
-                minimum_incidents,
-            )
-            return None
-
-        # 6. Retain only incidents selected as supporting evidence.
-
-        evidence_id_set = set(evidence_ids)
-
-        retained_incidents = [
-            incident
-            for incident_id, incident in incident_lookup.items()
-            if incident_id in evidence_id_set
-        ]
-
-        logger.info(
-            "RCA structural validation passed. "
-            "Original incidents: %s, retained incidents: %s. "
-            "Causal evidence review is still required.",
-            len(incidents),
-            len(retained_incidents),
+        result = validate_rca_evidence(
+            analysis=analysis,
+            incidents=incidents,
+            minimum_incidents=minimum_incidents,
         )
 
-        return retained_incidents
+        if result is None:
+            return None
+
+        return result.retained_incidents
 
     # ------------------------------------------------------------------
     # Main Analysis Workflow
@@ -377,6 +304,8 @@ class ProblemManagementService:
     def run_analysis(
         self,
         request: ProblemAnalysisRequest | None = None,
+        *,
+        collect_creation_snapshots: bool = False,
     ) -> ProblemAnalysisResponse:
         """Run recurring incident detection, RCA and duplicate screening."""
 
@@ -393,18 +322,27 @@ class ProblemManagementService:
 
         logger.info("Starting Problem Management analysis.")
 
-        # 1. Retrieve historical incidents.
+        # ------------------------------------------------------------
+        # 1. Retrieve historical incidents
+        # ------------------------------------------------------------
+
         incidents = self._servicenow_service.get_historical_incidents(
             lookback_days=request.lookback_days,
             batch_size=request.batch_size,
         )
 
-        # 2. Retrieve existing Problems.
+        # ------------------------------------------------------------
+        # 2. Retrieve existing Problems
+        # ------------------------------------------------------------
+
         existing_problems = self._servicenow_service.get_existing_problems(
             batch_size=request.batch_size,
         )
 
-        # 3. Detect recurring patterns.
+        # ------------------------------------------------------------
+        # 3. Detect recurring patterns
+        # ------------------------------------------------------------
+
         recurring_groups = self._group_recurring_incidents(
             incidents=incidents,
             minimum_incidents=request.minimum_incidents,
@@ -413,44 +351,60 @@ class ProblemManagementService:
         identified_problems: list[Problem] = []
         analyses: list[RCAAnalysis] = []
 
+        creation_snapshots: list[ProblemCreationSnapshot] = []
+        creation_snapshot_failures = 0
+
         duplicate_count = 0
         review_count = 0
         screening_failure_count = 0
 
-        # 4. Build initial candidates.
+        # ------------------------------------------------------------
+        # 4. Build initial candidates
+        # ------------------------------------------------------------
 
         for group in recurring_groups:
 
             candidate = self._build_problem_candidate(group)
 
-            # 5. Require an RCA provider.
+            # --------------------------------------------------------
+            # 5. Require an RCA provider
+            # --------------------------------------------------------
 
             if self._rca_provider is None:
+
                 logger.info(
                     "Candidate not promoted: RCA provider " "is not configured."
                 )
+
                 continue
 
-            # 6. Perform RCA.
+            # --------------------------------------------------------
+            # 6. Perform RCA
+            # --------------------------------------------------------
 
             try:
+
                 analysis = self._rca_provider.analyze(
                     problem=candidate,
                     incidents=group,
                 )
 
             except Exception:
+
                 logger.exception(
                     "RCA analysis failed for pattern: %s",
                     candidate.short_description,
                 )
+
                 continue
 
             # Preserve RCA results for dry-run diagnostics.
 
             analyses.append(analysis)
 
-            # 7. Apply the RCA evidence safety gate.
+            # --------------------------------------------------------
+            # 7. Apply the RCA evidence safety gate
+            # --------------------------------------------------------
 
             retained_incidents = self._validate_rca_evidence(
                 analysis=analysis,
@@ -461,14 +415,18 @@ class ProblemManagementService:
             if retained_incidents is None:
                 continue
 
-            # 8. Rebuild the candidate using retained evidence.
+            # --------------------------------------------------------
+            # 8. Rebuild the candidate using retained evidence
+            # --------------------------------------------------------
 
             validated_candidate = self._build_problem_candidate(
                 retained_incidents,
             )
 
-            # 9. Screen the rebuilt candidate against existing Problems.
-            # Use validated supporting evidence, not the original cluster.
+            # --------------------------------------------------------
+            # 9. Screen the rebuilt candidate against existing Problems
+            # --------------------------------------------------------
+
             duplicate_result = self._evaluate_duplicate(
                 candidate=validated_candidate,
                 analysis=analysis,
@@ -477,25 +435,88 @@ class ProblemManagementService:
             )
 
             if duplicate_result is None:
+
                 screening_failure_count += 1
+
                 continue
 
             if duplicate_result.decision is DuplicateDecision.DUPLICATE:
+
                 duplicate_count += 1
+
                 continue
+
+            duplicate_review = None
 
             if duplicate_result.decision is DuplicateDecision.REQUIRES_REVIEW:
                 review_count += 1
-                continue
 
-            # Explicit allow-list: only DISTINCT may proceed.
-            if duplicate_result.decision is not DuplicateDecision.DISTINCT:
+                # Only residual uncertainty from a completed, validated
+                # relevance assessment is eligible for the existing review.
+                # An ordinary REQUIRES_REVIEW result remains blocked.
+                if not collect_creation_snapshots:
+                    continue
+
+                dossier = duplicate_result.duplicate_review
+                if (
+                    not isinstance(dossier, DuplicateReviewEvidence)
+                    or duplicate_result.semantic_status != "completed"
+                ):
+                    continue
+
+                try:
+                    fingerprint = build_existing_problems_fingerprint(existing_problems)
+                except (TypeError, ValueError):
+                    screening_failure_count += 1
+                    continue
+
+                if dossier.existing_problems_fingerprint != fingerprint:
+                    screening_failure_count += 1
+                    continue
+
+                duplicate_review = dossier
+
+            elif duplicate_result.decision is DuplicateDecision.DISTINCT:
+                # Only distinct candidates appear in the dry-run distinct list.
+                identified_problems.append(validated_candidate)
+
+            else:
                 screening_failure_count += 1
                 continue
 
-            # 10. Retain structurally valid, distinct dry-run candidates.
-            # This does not confirm a root cause or authorize creation.
-            identified_problems.append(validated_candidate)
+            # Prepare a review snapshot, never an approved or created Problem.
+            if collect_creation_snapshots:
+
+                try:
+
+                    snapshot = ProblemCreationContract.build_snapshot(
+                        candidate=validated_candidate,
+                        analysis=analysis,
+                        supporting_incidents=retained_incidents,
+                        minimum_incidents=request.minimum_incidents,
+                        duplicate_review=duplicate_review,
+                    )
+
+                    creation_snapshots.append(snapshot)
+
+                    logger.info(
+                        "Problem creation snapshot prepared. "
+                        "Supporting incidents: %s.",
+                        len(snapshot.supporting_incident_sys_ids),
+                    )
+
+                except (TypeError, ValueError) as exc:
+
+                    creation_snapshot_failures += 1
+
+                    logger.warning(
+                        "Problem creation snapshot rejected: %s.",
+                        type(exc).__name__,
+                    )
+
+        # ------------------------------------------------------------
+        # Analysis Summary
+        # ------------------------------------------------------------
 
         logger.info(
             "Problem analysis completed. Candidates: %s, RCA analyses: %s, "
@@ -508,6 +529,10 @@ class ProblemManagementService:
             screening_failure_count,
         )
 
+        # ------------------------------------------------------------
+        # Return Analysis Response
+        # ------------------------------------------------------------
+
         return ProblemAnalysisResponse(
             problems_identified=identified_problems,
             analyses=analyses,
@@ -515,12 +540,15 @@ class ProblemManagementService:
             recurring_patterns_found=len(recurring_groups),
             problems_created=0,
             dry_run=True,
+            creation_snapshots=creation_snapshots,
+            creation_snapshot_failures=creation_snapshot_failures,
             message=(
                 "Dry-run completed. No ServiceNow records were created "
                 "or updated. RCA provider is "
                 f"{'configured' if self._rca_provider else 'not configured'}. "
                 f"Duplicate screening: {len(identified_problems)} distinct, "
-                f"{duplicate_count} duplicate, {review_count} require review, "
+                f"{duplicate_count} duplicate, "
+                f"{review_count} require review, "
                 f"{screening_failure_count} failed. "
                 "Distinct candidates still require causal evidence review."
             ),

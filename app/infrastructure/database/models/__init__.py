@@ -7,6 +7,7 @@ Exports all ORM models.
 from app.infrastructure.database.models.incident_resolution import (
     IncidentResolutionEvent,
 )
+from app.infrastructure.database.models.problem_candidate import ProblemCandidate
 from app.infrastructure.database.models.servicenow_connection import (
     ServiceNowConnection,
 )
@@ -20,4 +21,5 @@ __all__ = [
     "VerificationCode",
     "UserApproval",
     "IncidentResolutionEvent",
+    "ProblemCandidate",
 ]

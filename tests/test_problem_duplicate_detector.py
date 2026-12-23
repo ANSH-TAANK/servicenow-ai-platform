@@ -8,10 +8,12 @@ All incidents, Problems and vectors are synthetic. No ServiceNow,
 Ollama, Gemini, environment configuration or network calls are needed.
 """
 
+import json
 from copy import deepcopy
 from dataclasses import replace
 from typing import Any
 from unittest import TestCase
+from unittest.mock import Mock
 
 from app.application.problem.duplicate_detector import (
     DuplicateDecision,
@@ -836,3 +838,230 @@ class TestSemanticDecisions(DuplicateDetectorTestCase):
         self.assertEqual(self.analysis, analysis_before)
         self.assertEqual(self.incidents, incidents_before)
         self.assertEqual(records, records_before)
+
+
+class TestAutomaticDuplicateRelevance(DuplicateDetectorTestCase):
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.reviewer = Mock()
+        self.record = {
+            **self.unrelated,
+            "cmdb_ci": "",
+            "business_service": "",
+            "category": "",
+            "cause_notes": "",
+            "description": "Mechanical printer paper jam.",
+        }
+
+    def detector_with_review(
+        self, orchestrator: FakeEmbeddingOrchestrator | None = None
+    ) -> ProblemDuplicateDetector:
+        return ProblemDuplicateDetector(
+            embedding_orchestrator=orchestrator or FakeEmbeddingOrchestrator(),
+            relevance_provider=self.reviewer,
+        )
+
+    @staticmethod
+    def assessment(
+        problem_id: str = PROBLEM_B,
+        **overrides: Any,
+    ) -> dict[str, Any]:
+        return {
+            "problem_sys_id": problem_id,
+            "decision": "clearly_unrelated",
+            "candidate_field": "root_cause",
+            "candidate_quote": CAUSE,
+            "existing_field": "short_description",
+            "existing_quote": UNRELATED_SYMPTOM,
+            **overrides,
+        }
+
+    def set_response(self, *assessments: dict[str, Any]) -> None:
+        self.reviewer.review.return_value = json.dumps(
+            {"comparisons": list(assessments)}
+        )
+
+    def test_grounded_unrelated_comparison_is_cleared(self):
+        self.set_response(self.assessment())
+        result = self.detect(
+            [self.record], detector=self.detector_with_review()
+        )
+        self.assertDecision(result, DuplicateDecision.DISTINCT)
+        self.assertEqual(result.relevance_cleared_count, 1)
+        self.reviewer.review.assert_called_once()
+        self.assertIsNone(result.duplicate_review)
+
+    def test_uncertain_comparison_stays_under_review(self):
+        self.set_response(self.assessment(
+            decision="uncertain",
+            candidate_field=None, candidate_quote=None,
+            existing_field=None, existing_quote=None,
+        ))
+        result = self.detect(
+            [self.record], detector=self.detector_with_review()
+        )
+        self.assertDecision(result, DuplicateDecision.REQUIRES_REVIEW)
+        self.assertEqual(result.relevance_cleared_count, 0)
+        assert result.duplicate_review is not None
+        self.assertEqual(len(result.duplicate_review.comparisons), 1)
+        self.assertEqual(result.duplicate_review.comparisons[0].problem_sys_id, PROBLEM_B)
+        self.assertEqual(result.duplicate_review.comparisons[0].description, self.record["description"])
+
+    def test_fabricated_quote_retains_original_decision(self):
+        self.set_response(self.assessment(
+            existing_quote="Fabricated mechanical cause"
+        ))
+        self.assertDecision(
+            self.detect([self.record], detector=self.detector_with_review()),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+
+    def test_unknown_id_retains_original_decision(self):
+        self.set_response(self.assessment(problem_id="9" * 32))
+        self.assertDecision(
+            self.detect([self.record], detector=self.detector_with_review()),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+
+    def test_omitted_record_retains_original_decision(self):
+        self.set_response()
+        self.assertDecision(
+            self.detect([self.record], detector=self.detector_with_review()),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+
+    def test_duplicate_response_key_retains_original_decision(self):
+        self.reviewer.review.return_value = (
+            '{"comparisons": [], "comparisons": []}'
+        )
+        self.assertDecision(
+            self.detect([self.record], detector=self.detector_with_review()),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+
+    def test_relevance_provider_failure_retains_review(self):
+        self.reviewer.review.side_effect = RuntimeError("Synthetic outage")
+        self.assertDecision(
+            self.detect([self.record], detector=self.detector_with_review()),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+
+    def test_high_semantic_similarity_does_not_enter_relevance_review(self):
+        record = dict(self.record, short_description=PARAPHRASED_SYMPTOM)
+        self.assertDecision(
+            self.detect([record], detector=self.detector_with_review()),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+        self.reviewer.review.assert_not_called()
+
+    def test_shared_infrastructure_does_not_enter_relevance_review(self):
+        record = dict(self.record, cmdb_ci=CI_A)
+        self.assertDecision(
+            self.detect([record], detector=self.detector_with_review()),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+        self.reviewer.review.assert_not_called()
+
+    def test_known_duplicate_protects_against_relevance_override(self):
+        result = self.detect(
+            [self.duplicate, self.record], detector=self.detector_with_review()
+        )
+        self.assertNotEqual(result.decision, DuplicateDecision.DISTINCT)
+        self.reviewer.review.assert_not_called()
+        self.assertIsNone(result.duplicate_review)
+
+    def test_existing_incident_association_is_protected(self):
+        self.assertDecision(
+            self.detect(
+                [self.record],
+                incidents=self.link(PROBLEM_B),
+                detector=self.detector_with_review(),
+            ),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+        self.reviewer.review.assert_not_called()
+
+    def test_semantic_outage_never_enables_relevance_assessment(self):
+        self.assertDecision(
+            self.detect(
+                [self.record],
+                detector=self.detector_with_review(
+                    FakeEmbeddingOrchestrator(
+                        error=AIProviderUnavailableError("Synthetic provider unavailable")
+                    )
+                ),
+            ),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+        self.reviewer.review.assert_not_called()
+
+    def test_partial_clearance_cannot_hide_remaining_uncertainty(self):
+        second_id = "9" * 32
+        self.set_response(
+            self.assessment(),
+            self.assessment(
+                problem_id=second_id,
+                decision="uncertain",
+                candidate_field=None,
+                candidate_quote=None,
+                existing_field=None,
+                existing_quote=None,
+            ),
+        )
+        result = self.detect(
+            [self.record, dict(self.record, sys_id=second_id)],
+            detector=self.detector_with_review(),
+        )
+        self.assertDecision(result, DuplicateDecision.REQUIRES_REVIEW)
+        self.assertEqual(result.relevance_cleared_count, 1)
+        self.reviewer.review.assert_called_once()
+        assert result.duplicate_review is not None
+        self.assertEqual(
+            [item.problem_sys_id for item in result.duplicate_review.comparisons],
+            [second_id],
+        )
+
+    def test_invalid_batch_does_not_apply_partial_clearance(self):
+        second_id = "9" * 32
+        self.set_response(
+            self.assessment(),
+            self.assessment(
+                problem_id=second_id,
+                existing_quote="Invented cause quotation",
+            ),
+        )
+        result = self.detect(
+            [self.record, dict(self.record, sys_id=second_id)],
+            detector=self.detector_with_review(),
+        )
+        self.assertDecision(result, DuplicateDecision.REQUIRES_REVIEW)
+        self.assertEqual(result.relevance_cleared_count, 0)
+        self.assertIsNone(result.duplicate_review)
+
+    def test_protected_comparison_blocks_residual_duplicate_review(self):
+        self.set_response(self.assessment(
+            decision="uncertain",
+            candidate_field=None, candidate_quote=None,
+            existing_field=None, existing_quote=None,
+        ))
+        protected = dict(
+            self.record,
+            sys_id="9" * 32,
+            short_description=PARAPHRASED_SYMPTOM,
+        )
+        result = self.detect(
+            [self.record, protected], detector=self.detector_with_review()
+        )
+        self.assertDecision(result, DuplicateDecision.REQUIRES_REVIEW)
+        self.assertIsNone(result.duplicate_review)
+
+    def test_unknown_lifecycle_is_not_cleared(self):
+        self.assertDecision(
+            self.detect(
+                [dict(self.record, state="999")],
+                detector=self.detector_with_review(),
+            ),
+            DuplicateDecision.REQUIRES_REVIEW,
+        )
+        self.reviewer.review.assert_not_called()

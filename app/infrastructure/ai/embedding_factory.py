@@ -40,24 +40,7 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
         return providers
 
     # --------------------------------------------------------
-    # Primary Provider: Ollama
-    # --------------------------------------------------------
-
-    try:
-
-        providers.append(OllamaEmbeddingProvider())
-
-        logger.info("Ollama embedding provider registered.")
-
-    except Exception as exc:
-
-        logger.warning(
-            "Ollama embedding provider initialization failed: %s",
-            type(exc).__name__,
-        )
-
-    # --------------------------------------------------------
-    # Secondary Provider: Gemini
+    # Primary Provider: Gemini
     # --------------------------------------------------------
 
     if settings.ai.gemini_embedding_enabled:
@@ -80,6 +63,23 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
         logger.info("Gemini embedding provider is disabled.")
 
     # --------------------------------------------------------
+    # Local Fallback Provider: Ollama
+    # --------------------------------------------------------
+
+    try:
+
+        providers.append(OllamaEmbeddingProvider())
+
+        logger.info("Ollama embedding provider registered.")
+
+    except Exception as exc:
+
+        logger.warning(
+            "Ollama embedding provider initialization failed: %s",
+            type(exc).__name__,
+        )
+
+    # --------------------------------------------------------
     # Provider Registration Summary
     # --------------------------------------------------------
 
@@ -93,8 +93,9 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
     else:
 
         logger.info(
-            "Registered %s embedding providers.",
+            "Registered %s embedding providers in priority order: %s",
             len(providers),
+            " -> ".join(provider.provider_name for provider in providers),
         )
 
     return providers

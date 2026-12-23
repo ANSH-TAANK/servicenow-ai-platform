@@ -181,7 +181,10 @@ def test_provider_priority_order(
 
     providers = embedding_factory.get_embedding_providers()
 
-    assert [provider.provider_name for provider in providers] == ["ollama", "gemini"]
+    assert [provider.provider_name for provider in providers] == [
+        "gemini",
+        "ollama",
+    ]
 
 
 def test_registration_does_not_generate_embeddings(
@@ -427,10 +430,13 @@ def test_factory_orchestrator_primary_provider(
 
     result = orchestrator.embed(["Incident description"])
 
-    assert result.provider_name == "ollama"
+    assert result.provider_name == "gemini"
+    assert result.model_name == "gemini-embedding-001"
+    assert result.embeddings == [[0.4, 0.5, 0.6]]
 
-    mock_ollama.return_value.embed.assert_called_once()
-    mock_gemini.return_value.embed.assert_not_called()
+    mock_gemini.return_value.embed.assert_called_once()
+
+    mock_ollama.return_value.embed.assert_not_called()
 
 
 def test_factory_orchestrator_runtime_failover(
@@ -441,18 +447,21 @@ def test_factory_orchestrator_runtime_failover(
 
     configure_settings(gemini_embedding_enabled=True)
 
-    mock_ollama.return_value.embed.side_effect = RuntimeError("Ollama request failed")
+    mock_gemini.return_value.embed.side_effect = RuntimeError("Gemini request failed")
+
+    mock_ollama.return_value.embed.return_value = [[0.1, 0.2, 0.3]]
 
     orchestrator = embedding_factory.get_embedding_orchestrator()
 
     result = orchestrator.embed(["Incident description"])
 
-    assert result.provider_name == "gemini"
-    assert result.model_name == "gemini-embedding-001"
-    assert result.embeddings == [[0.4, 0.5, 0.6]]
+    assert result.provider_name == "ollama"
+    assert result.model_name == "nomic-embed-text"
+    assert result.embeddings == [[0.1, 0.2, 0.3]]
+
+    mock_gemini.return_value.embed.assert_called_once()
 
     mock_ollama.return_value.embed.assert_called_once()
-    mock_gemini.return_value.embed.assert_called_once()
 
 
 def test_runtime_failure_respects_gemini_opt_in(

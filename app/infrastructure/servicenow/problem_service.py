@@ -10,6 +10,7 @@ Purpose:
 This service does not create or update ServiceNow records.
 """
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from app.core.logging import get_logger
@@ -36,6 +37,7 @@ class ServiceNowProblemService:
         query: str,
         batch_size: int,
         max_records: int,
+        include_record_version: bool = False,
     ) -> list[dict]:
         """Fetch incidents using paginated Table API requests."""
 
@@ -47,6 +49,9 @@ class ServiceNowProblemService:
             "work_notes,comments,incident_state,state,problem_id,"
             "u_created_from"
         )
+
+        if include_record_version:
+            fields += ",sys_mod_count"
 
         incidents: list[dict] = []
         offset = 0
@@ -210,3 +215,92 @@ class ServiceNowProblemService:
         )
 
         return problems
+
+    # ------------------------------------------------------------------
+    # Exact evidence retrieval for approved-candidate execution
+    # ------------------------------------------------------------------
+
+    def get_supporting_incidents(
+        self,
+        incident_sys_ids: tuple[str, ...] | list[str],
+        *,
+        include_record_version: bool = False,
+    ) -> list[dict]:
+        """Fetch precisely the snapshot's incident IDs using the same fields.
+
+        Do not silently discard missing, duplicate or unexpected records.
+        The execution service will validate eligibility and evidence content.
+        """
+
+        if (
+            not isinstance(incident_sys_ids, (tuple, list))
+            or not 1 <= len(incident_sys_ids) <= 1000
+            or any(
+                not isinstance(value, str)
+                or re.fullmatch(r"[0-9a-f]{32}", value) is None
+                for value in incident_sys_ids
+            )
+            or len(set(incident_sys_ids)) != len(incident_sys_ids)
+        ):
+            raise ValueError("Invalid supporting incident identifiers.")
+
+        records_by_id: dict[str, dict] = {}
+        for start in range(0, len(incident_sys_ids), 100):
+            batch = incident_sys_ids[start : start + 100]
+            records = self._fetch_incidents(
+                query="sys_idIN" + ",".join(batch),
+                batch_size=100,
+                max_records=len(batch) + 1,
+                include_record_version=include_record_version,
+            )
+            for record in records:
+                if not isinstance(record, dict):
+                    raise ServiceNowAPIError("Invalid supporting incident record.")
+                sys_id = record.get("sys_id")
+                if (
+                    not isinstance(sys_id, str)
+                    or sys_id not in batch
+                    or sys_id in records_by_id
+                ):
+                    raise ServiceNowAPIError(
+                        "Unexpected or duplicate supporting incident."
+                    )
+                records_by_id[sys_id] = record
+
+        if set(records_by_id) != set(incident_sys_ids):
+            raise ServiceNowAPIError(
+                "One or more supporting incidents are unavailable."
+            )
+
+        return [records_by_id[sys_id] for sys_id in sorted(records_by_id)]
+
+    def get_existing_problems_for_execution(self) -> list[dict]:
+        """Refuse to execute against a visibly truncated Problem inventory.
+
+        Read one record beyond the analysis limit to distinguish a complete
+        inventory from a truncated one. This does not bypass ServiceNow ACLs.
+        """
+
+        records = self.get_existing_problems(
+            batch_size=100,
+            max_records=1001,
+        )
+        if len(records) > 1000:
+            raise ServiceNowAPIError("Problem inventory exceeds the execution limit.")
+
+        seen: set[str] = set()
+        for record in records:
+            if not isinstance(record, dict):
+                raise ServiceNowAPIError("Invalid existing Problem record.")
+            sys_id = record.get("sys_id")
+            if (
+                not isinstance(sys_id, str)
+                or re.fullmatch(r"[0-9a-f]{32}", sys_id) is None
+                or sys_id in seen
+            ):
+                raise ServiceNowAPIError(
+                    "Invalid or duplicate existing Problem identifier."
+                )
+            seen.add(sys_id)
+
+        return sorted(records, key=lambda record: record["sys_id"])

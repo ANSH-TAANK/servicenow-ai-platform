@@ -2,14 +2,15 @@
 Problem Management Responses
 
 Purpose:
-
 - Define response contracts for Problem Management workflows.
 - Represent recurring incident analysis results.
 - Return structured Root Cause Analysis findings.
+- Support internal creation candidate preparation.
 """
 
 from dataclasses import dataclass, field
 
+from app.application.problem.creation_contract import ProblemCreationSnapshot
 from app.domain.problem.entities import Problem, RCAAnalysis
 
 # ============================================================
@@ -37,3 +38,12 @@ class ProblemAnalysisResponse:
 
     dry_run: bool = True
     message: str | None = None
+
+    # Internal review preparation data.
+    # Not exposed by the existing public API response schema.
+
+    creation_snapshots: list[ProblemCreationSnapshot] = field(
+        default_factory=list,
+    )
+
+    creation_snapshot_failures: int = 0
