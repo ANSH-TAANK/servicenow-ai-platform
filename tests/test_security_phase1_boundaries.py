@@ -104,7 +104,7 @@ class TestEmailRendering(unittest.TestCase):
                 result = renderer.render(template=template, title=value,
                     context={"full_name": value, **context})
                 self.assertIn("<strong>" + escaped + "</strong>", result)
-                self.assertIn("<title>" + escaped + "</title>", result)
+                self.assertNotIn("<title", result.lower())
                 self.assertNotIn(value, result)
                 self.assertNotIn("&amp;lt;a", result)
                 self.assertNotIn("{{ content }}", result)
