@@ -47,14 +47,16 @@ def register_exception_handlers(app: FastAPI) -> None:
                 exc.details,
             )
 
+        headers = {}
+        if getattr(exc, "retry_after", None) is not None:
+            headers["Retry-After"] = str(exc.retry_after)
+        if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+            headers["WWW-Authenticate"] = "Bearer"
+
         return JSONResponse(
             status_code=exc.status_code,
             content=content,
-            headers=(
-                {"Retry-After": str(exc.retry_after)}
-                if getattr(exc, "retry_after", None) is not None
-                else None
-            ),
+            headers=headers,
         )
 
     @app.exception_handler(Exception)

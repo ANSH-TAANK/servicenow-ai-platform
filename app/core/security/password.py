@@ -12,6 +12,8 @@ This module DOES NOT:
 - Access the database.
 """
 
+from secrets import token_urlsafe
+
 from pwdlib import PasswordHash
 
 # ============================================================
@@ -19,6 +21,10 @@ from pwdlib import PasswordHash
 # ============================================================
 
 password_hasher = PasswordHash.recommended()
+
+# One randomly generated dummy hash per process. Unknown/disabled accounts
+# perform a real verification operation without using a real user's hash.
+_dummy_password_hash = password_hasher.hash(token_urlsafe(32))
 
 # ============================================================
 # Password Hashing
@@ -67,3 +73,8 @@ def verify_password(
         password,
         password_hash,
     )
+
+
+def verify_dummy_password(password: str) -> None:
+    """Perform comparable password verification work without authenticating."""
+    password_hasher.verify(password, _dummy_password_hash)

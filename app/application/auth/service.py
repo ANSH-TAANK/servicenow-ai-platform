@@ -40,7 +40,8 @@ from app.application.auth.exceptions import (
     VerificationResendLimitExceededError,
     VerificationResendTooSoonError,
 )
-from app.application.auth.rate_limit import LOGIN_ACCOUNT, RateLimitService
+from app.application.auth.rate_limit import LOGIN_ACCOUNT, LOGIN_UNKNOWN, RateLimitService
+from app.application.auth.session_service import AuthSessionService
 from app.application.auth.requests import (
     AccessRequestRequest,
     LoginRequest,
@@ -64,7 +65,6 @@ from app.application.auth.validators import (
     validate_username,
 )
 from app.core.constants import (
-    BEARER_TOKEN_TYPE,
     MAX_OTP_RESEND_ATTEMPTS,
     MAX_OTP_VERIFICATION_ATTEMPTS,
     OTP_RESEND_COOLDOWN_SECONDS,
@@ -73,15 +73,13 @@ from app.core.constants import (
 )
 from app.core.logging import get_logger
 from app.core.security import (
-    create_access_token,
-    create_refresh_token,
-    decode_refresh_token,
     generate_verification_code,
     hash_password,
     hash_verification_code,
     verify_password,
     verify_verification_code,
 )
+from app.core.security.password import verify_dummy_password
 from app.domain.enums.approval import ApprovalStatus
 from app.domain.verification.enums import VerificationPurpose, VerificationStatus
 from app.infrastructure.database.models.user import User
@@ -123,6 +121,7 @@ class AuthenticationService:
         self._db = db
         self._email_service = email_service
         self._rate_limiter = rate_limiter or RateLimitService()
+        self._sessions = AuthSessionService(db)
         self._users = UserRepository(db)
         self._verification_codes = VerificationCodeRepository(db)
         self._username_generator = UsernameSuggestionGenerator()
@@ -229,9 +228,14 @@ class AuthenticationService:
         try:
             user = await self._get_user_by_identifier(
                 request.identifier,
+                enforce_active=False,
             )
 
         except UserNotFoundError as exc:
+            await self._rate_limiter.reserve(
+                LOGIN_UNKNOWN, request.identifier.lower(),
+            )
+            verify_dummy_password(request.password)
             raise InvalidCredentialsError(
                 "Invalid identifier or password.",
             ) from exc
@@ -240,7 +244,8 @@ class AuthenticationService:
         # the same canonical account UUID. Failed attempts remain committed.
         reservation = await self._rate_limiter.reserve(LOGIN_ACCOUNT, str(user.id))
 
-        if not user.password_hash:
+        if not user.is_active or user.deleted_at is not None or not user.password_hash:
+            verify_dummy_password(request.password)
             raise InvalidCredentialsError(
                 "Invalid identifier or password.",
             )
@@ -252,6 +257,7 @@ class AuthenticationService:
             )
 
         except UnknownHashError as exc:
+            verify_dummy_password(request.password)
             raise InvalidCredentialsError(
                 "Invalid identifier or password.",
             ) from exc
@@ -274,11 +280,9 @@ class AuthenticationService:
             user,
         )
 
+        response = await self._sessions.create(user.id)
         await self._db.commit()
-
-        return self._generate_tokens(
-            user,
-        )
+        return response
 
     async def refresh(
         self,
@@ -288,23 +292,10 @@ class AuthenticationService:
         Refresh JWT tokens.
         """
 
-        payload = decode_refresh_token(
-            request.refresh_token,
-        )
+        return await self._sessions.refresh(request.refresh_token)
 
-        try:
-            user = await self._get_user_by_id(
-                UUID(payload["sub"]),
-            )
-
-        except UserNotFoundError as exc:
-            raise InvalidCredentialsError(
-                "Invalid refresh token.",
-            ) from exc
-
-        return self._generate_tokens(
-            user,
-        )
+    async def logout(self, access_token: str) -> MessageResponse:
+        return await self._sessions.logout(access_token)
 
     async def get_current_user(
         self,
@@ -482,14 +473,13 @@ class AuthenticationService:
         request: VerifyEmailRequest,
     ) -> MessageResponse:
 
-        user = await self._get_user_by_identifier(
-            request.email,
-        )
-
-        verification = await self._get_latest_verification_code(
-            user,
-            VerificationPurpose.EMAIL_VERIFICATION,
-        )
+        try:
+            user = await self._get_user_by_identifier(request.email)
+            verification = await self._get_latest_verification_code(
+                user, VerificationPurpose.EMAIL_VERIFICATION,
+            )
+        except (UserNotFoundError, UserInactiveError, VerificationCodeNotFoundError) as exc:
+            raise VerificationCodeInvalidError() from exc
 
         self._ensure_verification_not_completed(
             verification,
@@ -867,6 +857,8 @@ class AuthenticationService:
     async def _get_user_by_identifier(
         self,
         identifier: str,
+        *,
+        enforce_active: bool = True,
     ) -> User:
         """
         Retrieve a user using an email address
@@ -896,9 +888,8 @@ class AuthenticationService:
                 "User does not exist.",
             )
 
-        self._ensure_user_is_active(
-            user,
-        )
+        if enforce_active:
+            self._ensure_user_is_active(user)
 
         return user
 
@@ -914,25 +905,3 @@ class AuthenticationService:
             raise UserInactiveError(
                 "User account is inactive.",
             )
-
-    def _generate_tokens(
-        self,
-        user: User,
-    ) -> LoginResponse:
-        """
-        Generate authentication tokens.
-        """
-
-        access_token = create_access_token(
-            subject=str(user.id),
-        )
-
-        refresh_token = create_refresh_token(
-            subject=str(user.id),
-        )
-
-        return LoginResponse(
-            access_token=access_token,
-            refresh_token=refresh_token,
-            token_type=BEARER_TOKEN_TYPE,
-        )

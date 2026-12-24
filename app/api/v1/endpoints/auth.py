@@ -11,9 +11,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Form, status
 
-from app.api.dependencies.auth import get_auth_service, get_current_user_id
+from app.api.dependencies.auth import get_auth_service, get_current_user_id, oauth2_scheme
 from app.api.dependencies.rate_limit import (
     limit_login,
+    limit_refresh,
     limit_registration,
     limit_resend_email,
     limit_verify_email,
@@ -216,6 +217,7 @@ async def oauth2_token(
 
 @router.post(
     "/refresh",
+    dependencies=[Depends(limit_refresh)],
     response_model=LoginResponse,
     summary="Refresh Access Token",
     description="Generate a new access token using a refresh token.",
@@ -239,6 +241,19 @@ async def refresh(
     logger.info("Authentication tokens refreshed.")
 
     return response
+
+
+@router.post(
+    "/logout",
+    response_model=MessageResponse,
+    summary="Logout",
+    description="Revoke the current session and all its access and refresh tokens.",
+)
+async def logout(
+    token: str = Depends(oauth2_scheme),
+    service: AuthenticationService = Depends(get_auth_service),
+) -> MessageResponse:
+    return await service.logout(token)
 
 
 # ============================================================

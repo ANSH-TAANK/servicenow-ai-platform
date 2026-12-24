@@ -7,7 +7,7 @@ from fastapi import Depends, Request
 
 from app.api.dependencies.auth import get_current_user_id
 from app.application.auth.rate_limit import (
-    INCIDENT_USER, LOGIN_IP, REGISTRATION_IP, RESEND_IP, VERIFY_IP,
+    INCIDENT_USER, LOGIN_IP, REFRESH_IP, REGISTRATION_IP, RESEND_IP, VERIFY_IP,
     RateLimitService,
 )
 
@@ -40,6 +40,12 @@ async def limit_login(
 ) -> None:
     # Both JSON login and OAuth2 token endpoints use this same policy.
     await limiter.reserve(LOGIN_IP, client_principal(request))
+
+
+async def limit_refresh(
+    request: Request, limiter: RateLimitService = Depends(get_rate_limit_service),
+) -> None:
+    await limiter.reserve(REFRESH_IP, client_principal(request))
 
 
 async def limit_verify_email(

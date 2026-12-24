@@ -83,6 +83,8 @@ JWT_TYPE = "type"
 
 JWT_JTI = "jti"
 
+JWT_SESSION_ID = "sid"
+
 JWT_IAT = "iat"
 
 JWT_EXP = "exp"

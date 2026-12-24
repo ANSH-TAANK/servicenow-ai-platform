@@ -24,7 +24,7 @@ def scenario():
     service = auth_module.AuthenticationService.__new__(auth_module.AuthenticationService)
     user = SimpleNamespace(id=uuid4(), email="phase2@example.com",
                            full_name="Phase Two", is_verified=False,
-                           password_hash="fake-hash")
+                           password_hash="fake-hash", is_active=True, deleted_at=None)
     now = datetime.now(UTC)
     code = SimpleNamespace(
         status=VerificationStatus.PENDING, code_hash="old-hash",
@@ -42,7 +42,7 @@ def scenario():
     )
     service._get_user_by_identifier = AsyncMock(return_value=user)
     service._get_latest_verification_code = AsyncMock(return_value=code)
-    service._generate_tokens = Mock(return_value="tokens")
+    service._sessions = Mock(create=AsyncMock(return_value="tokens"))
     return SimpleNamespace(service=service, user=user, code=code)
 
 

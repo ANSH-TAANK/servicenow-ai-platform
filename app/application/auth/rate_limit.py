@@ -28,6 +28,8 @@ class RateLimitPolicy:
 REGISTRATION_IP = RateLimitPolicy("registration-ip", 5, 15 * 60)
 LOGIN_IP = RateLimitPolicy("login-ip", 30, 15 * 60)
 LOGIN_ACCOUNT = RateLimitPolicy("login-account", 5, 15 * 60)
+LOGIN_UNKNOWN = RateLimitPolicy("login-unknown", 5, 15 * 60)
+REFRESH_IP = RateLimitPolicy("refresh-ip", 60, 15 * 60)
 VERIFY_IP = RateLimitPolicy("verify-email-ip", 30, 10 * 60)
 RESEND_IP = RateLimitPolicy("resend-email-ip", 10, 15 * 60)
 INCIDENT_USER = RateLimitPolicy("incident-user", 10, 60)

@@ -20,8 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies.email import get_email_service
 from app.application.auth.service import AuthenticationService
-from app.core.constants import JWT_SUBJECT
-from app.core.security import decode_access_token
+from app.application.auth.session_service import AuthSessionService
 from app.infrastructure.database.session import get_db
 from app.infrastructure.email.service import EmailService
 
@@ -61,15 +60,10 @@ async def get_current_user_id(
     token: str = Depends(
         oauth2_scheme,
     ),
+    db: AsyncSession = Depends(get_db),
 ) -> UUID:
     """
     Extract the authenticated user's ID from an access token.
     """
 
-    payload = decode_access_token(
-        token,
-    )
-
-    return UUID(
-        payload[JWT_SUBJECT],
-    )
+    return await AuthSessionService(db).require_access(token)

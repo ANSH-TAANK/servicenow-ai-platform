@@ -26,6 +26,7 @@ from app.core.constants import (
     JWT_EXP,
     JWT_IAT,
     JWT_JTI,
+    JWT_SESSION_ID,
     JWT_SUBJECT,
     JWT_TYPE,
     REFRESH_TOKEN_TYPE,
@@ -47,6 +48,8 @@ def _create_token(
     token_type: str,
     secret: str,
     expires_delta: timedelta,
+    session_id: str | None = None,
+    expires_at: datetime | None = None,
 ) -> str:
     """
     Create a JWT token.
@@ -70,13 +73,20 @@ def _create_token(
 
     now = datetime.now(UTC)
 
+    expiration = now + expires_delta
+    if expires_at is not None:
+        expiration = min(expiration, expires_at)
+
     payload = {
         JWT_SUBJECT: subject,
         JWT_TYPE: token_type,
         JWT_JTI: str(uuid4()),
         JWT_IAT: now,
-        JWT_EXP: now + expires_delta,
+        JWT_EXP: expiration,
     }
+
+    if session_id is not None:
+        payload[JWT_SESSION_ID] = session_id
 
     return jwt.encode(
         payload,
@@ -92,6 +102,9 @@ def _create_token(
 
 def create_access_token(
     subject: str,
+    *,
+    session_id: str | None = None,
+    expires_at: datetime | None = None,
 ) -> str:
     """
     Create a JWT access token.
@@ -104,6 +117,8 @@ def create_access_token(
         expires_delta=timedelta(
             minutes=settings.security.access_token_expire_minutes,
         ),
+        session_id=session_id,
+        expires_at=expires_at,
     )
 
 
@@ -114,6 +129,9 @@ def create_access_token(
 
 def create_refresh_token(
     subject: str,
+    *,
+    session_id: str | None = None,
+    expires_at: datetime | None = None,
 ) -> str:
     """
     Create a JWT refresh token.
@@ -126,6 +144,8 @@ def create_refresh_token(
         expires_delta=timedelta(
             days=settings.security.refresh_token_expire_days,
         ),
+        session_id=session_id,
+        expires_at=expires_at,
     )
 
 
@@ -174,6 +194,7 @@ def _decode_token(
             algorithms=[
                 settings.security.jwt_algorithm,
             ],
+            options={"require": [JWT_SUBJECT, JWT_TYPE, JWT_JTI, JWT_IAT, JWT_EXP]},
         )
 
     except ExpiredSignatureError as exc:

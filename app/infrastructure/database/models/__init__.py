@@ -4,6 +4,7 @@ Database Models
 Exports all ORM models.
 """
 
+from app.infrastructure.database.models.auth_session import AuthSession
 from app.infrastructure.database.models.incident_resolution import (
     IncidentResolutionEvent,
 )
@@ -24,4 +25,5 @@ __all__ = [
     "IncidentResolutionEvent",
     "ProblemCandidate",
     "RateLimitCounter",
+    "AuthSession",
 ]
