@@ -50,6 +50,7 @@ could be used, and what costs or residual risks remain.
 | 010 | Explicit instance-scoped authorization | Limit privileged task-management operations | Manual allowlist administration |
 | 011 | Native notifications and post-commit platform email | Reuse operational ServiceNow capabilities; preserve committed access decisions | Depends on configured channels and best-effort delivery |
 | 012 | Transactional test isolation | Repeatable repository tests | Fixture boundaries, dedicated database required |
+| 013 | Persistent abuse controls and JWT sessions | Revocable sessions and persisted attempt limits | Database access, client refresh coordination |
 
 ### Architectural boundaries
 
@@ -429,6 +430,16 @@ A second notification subsystem could provide cross-channel fallback, but
 would duplicate operational event delivery and require additional tracking
 and recovery guarantees. It is not part of this implemented milestone.
 
+### ADR-013 · Persist abuse controls and revocable JWT sessions
+
+**Decision.** Use PostgreSQL for persistent fixed-window request counters, OTP attempt/resend state and current refresh-token IDs. Bind each access or refresh token to a session; serialize refresh and logout with row locks. Commit replay revocation before returning an error. Preserve OAuth2 form login and token response shapes, with a new logout operation.
+
+**Why.** Stateless JWT checking alone cannot revoke an issued session immediately. In-memory counters would reset on restart and differ between workers. Separate rate-limit transactions prevent failed downstream work from resetting attempt counts.
+
+**Trade-off.** Authenticated requests and rate-limited operations now require database access. Clients must replace rotated refresh tokens and prevent concurrent refreshes. A valid replay revokes that family, and existing session-less tokens require a fresh login. Generic login failures reduce account enumeration but registration, username availability and some verification state responses remain distinguishable.
+
+**Evidence:** [Session service](../app/application/auth/session_service.py), [rate-limit service](../app/application/auth/rate_limit.py), [security validation](TESTING.md#security-hardening-validation).
+
 ## Known risks and next steps
 
 | Concern | Existing mitigation | Remaining work before production |
@@ -441,7 +452,8 @@ and recovery guarantees. It is not part of this implemented milestone.
 | Incorrect agent assignment | Group validation, unique active member policy | Workload and eligibility policy for larger groups |
 | Database/test contamination | Async transactional fixtures | Dedicated databases in automated environments |
 | API performance | Modular HTTP and async SQLAlchemy infrastructure | Measure blocking behavior, throughput and backpressure |
-| Credential security | External config, token/password/OTP and webhook controls | Production secret lifecycle, access review, monitoring and callback hardening |
+| Credential security | External config, token/password/OTP, persistent session and webhook controls | Rotate/retire any formerly exposed credentials; startup secret-strength checks, production access review and monitoring |
+| Dependency security | Pinned requirements and advisory scan | Resolve and re-audit reported advisories; compatibility testing before package updates |
 | Experimental detector quality | Labeled calibration and holdout analysis | Independent broader data and repeat acceptance |
 | Approval decision email delivery | Post-commit attempt and failure logging | Durable outbox/retry, delivery monitoring, concurrent-callback integration testing |
 | Deployment | Local PDI workflow | Production deployment, environment automation and operational observability |
@@ -473,9 +485,9 @@ The ServiceNow AI Platform is a modular Python backend that enables authenticate
 
 ### Verified project outcome
 
-The demonstrated native Problem PRB0040003 linked all five supporting incidents, routed to Network Support based on stale DNS cause, preserved the same Problem and assignment on repeated execution, and completed the native human-managed PDI workflow. The recorded December 24, 2026 regression suite passed 1,571 tests and
-117 subtests, including 35 Problem routing tests and 12 approval decision email tests within the main suite;
-the database migration was at revision `5ad72112d5e6` (head) in the 23 December check. Both manual decision emails were delivered during the 24 December PDI demonstration. Closure was explicitly simulated; it did not establish a real infrastructure fix.
+The demonstrated native Problem PRB0040003 linked all five supporting incidents, routed to Network Support based on stale DNS cause, preserved the same Problem and assignment on repeated execution, and completed the native human-managed PDI workflow. The recorded December 25, 2026 regression suite passed 1,619 tests and
+147 subtests, including 35 Problem routing tests and 12 approval decision email tests within the main suite;
+the security migration was verified at revision `c84a21e9b6d7` (head). Both manual decision emails were delivered during the 24 December PDI demonstration. Closure was explicitly simulated; it did not establish a real infrastructure fix.
 
 ## Documentation complete
 

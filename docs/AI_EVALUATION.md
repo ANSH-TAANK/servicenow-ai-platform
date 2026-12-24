@@ -682,7 +682,7 @@ population-wide causal accuracy.
 
 ### Regression evidence
 
-The 24 December 2026 recorded test suite passed 1,571 tests and 117 subtests, including
+The 25 December 2026 recorded test suite passed 1,619 tests and 147 subtests, including
 35 focused routing tests and 12 approval decision email tests (included in the main count). This validates the
 exercised software contracts and scenarios, not an AI accuracy percentage.
 

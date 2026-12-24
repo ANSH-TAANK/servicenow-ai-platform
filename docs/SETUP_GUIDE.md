@@ -224,6 +224,8 @@ or screenshots.
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
+Treat credentials previously committed to Git as exposed: if still in use, rotate them in the actual provider/database and update only local configuration. Do not commit real values or assume deleting a file removes historical exposure. Startup secret-strength enforcement is not included in this release.
+
 Configure email testing with the allowed testing sender and verified recipient. For real delivery, configure a verified sender/domain and disable test routing only after validating the configuration and recipient policy. The test mode is not proof of successful multi-user production delivery.
 
 ---
@@ -268,17 +270,19 @@ python -m alembic current
 python -m alembic heads
 ```
 
-The verified revision was `5ad72112d5e6 (head)` on 23 December 2026. The two most recent migrations add candidate approval/execution persistence and incident-link checkpoints.
+The verified security migration head is `c84a21e9b6d7 (head)`. Upgrade from v0.3.0 to add the persistent rate-limit and revocable authentication-session tables without replacing existing identity or Problem records. For an existing installation, stop the app, back up the intended database, apply migrations, restart, and sign in again. Old JWTs without a stored session are no longer accepted.
 
 ```mermaid
 flowchart LR
     Base["Users & identity<br/>approval / OTP"] --> Events["Incident resolution<br/>events"]
     Events --> Candidate["ddc873ff69e6<br/>Problem candidates"]
     Candidate --> Links["5ad72112d5e6<br/>Incident-link checkpoints"]
+    Links --> Limits["71f4a93c2b80<br/>Persistent rate limits"]
+    Limits --> Sessions["c84a21e9b6d7<br/>Revocable auth sessions"]
     classDef base fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
     classDef recent fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     class Base,Events base
-    class Candidate,Links recent
+    class Candidate,Links,Limits,Sessions recent
 ```
 
 Diagram is a conceptual progression, not a complete revision graph. Use [alembic/versions](../alembic/versions/) and Alembic history for exact parent revision relationships.
@@ -293,7 +297,7 @@ Diagram is a conceptual progression, not a complete revision graph. Use [alembic
 - Transaction-isolated fixtures help prevent test collisions, but do not
   substitute for selecting a non-production database.
 
-See [Testing and validation](TESTING.md).
+See [Testing and validation](TESTING.md). The security session concurrency test uses independent committed database sessions and removes its unique test user in teardown; use a dedicated test database, not production.
 
 ---
 

@@ -69,7 +69,7 @@ literal credentials or valid identifier values.
 
 | Credential or access context | Purpose |
 | --- | --- |
-| Platform access token | JWT extracted by FastAPI `OAuth2PasswordBearer`; identifies the user for protected API operations |
+| Platform access token | JWT extracted by FastAPI `OAuth2PasswordBearer`; validates signature, token type, persisted unrevoked session and active, verified, non-deleted account |
 | Verified enterprise identity | Establishes eligibility for protected incident operations |
 | Authorized Problem submitter | Permits historical analysis and candidate submission within the configured instance |
 | Authorized Problem reviewer | Permits review and eligible execution/reconciliation, with separation of duties |
@@ -82,7 +82,7 @@ are distinct from platform submitter/reviewer allowlists.
 
 ```mermaid
 flowchart LR
-    Client["Protected request"] --> Token{"Valid JWT?"}
+    Client["Protected request"] --> Token{"Valid JWT and active session?"}
     Token -->|"No"| Error["Mapped error"]
     Token -->|"Yes"| Gate{"Operation authorized?"}
     Gate -->|"No"| Error
@@ -142,12 +142,9 @@ has a callable root endpoint.
 | `/api/v1/auth` | Registration, authentication and platform access | [auth.py](../app/api/v1/endpoints/auth.py) |
 | `/api/v1/servicenow/callback` | Authenticated manual enterprise access decision callback; verify mounted route in OpenAPI | [approval.py](../app/api/v1/endpoints/approval.py) |
 | `/api/v1/identity` | ServiceNow identity verification | [identity.py](../app/api/v1/endpoints/identity.py) |
-| `/api/v1/verification` | Verification operations | [verification.py](../app/api/v1/endpoints/verification.py) |
-| `/api/v1/ai` | AI predictions and related operations | [ai.py](../app/api/v1/endpoints/ai.py) |
 | `/api/v1/incidents` | Protected incident operations | [incident.py](../app/api/v1/endpoints/incident.py) |
 | `/api/v1/problems` | Analysis, snapshot review and controlled execution | [problem.py](../app/api/v1/endpoints/problem.py) |
 | `/api/v1/health` | Health operations | [health.py](../app/api/v1/endpoints/health.py) |
-| `/api/v1/system` | System operations | [system.py](../app/api/v1/endpoints/system.py) |
 | Incident resolution callbacks | Native resolution-event integration; confirm mounted path | [resolution.py](../app/api/v1/endpoints/resolution.py) |
 
 For the complete exact endpoint inventory (including account management, token refresh, callbacks, health and resolution routes), start the backend and run:
@@ -219,14 +216,17 @@ sequenceDiagram
     API->>SN: Check eligible identity
     alt Existing eligible ServiceNow identity
         API->>DB: Link identity and approved access state
+        User->>API: Authenticate verified platform account
+        API-->>User: Issue session-bound tokens
     else Manual access required
-        User->>API: Submit access justification
+        User->>API: Authenticate verified platform account
+        API-->>User: Issue session-bound tokens
+        User->>API: Submit own access justification with Bearer token
         API->>SN: Route enterprise approval request
         SN-->>API: Authenticated decision / provisioning callback
         API->>DB: Synchronize verified workflow state
     end
-    User->>API: Request token / authenticate when eligible
-    API-->>User: Token response or access-related error
+    Note over User,API: Protected ITSM actions also require enterprise eligibility
 ```
 
 The sequence represents the documented access journey; it omits rejection and
@@ -267,12 +267,26 @@ Content-Type: application/json
 
 A valid code verifies email; the identity workflow can then link an existing
 eligible ServiceNow user or indicate that an access request is needed. Email
-verification is not equivalent to enterprise authorization.
+verification is not equivalent to enterprise authorization. The issued code expires in 10 minutes; five wrong attempts lock that code. Failures are recorded before returning an error. Use the resend endpoint when eligible.
+
+```http
+POST /api/v1/auth/resend-verification
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+Resend has a 60-second cooldown and up to three resends per batch; a new batch becomes available after one hour without a resend. It rotates the code, resets the wrong-attempt counter and invalidates the old code. A generic eligibility response does not guarantee email delivery.
 
 ### Request enterprise access
 
 ```http
 POST /api/v1/auth/access-request
+Authorization: Bearer <access_token>
 Content-Type: application/json
 ```
 
@@ -283,7 +297,7 @@ Content-Type: application/json
 }
 ```
 
-Used when enterprise access has not already been granted. Do not create duplicate pending requests. Complete the configured native approval and provisioning workflow.
+Used when enterprise access has not already been granted. Authenticate the verified platform account first; the request email must match that account. Missing bearer authentication is rejected with 401; mismatched account email is rejected with 403 (`ACCESS_REQUEST_IDENTITY_MISMATCH`). Complete the configured native approval and provisioning workflow; do not create duplicate pending requests.
 
 ### Obtain token
 
@@ -297,7 +311,7 @@ username=example_user&password=<url-encoded-password>
 The platform declares `OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")` in
 [auth dependencies](../app/api/dependencies/auth.py). The password-form token
 endpoint issues platform JWT credentials; the Bearer dependency extracts the
-access token and the JWT decoder validates the token. This is not an external
+access token and the authentication dependency validates its claims, persisted session and user state. This is not an external
 OAuth identity provider or a claim about outbound ServiceNow authentication.
 
 Use the returned access token according to the current schema. Swagger provides
@@ -305,6 +319,64 @@ a convenient authorized local way to test login. Keep refresh tokens and access
 tokens private. Use the actual current schema to determine accepted identifier
 and token refresh fields; the form body above represents the documented
 username/password login example, not JSON.
+
+### Refresh and logout
+
+Both `POST /api/v1/auth/login` and the OAuth2 token endpoint issue an access token and refresh token tied to one PostgreSQL-backed session. A verified account can sign in before enterprise access has been granted; enterprise operations still enforce their own authorization.
+
+```http
+POST /api/v1/auth/refresh
+Content-Type: application/json
+```
+
+```json
+{
+  "refresh_token": "<current-refresh-token>"
+}
+```
+
+A successful response preserves the existing JSON fields `access_token`, `refresh_token` and `token_type` (Bearer). Replace both locally stored tokens after each successful refresh. The session ID (`sid`) remains the same, token IDs (`jti`) change, and the original session expiry is not extended. Previously issued access tokens can remain valid until expiry unless the session is revoked. Reuse of a valid, already rotated refresh token revokes the whole session family. Concurrent refresh calls from the same family must be serialized by the client; replay or an uncertain refresh response may require a fresh login.
+
+```http
+POST /api/v1/auth/logout
+Authorization: Bearer <access_token>
+```
+
+```json
+{
+  "message": "Logged out successfully."
+}
+```
+
+Logout revokes only that session. The same session's access and refresh tokens subsequently return 401 on protected and refresh requests. `GET /api/v1/auth/me` is a read-only way to verify current authentication. Existing tokens without a session ID are no longer accepted by protected API operations; sign in again after upgrading. Never publish real tokens.
+
+### Rate limits
+
+| Operation | Initial fixed-window limit |
+| --- | --- |
+| Registration | 5 / 15 minutes per IP |
+| Login and OAuth2 token | 30 / 15 minutes per IP (shared) |
+| Known account login | 5 failed attempts / 15 minutes across username and email; valid password attempts are refunded |
+| Unknown login identifier | 5 / 15 minutes per normalized identifier |
+| Refresh | 60 / 15 minutes per IP |
+| Verify email | 30 / 10 minutes per IP, plus the per-code attempt cap |
+| Resend verification | 10 / 15 minutes per IP, plus per-account cooldown and batch cap |
+| Incident creation | 10 / minute per authenticated user |
+
+HTTP rate-limit rejection returns 429, a `Retry-After` header and a response such as:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "RATE_LIMIT_EXCEEDED",
+    "message": "Too many requests. Please try again later."
+  },
+  "retry_after": 60
+}
+```
+
+The retry duration is calculated from the active bucket; the value above is illustrative. OTP-specific throttling has its own error codes. IP policies use the ASGI client address; configure trusted proxy handling for the deployment rather than accepting arbitrary forwarded headers.
 
 ### Verify a ServiceNow identity
 
@@ -348,6 +420,7 @@ and [ApprovalService](../app/application/approval/service.py).
 | Responsibility | Implementation |
 | --- | --- |
 | Account operations | [Auth endpoint](../app/api/v1/endpoints/auth.py), [authentication service](../app/application/auth/service.py) |
+| Sessions and abuse controls | [session service](../app/application/auth/session_service.py), [rate limit policy](../app/application/auth/rate_limit.py), [HTTP limit dependencies](../app/api/dependencies/rate_limit.py) |
 | Identity verification | [Identity endpoint](../app/api/v1/endpoints/identity.py), [identity service](../app/application/identity/service.py) |
 | Enterprise approval | [Approval endpoint](../app/api/v1/endpoints/approval.py), [approval service](../app/application/approval/service.py) |
 | Protected access and callback authorization | [Auth dependencies](../app/api/dependencies/auth.py), [incident dependencies](../app/api/dependencies/incident.py), [webhook authentication](../app/api/dependencies/webhook_auth.py) |
@@ -803,7 +876,8 @@ flowchart TD
 | Class | Meaning / response behavior |
 | --- | --- |
 | Authentication denial (commonly 401) | Missing/invalid/expired token; inspect the actual dependency response and obtain a valid authorized token |
-| 403 | Problem access policy denies operation, including self-review or unauthorized instance/role |
+| 403 | Access request email mismatch or operation access policy denies authorization, including unauthorized Problem instance/role |
+| 429 | Request quota or verification attempt/resend limit; wait for the applicable window or eligible resend |
 | 404 | Candidate not found within the permitted context |
 | 409 | Candidate conflict or integrity failure, such as incompatible state or snapshot |
 | 422 | Request schema validation failure for invalid input |

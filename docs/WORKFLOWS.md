@@ -87,7 +87,7 @@ flowchart TD
     V -->|Yes| Find["Look up ServiceNow identity"]
     Find --> Match{"Eligible identity exists?"}
     Match -->|Yes| Link["Map ServiceNow identity<br/>automatic approval path"]
-    Match -->|No| Request["Submit access justification"]
+    Match -->|No| Request["Login and submit own access justification"]
     Request --> Review["Enterprise review in ServiceNow"]
     Review -->|Rejected| Denied["Access denied"]
     Review -->|Approved| Provision["Provision eligible user"]
@@ -96,7 +96,7 @@ flowchart TD
     Sync -->|No| Pending["Access remains unavailable"]
     Sync -->|Yes| Link
     Link --> Gate["Approved, verified and mapped platform user"]
-    Gate --> Token["Protected access with valid JWT"]
+    Gate --> Token["Protected access with valid JWT and session"]
     classDef entry fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
     classDef success fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     classDef decision fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
@@ -109,15 +109,15 @@ flowchart TD
 
 ### Registration and OTP
 
-The registration API validates account data and uses password hashing rather than storing raw passwords. Email verification creates and persists a hashed code with expiry; the email service delivers the code to the allowed recipient. Successful verification changes the platform user's verified state. Verification and account authorization are different: a user may have a verified email without enterprise permission.
+The registration API validates account data and uses password hashing rather than storing raw passwords. Email verification creates and persists a hashed code with expiry; the email service delivers the code to the allowed recipient. Five wrong attempts lock the issued code; eligible resend rotates it after the cooldown and within the resend batch limit. Successful verification changes the platform user's verified state. Verification and account authorization are different: a user may have a verified email without enterprise permission.
 
 ### Existing ServiceNow identity
 
-An eligible existing identity can be associated with the platform user. Store the ServiceNow reference so incident creation can use the correct caller. Automatic approval in this path concerns enterprise platform access, not automatic approval of Problem candidates.
+An eligible existing identity can be associated with the platform user only after the constrained lookup returns a unique active exact-email match, with valid reference and ownership checks. Store the ServiceNow reference so incident creation can use the correct caller. Automatic approval in this path concerns enterprise platform access, not automatic approval of Problem candidates.
 
 ### Manual approval and provisioning
 
-If no eligible identity can be linked, the user supplies an access justification. An enterprise request is routed into the configured ServiceNow approval process. The reviewer can approve or reject. Provisioning and callback synchronization must succeed before the corresponding platform access gate can be satisfied. Do not equate a ServiceNow decision with successful provisioning; callback and provisioning states are separate operational observations.
+If no eligible identity can be linked, the verified user signs in and submits an access justification with a bearer token. The supplied email must match that authenticated account. A platform login alone does not grant enterprise permissions. An enterprise request is routed into the configured ServiceNow approval process. The reviewer can approve or reject. Provisioning and callback synchronization must succeed before the corresponding platform access gate can be satisfied. Do not equate a ServiceNow decision with successful provisioning; callback and provisioning states are separate operational observations.
 
 ### Local callback delivery
 
@@ -198,11 +198,13 @@ for already eligible users.
 
 OAuth2 password-form authentication uses `POST /api/v1/auth/token`. The
 FastAPI `OAuth2PasswordBearer` dependency extracts the JWT access token;
-JWT access and refresh tokens identify a platform user. Incident access
+the API validates the JWT and checks the persisted session and active, verified, non-deleted platform user. Incident access
 separately checks email verification, linked ServiceNow identity and approval.
 Problem access adds explicit per-instance authorization, active/non-deleted
 user checks and submitter/reviewer permissions. Authentication alone does not
 grant permission to create an incident or execute a Problem candidate.
+
+Each login creates an independent session family. Refresh rotates the refresh token while preserving the session's original expiration; using an already rotated token revokes that family. Logout revokes the current family even if another login exists. The shared PostgreSQL abuse controls protect registration, login, OTP, refresh, and incident creation. See [API Reference](API_REFERENCE.md#refresh-and-logout) for response contracts and [Testing](TESTING.md#security-hardening-validation) for verified results.
 
 ### Enterprise approval interface
 
@@ -369,6 +371,8 @@ the local callback tunnel. See the [ngrok setup](SETUP_GUIDE.md#ngrok-for-local-
 for local demonstration prerequisites.
 
 ### Transactional email notifications
+
+The shared renderer escapes untrusted template context values before inserting the rendered local HTML into the base layout. The redundant document title was removed from the base template to avoid repeated subject display in mail viewers. Existing screenshots document the earlier PDI demonstrations; their appearance may differ slightly from the current template.
 
 The backend and ServiceNow native notifications have distinct responsibilities.
 Resend is used for platform transactional messages; it is not a replacement

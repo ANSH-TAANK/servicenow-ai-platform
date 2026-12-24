@@ -142,10 +142,10 @@ dependency inversion for every module.
 | --- | --- | --- |
 | API | HTTP schemas, request validation, dependency wiring, authorization and response conversion | [endpoints](../app/api/v1/endpoints/), [dependencies](../app/api/dependencies/) |
 | Application | Coordinate workflows, apply policy and invoke providers/repositories | [incident service](../app/application/incident/service.py), [Problem execution](../app/application/problem/execution_service.py) |
-| Domain | Entities, enums, validation, domain rules | [incident domain](../app/domain/incident/), [Problem domain](../app/domain/problem/) |
+| Domain | Entities, enums, validation, domain rules | [Problem domain](../app/domain/problem/) |
 | Infrastructure | External HTTP, AI providers, persistence, email and templates | [infrastructure](../app/infrastructure/) |
 | Core | Settings, constants, lifecycle, logging and security helpers | [core](../app/core/) |
-| Shared schemas/errors | Shared request/response and domain-independent errors | [schemas](../app/schemas/), [exceptions](../app/exceptions/) |
+| Request/response contracts and errors | Application-specific request/response models and shared exception handlers | [application](../app/application/), [exceptions](../app/exceptions/) |
 
 ---
 
@@ -200,7 +200,8 @@ flowchart TD
     V[("Verification code")]
     A[("User approval")]
     C[("ServiceNow connection")]
-    I[("Incident model")]
+    S[("Authentication session")]
+    L[("Security rate-limit bucket")]
     E[("Incident resolution event")]
     P[("Problem candidate")]
     X["ServiceNow<br/>external references"]
@@ -208,13 +209,13 @@ flowchart TD
     U --- A
     U --- C
     U --- P
-    I -. related workflow .-> E
+    U --- S
     U -. identity mapping .-> X
     P -. native Problem reference .-> X
     E -. event correlation .-> X
     classDef storage fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     classDef external fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
-    class U,V,A,C,I,E,P storage
+    class U,V,A,C,S,L,E,P storage
     class X external
 ```
 
@@ -227,7 +228,7 @@ remain authoritative in ServiceNow.
 | Concern | Implementation |
 | --- | --- |
 | Connection management | [engine.py](../app/infrastructure/database/engine.py), [session.py](../app/infrastructure/database/session.py) |
-| Declarative model/shared types | [base.py](../app/infrastructure/database/base.py), [mixins.py](../app/infrastructure/database/mixins.py), [types.py](../app/infrastructure/database/types.py) |
+| Declarative model and mixins | [base.py](../app/infrastructure/database/base.py), [mixins.py](../app/infrastructure/database/mixins.py) |
 | Models | [models](../app/infrastructure/database/models/) |
 | Data access | [repositories](../app/infrastructure/database/repositories/) |
 | Schema changes | [Alembic](../alembic/versions/) |
@@ -276,8 +277,7 @@ Repository locking and conditional state transitions coordinate approved executi
 the external write is not part of a PostgreSQL transaction. Durable recovery
 records therefore matter as much as the local transaction itself.
 
-The latest migration in the verified December 23, 2026 snapshot is
-[`5ad72112d5e6`](../alembic/versions/5ad72112d5e6_add_incident_link_checkpoints.py).
+The incident-link checkpoint revision is [`5ad72112d5e6`](../alembic/versions/5ad72112d5e6_add_incident_link_checkpoints.py). The security upgrade adds [`71f4a93c2b80`](../alembic/versions/71f4a93c2b80_add_security_rate_limits.py) and [`c84a21e9b6d7`](../alembic/versions/c84a21e9b6d7_add_auth_sessions.py), the verified current head.
 See [Testing](TESTING.md) for validation and transaction isolation.
 
 ---
@@ -554,7 +554,7 @@ A completed candidate is not proof that a technical fix was deployed. See
 
 | Boundary | Safeguard |
 | --- | --- |
-| Client → platform | OAuth2 password-form token endpoint, JWT Bearer validation, verified identity and approval checks |
+| Client → platform | OAuth2 password-form token endpoint, JWT Bearer validation, persisted session and account-state checks, verified identity and approval checks |
 | Platform → ServiceNow | Configured integration identity, validated reference values and instance authorization |
 | Submitter → reviewer | Separate permissions and prohibition of self-review |
 | Reviewer → execution | Exact digest, current evidence, immutable snapshot and legal execution state |
@@ -568,7 +568,9 @@ A completed candidate is not proof that a technical fix was deployed. See
 ```mermaid
 flowchart TD
     Login["Obtain JWT at OAuth2 token endpoint"] --> JWT["Protected request: extract and validate Bearer JWT"]
-    JWT --> V{"Verified and approved identity?"}
+    JWT --> S{"Active session and account?"}
+    S -->|"No"| Deny
+    S -->|"Yes"| V{"Verified and approved identity?"}
     V -->|"No"| Deny["Reject protected operation"]
     V -->|"Yes"| Role{"Operation-specific policy"}
     Role -->|"Authorized"| Service["Application service"]
@@ -581,7 +583,7 @@ flowchart TD
     classDef good fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     classDef stop fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
     class Login,JWT entry
-    class V,Role policy
+    class S,V,Role policy
     class Service,Adapter,SN good
     class Deny stop
 ```
@@ -594,6 +596,31 @@ The platform authentication mechanism uses FastAPI's declared
 `OAuth2PasswordBearer` scheme and signed JWT access/refresh tokens.
 It is separate from the configured ServiceNow integration identity and
 webhook authentication. It does not imply federated SSO.
+
+### Revocable sessions and persistent abuse protection
+
+```mermaid
+flowchart LR
+    Login["Verified login"] --> Issue["Issue signed JWT pair"]
+    Issue --> Sessions[("auth_sessions")]
+    Refresh["Refresh token"] --> Lock["Lock session row"]
+    Lock --> Current{"Current refresh jti?"}
+    Current -->|"Yes"| Rotate["Replace jti and commit"]
+    Current -->|"Replay"| Revoke["Revoke session and commit"]
+    Logout["Authenticated logout"] --> Revoke
+    Access["Protected request"] --> Check["Check session and account state"]
+    Sessions --> Check
+    Rotate --> Sessions
+    Revoke --> Sessions
+```
+
+- [AuthSessionService](../app/application/auth/session_service.py) uses a shared session UUID, current refresh token UUID, absolute expiry and optional revocation timestamp. The [model](../app/infrastructure/database/models/auth_session.py) stores metadata, not raw bearer tokens.
+- Refresh and logout coordinate through row-level locks. Valid refresh replay commits revocation before raising an error, so request rollback does not resurrect the session.
+- [RateLimitService](../app/application/auth/rate_limit.py) uses `security_rate_limits` with scope-specific hashed principal keys, counters and expirations. Reservations commit independently of the protected work. Login limits apply across canonical user IDs; incorrect OTP attempts persist on the issued verification row.
+- The shared ServiceNow user lookup rejects unsafe query input and requires a unique active exact-email match. The approval/identity flow also guards account ownership; manual access requests are bound to the verified authenticated account.
+- The [HTML renderer](../app/infrastructure/email/renderer.py) performs single-pass escaped substitutions; only the already-rendered local content template is inserted as trusted HTML.
+
+These safeguards incur database access on authenticated requests and rate-limited paths and do not guarantee production-scale throughput. Rate limits are fixed-window policies; hashed keys are pseudonymous rather than anonymized. See [API Reference](API_REFERENCE.md#rate-limits) for the actual limits.
 
 ### Approval notification transaction boundary
 
@@ -629,7 +656,7 @@ Password and OTP utilities are in [core/security](../app/core/security/). Loggin
 A recommended reading order for understanding implementation:
 
 1. [main.py](../app/main.py) → [lifespan.py](../app/core/lifespan.py) → [settings.py](../app/core/settings.py) → [config.py](../app/core/config.py).
-2. [auth endpoint](../app/api/v1/endpoints/auth.py) → [authentication service](../app/application/auth/service.py) → [user repository](../app/infrastructure/database/repositories/user.py).
+2. [auth endpoint](../app/api/v1/endpoints/auth.py) → [authentication service](../app/application/auth/service.py) → [session service](../app/application/auth/session_service.py) → [user repository](../app/infrastructure/database/repositories/user.py).
 3. [incident dependencies](../app/api/dependencies/incident.py) → [IncidentService](../app/application/incident/service.py) → [AI orchestrator](../app/application/ai/orchestrator.py) → [ServiceNow assignment](../app/infrastructure/servicenow/assignment_service.py).
 4. [Problem endpoint](../app/api/v1/endpoints/problem.py) → [Problem dependencies](../app/api/dependencies/problem.py) → [analysis service](../app/application/problem/service.py).
 5. [Creation contract](../app/application/problem/creation_contract.py) → [approval service](../app/application/problem/candidate_approval_service.py) → [repository](../app/infrastructure/database/repositories/problem_candidate.py).

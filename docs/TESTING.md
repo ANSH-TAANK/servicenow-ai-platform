@@ -45,44 +45,47 @@ external-provider contracts, failure recovery and live ServiceNow integration.
 
 ## Validation snapshot
 
-Latest full regression run: **24 December 2026**. The earlier migration, dependency and focused routing checks were recorded on 23 December 2026.
+Latest full regression run: **25 December 2026**, after removing 28 empty placeholder modules. The earlier migration, dependency and focused routing checks were recorded on 23 December 2026.
 
 | Check | Result |
 | --- | --- |
 | Full regression command | python -m pytest tests -q |
-| Tests passed | **1,571** |
-| Subtests passed | **117** |
+| Tests passed | **1,619** |
+| Subtests passed | **147** |
 | Focused Problem routing | **35 passed** (included in total) |
 | Focused routing runtime (23 Dec) | 0.63 seconds |
 | Approval decision email suite (24 Dec) | **12 passed** (included in total), 0.37 seconds |
-| Recorded full regression runtime (24 Dec) | 17.50 seconds |
+| Recorded full regression runtime (25 Dec) | 19.61 seconds |
+| Focused session/enumeration/OTP/JWT tests | **26 passed**, 3.81 seconds (included in total) |
 | Python | 3.11.4 |
 | Pytest | 9.1.1 |
-| PostgreSQL migration (23 Dec) | 5ad72112d5e6 (head) |
+| PostgreSQL migration (security upgrade) | c84a21e9b6d7 (head) |
 | Dependency check (23 Dec) | No broken requirements found |
-| Requirements comparison | Matched pip freeze in the validated virtual environment |
+| Requirements comparison | Unchanged in the security branch |
+| Dependency audit | 97 reported advisory entries across 10 packages; duplicate entries present, remediation deferred |
 | Remaining warning | One Starlette/httpx TestClient deprecation warning |
 | Test runner environment | Windows, virtual environment; pytest-asyncio, AnyIO and pytest-cov plugins |
 
 ### Captured terminal result
 
 The following extracts reproduce the developer's recorded validation output
-from December 23–24, 2026, with local paths omitted:
+from December 23–25, 2026, with local paths omitted:
 
 ```text
 ================================= 35 passed in 0.63s =================================
 
 12 passed in 0.37s
 
-1571 passed, 1 warning, 117 subtests passed in 17.50s
+26 passed, 1 warning in 3.81s
+
+1619 passed, 1 warning, 147 subtests passed in 19.61s
 ```
 
 ```text
-5ad72112d5e6 (head)
-No broken requirements found.
+c84a21e9b6d7 (head)
 ```
 
-The 35 focused routing cases and 12 focused approval decision email tests are included in the 1,571-test regression result,
+The 35 focused routing cases, 12 focused approval decision email tests and 26 focused session/enumeration/OTP/JWT tests are included in the 1,619-test regression result,
 not added to it. Subtests are reported separately by the runner. Timings are
 observed local run durations, not latency benchmarks.
 
@@ -169,9 +172,7 @@ python -m alembic heads
 python -m pytest tests -q
 ```
 
-The reported 1,571 count is for the root `tests/` directory. The project also
-contains `app/tests/` with application-local tests; do not silently combine
-these counts. Alembic's current revision and heads should correspond to the
+The reported 1,619 count is for the root `tests/` directory. Empty application-local test placeholders were removed; package markers were retained. Alembic's current revision and heads should correspond to the
 intended test schema; see [migrations](../alembic/versions/) for the ordered
 revision history.
 
@@ -342,6 +343,9 @@ This is an organized index to the actual files in the supplied test tree, not a 
 | Area | Test sources |
 | --- | --- |
 | Password and JWT | [test_password.py](../tests/test_password.py), [test_jwt.py](../tests/test_jwt.py) |
+| Phase 1 security | [access](../tests/test_security_phase1_access.py), [boundaries](../tests/test_security_phase1_boundaries.py) |
+| Phase 2 security | [OTP](../tests/test_security_phase2_otp.py), [rate limits](../tests/test_security_phase2_rate_limits.py) |
+| Phase 3 security | [sessions](../tests/test_security_phase3_sessions.py), [enumeration](../tests/test_security_phase3_enumeration.py) |
 | Manual access decision emails | [test_approval_decision_email.py](../tests/test_approval_decision_email.py) |
 | Repositories | [test_repositories.py](../tests/test_repositories.py) |
 | ServiceNow historical queries | [test_servicenow_problem_service.py](../tests/test_servicenow_problem_service.py) |
@@ -509,6 +513,33 @@ notifications](WORKFLOWS.md#transactional-email-notifications) for screenshots.
 The previous Problem lifecycle evidence remains a separate 23 December
 demonstration.
 
+## Security hardening validation
+
+The staged security work was tested incrementally against the local development environment and dedicated PostgreSQL test setup. The final recorded run after empty-file removal passed 1,619 tests and 147 subtests.
+
+| Validation area | Recorded evidence |
+| --- | --- |
+| Identity and access | Unauthenticated access request denied; mismatched account email returned 403; valid request created a native approval, callback processed successfully |
+| Identity auto-approval | Exact eligible ServiceNow user lookup, token acquisition and successful incident creation |
+| OTP abuse protection | Repeated incorrect codes returned 400, then 429 at the fifth failure; eligible resend and new-code verification succeeded |
+| Login rate limit | HTTP 429 observed |
+| Session rotation | Refresh returned 200 and changed token IDs while preserving session ID and absolute expiry |
+| Logout | 200; subsequent protected request 401 |
+| Refresh replay | Reusing original refresh token and subsequently trying rotated token both returned 401 |
+| Database concurrency | Independent PostgreSQL session test serialized concurrent refreshes and revoked the replayed session family |
+| Email rendering | Escaping and non-recursive substitution tests passed; shared title-removal regression tests passed |
+| Cleanup | 28 zero-byte placeholders removed; no regression test failures |
+
+Run the relevant focused suites:
+
+```powershell
+python -m pytest tests/test_security_phase1_access.py tests/test_security_phase1_boundaries.py -q
+python -m pytest tests/test_security_phase2_otp.py tests/test_security_phase2_rate_limits.py -q
+python -m pytest tests/test_security_phase3_sessions.py tests/test_security_phase3_enumeration.py tests/test_security_phase2_otp.py tests/test_jwt.py -q
+```
+
+The parallel refresh test uses separate committed sessions and cleans up its unique test user. Always use an isolated test database. The application-level validations are not a penetration test; the dependency audit did report unresolved advisories. Do not include live token values or real email verification codes in test evidence.
+
 ## PDI acceptance checklist
 
 The observed live case used five resolved historical incidents with a common stale DNS resolver cache cause, linked to PRB0040003.
@@ -541,8 +572,8 @@ population-level production benchmark.
 
 ## What the evidence does not establish
 
-- 1,571 passing tests are not 1,571 unique end-to-end live ServiceNow scenarios.
-- 117 subtests are supplemental cases, not a separate coverage percentage.
+- 1,619 passing tests are not 1,619 unique end-to-end live ServiceNow scenarios.
+- 147 subtests are supplemental cases, not a separate coverage percentage.
 - The test pass does not imply 100% code coverage.
 - A single PDI scenario does not establish production scalability, resilience under all failures or cross-platform fresh-install reproducibility.
 - Native closure in a simulation does not prove technical remediation.

@@ -26,11 +26,11 @@
   <img src="https://img.shields.io/badge/Ollama-374151?style=flat&amp;logo=ollama&amp;logoColor=white" height="28" alt="Ollama">
   &nbsp;
   <a href="docs/TESTING.md">
-    <img src="https://img.shields.io/badge/1%2C571%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Tests">
+    <img src="https://img.shields.io/badge/1%2C619%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Tests">
   </a>
   &nbsp;
   <a href="docs/TESTING.md">
-    <img src="https://img.shields.io/badge/117%20Subtests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Subtests">
+    <img src="https://img.shields.io/badge/147%20Subtests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Subtests">
   </a>
   &nbsp;
   <a href="LICENSE">
@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <sub>Regression test snapshot: December 24, 2026</sub>
+  <sub>v0.3.1 regression snapshot: December 25, 2026</sub>
 </p>
 
 <p align="center">
@@ -90,7 +90,7 @@ logic validates, and authorized humans govern consequential operations.**
 
 ServiceNow remains the authoritative system of record for ITSM activities,
 while PostgreSQL stores platform identities, verification records, approval
-decisions and Problem execution state.
+decisions, revocable authentication sessions, rate-limit counters and Problem execution state.
 
 ### Platform at a glance
 
@@ -123,10 +123,12 @@ decisions and Problem execution state.
 
 - Platform account registration and authentication.
 - OAuth2 password-form token endpoint and Bearer authentication with JWT access and refresh tokens.
-- Password hashing and email OTP verification.
-- ServiceNow user identity mapping.
+- Password hashing and email OTP verification with persistent failed-attempt and resend limits.
+- Revocable JWT sessions, refresh-token rotation and replay detection, and logout.
+- Persistent request throttling for sensitive operations and account-level login abuse protection.
+- ServiceNow user identity mapping with constrained lookup input, unique active exact-email matching and ownership checks.
 - Automatic access for eligible existing ServiceNow users.
-- Manual enterprise approval and provisioning for other users.
+- Authenticated, self-bound manual enterprise access requests and provisioning for other users.
 - Protected operations requiring verified and authorized platform users.
 
 ### Problem Management and RCA
@@ -146,6 +148,7 @@ decisions and Problem execution state.
 
 - Transactional email through Resend: email verification, manual access approval/rejection, incident creation and incident resolution.
 - Approval decision notifications are attempted after the committed webhook decision; email failure does not undo committed access state.
+- Shared HTML email rendering escapes untrusted values in a single pass.
 - Native ServiceNow assignment and SLA notifications.
 - Approval and provisioning workflow monitoring.
 - Median and P95 approval decision times.
@@ -263,6 +266,8 @@ servicenow-ai-platform/
 │   │   ├── ai/
 │   │   ├── approval/
 │   │   ├── auth/
+│   │   │   ├── rate_limit.py
+│   │   │   └── session_service.py
 │   │   ├── email/
 │   │   ├── identity/
 │   │   ├── incident/
@@ -284,15 +289,13 @@ servicenow-ai-platform/
 │   │   ├── ai/
 │   │   │   └── providers/
 │   │   ├── database/
-│   │   │   ├── models/
-│   │   │   └── repositories/
+│   │   │   ├── models/             # Includes auth_session.py and rate_limit.py
+│   │   │   └── repositories/       # Includes auth_session.py and rate_limit.py
 │   │   ├── email/
 │   │   │   ├── providers/
 │   │   │   └── templates/
 │   │   └── servicenow/
 │   │
-│   ├── schemas/
-│   ├── tests/
 │   └── main.py
 │
 ├── alembic/
@@ -320,7 +323,7 @@ servicenow-ai-platform/
 └── README.md
 ```
 
-This is a condensed representation of the application directories.
+This is a condensed representation of the application directories. The security update removed 28 zero-byte placeholder modules, preserving package markers and active implementations.
 The detailed architecture guide explains individual module responsibilities.
 
 </details>
@@ -335,6 +338,8 @@ The detailed architecture guide explains individual module responsibilities.
 | Application entry | [app/main.py](app/main.py) |
 | API routing | [app/api/v1/router.py](app/api/v1/router.py) |
 | Authentication | [auth/service.py](app/application/auth/service.py) |
+| JWT session lifecycle | [session_service.py](app/application/auth/session_service.py) |
+| Rate limiting | [rate_limit.py](app/application/auth/rate_limit.py) |
 | Identity mapping | [identity/service.py](app/application/identity/service.py) |
 | Enterprise approvals | [approval/service.py](app/application/approval/service.py) |
 | Incident creation | [incident/service.py](app/application/incident/service.py) |
@@ -373,7 +378,7 @@ flowchart TB
     Existing{"Eligible Existing User?"}
 
     Map["Map ServiceNow Identity"]
-    Request["Enterprise Access Request"]
+    Request["Login and submit own access request"]
     Review{"Authorized Review"}
     Provision["Provision ServiceNow Access"]
     Commit["Commit approved access"]
@@ -381,7 +386,7 @@ flowchart TB
     Notify["Attempt decision email"]
     Denied["Access Not Granted"]
 
-    Access["Verified and Authorized Access"]
+    Access["Valid session and authorized enterprise access"]
     Issue["Natural-Language IT Issue"]
     Predict["AI Classification and Validation"]
     Incident["Native ServiceNow Incident"]
@@ -798,15 +803,13 @@ The platform exposes versioned REST APIs under `/api/v1`.
 
 | Route group | Responsibility |
 | :--- | :--- |
-| `/api/v1/auth` | Registration, authentication, verification and access requests |
+| `/api/v1/auth` | Registration, email verification/resend, login, refresh, logout and authenticated access requests |
 | `/api/v1/servicenow/callback` | Authenticated manual enterprise access decision callback (confirm mounted route in OpenAPI) |
 | `/api/v1/identity` | Platform and ServiceNow identity operations |
-| `/api/v1/verification` | Email verification |
 | `/api/v1/incidents` | Protected incident operations |
-| `/api/v1/ai` | AI prediction and related operations |
 | `/api/v1/problems` | Analysis, candidate review, Problem execution and reconciliation |
 | `/api/v1/health` | Health monitoring |
-| `/api/v1/system` | System operations |
+| Incident resolution callback | Native resolution-event integration; see deployed OpenAPI |
 
 <details>
 <summary><strong>Explore Problem Management endpoints</strong></summary>
@@ -1082,25 +1085,27 @@ python -m alembic heads
 python -m pip check
 ```
 
-### Validation snapshot — December 24, 2026
+### Validation snapshot — December 25, 2026
 
 <p align="center">
-  <img src="https://img.shields.io/badge/1%2C571%20Regression%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Regression tests">
+  <img src="https://img.shields.io/badge/1%2C619%20Regression%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Regression tests">
   &nbsp;
-  <img src="https://img.shields.io/badge/117%20Subtests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Subtests">
+  <img src="https://img.shields.io/badge/147%20Subtests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Subtests">
   &nbsp;
   <img src="https://img.shields.io/badge/35%20Problem%20Routing%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Problem routing tests">
 </p>
 
 | Validation | Result |
 | :--- | :--- |
-| Full regression suite | 1,571 passed in 17.50 seconds |
-| Pytest subtests | 117 passed |
+| Full regression suite | 1,619 passed in 19.61 seconds |
+| Pytest subtests | 147 passed |
+| Focused security/JWT/OTP regression | 26 passed in 3.81 seconds (included in full suite) |
 | Problem routing suite | 35 passed, included in the full suite (23 Dec) |
 | Approval decision email suite | 12 passed in 0.37 seconds, included in full suite (24 Dec) |
-| Alembic migration head | `5ad72112d5e6` (verified 23 Dec; email feature adds no migration) |
+| Alembic migration head | `c84a21e9b6d7` (head; verified security upgrade) |
 | Dependency consistency | No broken requirements found (23 Dec) |
-| Requirements pins | Matched the validated local environment |
+| Requirements pins | Unchanged during security hardening; advisory remediation deferred |
+| Dependency vulnerability audit | 97 reported entries across 10 packages (including duplicate advisory entries); upgrades deferred |
 | ServiceNow integration | PDI Problem lifecycle and approval/rejection email demonstrations completed |
 
 One Starlette/httpx TestClient deprecation warning remained.
@@ -1122,7 +1127,13 @@ rather than treating AI output as a trusted execution instruction.
 
 | Control | Purpose |
 | :--- | :--- |
-| OAuth2 Bearer + JWT | Extract and validate signed platform access tokens; separate enterprise authorization checks |
+| OAuth2 Bearer + JWT | Validate signed tokens, persisted sessions and active, verified, non-deleted users; separate enterprise authorization checks |
+| Refresh-token rotation | Replace refresh token on use; signed replay revokes the session family |
+| Logout | Revoke the current session, not unrelated logins |
+| Persistent abuse protection | PostgreSQL-backed rate-limit buckets, login-attempt limits and OTP attempt/resend controls |
+| Identity lookup | Restrict automatic ServiceNow query input and require a unique eligible matching identity |
+| Access request authorization | Require bearer authentication and a matching verified account email |
+| Email rendering | Escape untrusted template values; preserve trusted local HTML layout |
 | Password hashing | Protect stored account credentials |
 | Email verification | Verify platform account email ownership |
 | Enterprise access approval | Govern access to protected ServiceNow operations |
@@ -1136,6 +1147,8 @@ rather than treating AI output as a trusted execution instruction.
 | Remote verification | Confirm actual ServiceNow record outcomes |
 | Conservative routing | Avoid arbitrary assignment and unintended ownership changes |
 | Approval email after commit | Row-level decision lock and existing processed-callback guard; log email failure without undoing the decision |
+
+Client compatibility: existing session-less JWTs must be replaced by a new login after upgrading. Refresh clients must store the newest token pair and serialize refresh requests. See [API Reference](docs/API_REFERENCE.md#refresh-and-logout).
 
 These controls reduce specific workflow risks but do not replace
 production security assessment, infrastructure hardening or operational
@@ -1166,6 +1179,7 @@ Its current boundaries are documented explicitly:
 - Approval decision email delivery is best-effort. No durable notification outbox, automatic retry queue or guaranteed delivery is implemented.
 - Scheduled autonomous analysis, production deployment and additional
   account-recovery workflows are outside the verified milestone.
+- Dependency audit remediation, startup secret-strength enforcement and full account-enumeration prevention remain follow-up work. Historical credentials must be treated as exposed until confirmed retired or rotated. Do not treat this application-level hardening release as a complete security assessment.
 - The companion ServiceNow frontend is maintained separately from
   this backend repository.
 
