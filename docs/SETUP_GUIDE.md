@@ -34,6 +34,8 @@ its scoped integrations require their own ServiceNow configuration.
   &nbsp;
   <a href="#start-and-validate"><img src="https://img.shields.io/badge/Start%20and%20validate-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Start and validate"></a>
   &nbsp;
+  <a href="#ngrok-for-local-servicenow-callbacks"><img src="https://img.shields.io/badge/ngrok%20callback%20setup-2563EB?style=flat&amp;logo=ngrok&amp;logoColor=white" alt="ngrok callback setup" height="25"></a>
+  &nbsp;
   <a href="#troubleshooting"><img src="https://img.shields.io/badge/Troubleshooting-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJNOSA5YTMgMyAwIDAgMSA2IDBjMCAyLTMgMi0zIDUgTTEyIDE3aC4wMSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="Troubleshooting"></a>
 </p>
 
@@ -49,13 +51,14 @@ flowchart LR
     API --> Local["Ollama<br/>local inference"]
     API -. optional cloud features .-> Cloud["Gemini"]
     API -. email delivery .-> Mail["Resend"]
-    SN -. authenticated callbacks .-> API
+    SN -. "Authenticated HTTPS callbacks" .-> Tunnel["Authorized HTTPS endpoint<br/>ngrok for local PDI testing"]
+    Tunnel -. "Forward to local port 8000" .-> API
     classDef core fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
     classDef store fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     classDef ext fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
     class API,Dev core
     class DB,SN store
-    class Local,Cloud,Mail ext
+    class Local,Cloud,Mail,Tunnel ext
 ```
 
 | Requirement | Purpose | Needed for |
@@ -67,6 +70,7 @@ flowchart LR
 | Ollama | Local model inference and embeddings | Enabled local AI features |
 | Gemini API key | Cloud classification and optional RCA, embeddings and causal detection | Enabled cloud AI features |
 | Resend account and allowed sender | Transactional messages | Email workflows |
+| ngrok (separate utility) or equivalent authorized HTTPS endpoint | Cloud-to-local callback transport | Live PDI callbacks when FastAPI is not otherwise reachable |
 
 Use a dedicated development instance and a separate test database.
 No production credentials are needed to explore or run the mocked unit tests.
@@ -352,6 +356,7 @@ application configuration before using it for a new instance.
 - [ ] Active support groups and memberships exist, with assignment eligibility checked.
 - [ ] Enterprise identity lookup and approval/provisioning callback paths have been configured in the companion application.
 - [ ] The callback sender and backend agree on the webhook authentication configuration.
+- [ ] All callback targets use an authorized reachable HTTPS base URL and the correct mounted API paths; for local PDI testing, configure the running ngrok tunnel as described below.
 - [ ] Native priority rules, SLA definitions and notifications are configured as required by the PDI demonstration.
 - [ ] Separate authorized Problem submitter/reviewer platform accounts are verified and mapped; use their platform UUIDs, not ServiceNow sys_ids.
 - [ ] `PROBLEM_AUTHORIZED_INSTANCE_URL` matches the configured normalized HTTPS instance URL. Blank/mismatched authorization denies Problem access.
@@ -393,7 +398,11 @@ See [Workflows — Structured incident fields](WORKFLOWS.md#structured-incident-
 and [ADR-009](DESIGN_DECISIONS.md#adr-009--cause-based-routing-and-conservative-auto-assignment)
 for the runtime assignment policy.
 
-For callbacks from a PDI to a locally running backend, provide an explicitly authorized reachable HTTPS integration endpoint; localhost on the ServiceNow server is not the developer's machine. Never expose a debug server as an unrestricted public service.
+For callbacks from a PDI to a locally running backend, follow
+[ngrok for local ServiceNow callbacks](#ngrok-for-local-servicenow-callbacks)
+after starting FastAPI. Localhost on a ServiceNow server is not the developer's
+machine. An independently deployed, authorized HTTPS backend does not require
+ngrok solely for callback delivery.
 
 ---
 
@@ -412,6 +421,132 @@ network configuration has been explicitly planned.
 | Swagger UI | http://127.0.0.1:8000/docs |
 | ReDoc | http://127.0.0.1:8000/redoc |
 | OpenAPI | http://127.0.0.1:8000/openapi.json |
+
+### ngrok for local ServiceNow callbacks
+
+**Purpose:** ServiceNow sends approval/provisioning and incident-resolution
+callbacks to the platform. The PDI runs remotely, so its own loopback address
+cannot reach a local computer's FastAPI process. An authorized public HTTPS
+endpoint carries these events to the running backend.
+
+```mermaid
+flowchart LR
+    SN["ServiceNow PDI"] -->|"Authenticated HTTPS callback"| T["ngrok HTTPS endpoint"]
+    T -->|"Tunnel forwards to port 8000"| API["FastAPI on 127.0.0.1"]
+    API --> V["Webhook authentication and event validation"]
+    V --> S["Application workflow"]
+    S --> DB[("PostgreSQL")]
+    S -. "Applicable notification attempt" .-> Email["Resend"]
+
+    classDef external fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
+    classDef core fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef store fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    class SN,T,Email external
+    class API,V,S core
+    class DB store
+```
+
+#### 1. Install and authenticate ngrok
+
+Install ngrok according to its [official Windows instructions](https://ngrok.com/download/windows)
+or the [CLI quickstart](https://ngrok.com/docs/gateway/endpoints/agent-cli-quickstart)
+for your operating system. Confirm it is available on your PATH:
+
+```powershell
+ngrok version
+```
+
+If the agent has not been authenticated, use your own authtoken from the
+ngrok dashboard once:
+
+```powershell
+ngrok config add-authtoken YOUR_AUTHTOKEN
+```
+
+Replace the placeholder locally; do not share the real token in chat,
+documentation, command output captures, or version control. The ngrok agent's
+credential is distinct from ServiceNow credentials and `WEBHOOK_API_KEY`.
+ngrok is installed independently; do not add it to Python
+`requirements.txt`.
+
+#### 2. Start FastAPI and the tunnel
+
+Terminal 1, from the project root with the virtual environment active
+and PostgreSQL running:
+
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Terminal 2:
+
+```powershell
+ngrok http 8000
+```
+
+Use the HTTPS forwarding URL printed by the agent. The actual hostname is
+account/configuration-specific; an example placeholder is
+`https://your-ngrok-host.example`. Do not copy a placeholder hostname into
+the PDI. Keep both terminals running; if FastAPI uses a different port,
+change the tunnel's local port to match.
+
+#### 3. Configure the PDI callback targets
+
+1. In the deployed companion application and native incident-resolution
+   integration, locate the configured outbound callback URL(s).
+2. Set the current ngrok HTTPS URL as the backend base URL while preserving
+   the corresponding API endpoint path. Check local Swagger/OpenAPI and the
+   mounted routers for the exact paths. The manual approval decision router
+   is documented in [API Reference](API_REFERENCE.md#manual-enterprise-access-decision-callback).
+   Do not guess the incident-resolution path or create a new endpoint.
+3. Configure the sender to use the existing webhook authentication expected
+   by [webhook_auth.py](../app/api/dependencies/webhook_auth.py). Its key must
+   match `WEBHOOK_API_KEY` in the backend's private configuration. Do not
+   substitute an ngrok authtoken or a platform user's JWT for this key.
+4. Verify that every affected callback uses the correct base URL, path,
+   method, header, and event schema. Recheck the URL after restarting the
+   agent, and update callback targets if the forwarding URL changed.
+
+The exact PDI script, property, or REST message holding a URL is deployment
+specific. Verify the companion configuration; do not hard-code a temporary
+tunnel URL or private credentials into the repository.
+
+#### 4. Validate the incoming callback
+
+- Confirm FastAPI starts and its local API documentation is accessible.
+- Confirm the ngrok session reports an active forwarding endpoint.
+- Use an authorized PDI test request to exercise manual approval and rejection.
+  Check native decision, provisioning and callback outcomes independently,
+  then check backend logs, persisted decision state, and email attempt.
+- Resolve a controlled test incident and check callback processing, event
+  persistence, and the configured resolution email.
+- If a callback is not received, inspect the sender's HTTP result and the
+  backend/tunnel logs before retrying. Do not create a replacement incident
+  or reset an approval simply to trigger another event.
+
+| Workflow | When a local tunnel is unavailable and no other reachable endpoint exists |
+| --- | --- |
+| Local authentication, AI predictions, outbound ServiceNow REST requests | Not inherently dependent on the tunnel; normal prerequisites still apply |
+| Manual approval and provisioning synchronization | Callback cannot reach local FastAPI; platform access state may remain incomplete |
+| Manual approval/rejection email | Post-commit email path cannot run for an undelivered callback |
+| Incident resolution event and email | Local callback processing and its notification cannot occur until the event is delivered |
+| Native ServiceNow assignment and SLA notifications | Remain within ServiceNow; not inherently dependent on the tunnel |
+| Mocked regression tests | No live tunnel required |
+
+> [!WARNING]
+> An ngrok HTTPS endpoint can forward requests beyond the intended callback
+> paths. HTTPS does not replace application authentication or authorization.
+> Before live testing, use only an authorized development PDI and restrict
+> ingress at the tunnel/gateway to the required callback paths and methods
+> wherever supported. If you cannot restrict the exposure, do not expose the
+> unrestricted development application. Keep Swagger/debug routes and unrelated
+> operations private, preserve webhook authentication, avoid logging real secrets
+> or personal data, and close the tunnel after the demonstration. Do not use
+> production incident data or credentials in this lab setup.
+
+A deployed backend that already provides a secured HTTPS callback endpoint
+does not need ngrok. The tunnel is development infrastructure, not an
+application dependency or a substitute for deployment security.
 
 ### End-to-end validation checklist
 
@@ -448,7 +583,11 @@ See [Workflows](WORKFLOWS.md) and [API Reference](API_REFERENCE.md) for the actu
 | No recurring patterns | Source marker, state, lookback timestamps, threshold, close-note evidence and actual detector selection |
 | Candidate requires review or reconciliation | Inspect stored state and current evidence; never reset statuses to force creation |
 | Email not delivered | Sender verification, test recipient routing, provider credentials and service logs |
-| PDI callback cannot reach local backend | Authorized reachable HTTPS endpoint, network routing and matching webhook authentication; check both systems' logs |
+| PDI callback cannot reach local backend | FastAPI and ngrok both running, forwarding port matches FastAPI, current HTTPS target and correct callback path/method; check both systems' logs |
+| ngrok not authenticated | Verify the local agent installation and configure your own valid authtoken using the official setup instructions |
+| Callback returns unauthorized/forbidden | Verify the configured webhook authentication and exact expected header; do not disable authentication |
+| Callback returns not found | Verify the mounted API path and PDI target in Swagger/OpenAPI; do not assume a resolution path |
+| Tunnel URL changed | Update all affected PDI callback targets with the current authorized HTTPS base URL |
 | TestClient deprecation warning | Known validation warning; evaluate dependency upgrades separately |
 
 Do not resolve permission failures by assigning administrative roles
@@ -462,6 +601,7 @@ production credentials.
 - [ ] Development and test databases separated; migrations at head.
 - [ ] Configured AI providers and model names verified.
 - [ ] Companion ServiceNow integration and callback permissions configured.
+- [ ] For live local PDI tests, the authorized HTTPS tunnel is active, the callback URLs and webhook authentication match, and ingress is appropriately restricted.
 - [ ] Application started and local API documentation accessible.
 - [ ] Live development workflows verified only against authorized records.
 

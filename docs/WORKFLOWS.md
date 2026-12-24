@@ -119,6 +119,39 @@ An eligible existing identity can be associated with the platform user. Store th
 
 If no eligible identity can be linked, the user supplies an access justification. An enterprise request is routed into the configured ServiceNow approval process. The reviewer can approve or reject. Provisioning and callback synchronization must succeed before the corresponding platform access gate can be satisfied. Do not equate a ServiceNow decision with successful provisioning; callback and provisioning states are separate operational observations.
 
+### Local callback delivery
+
+For a locally running backend, the PDI sends its authenticated callback to
+the authorized public HTTPS endpoint (ngrok during the local demonstration),
+which forwards the request to FastAPI on port 8000. The ServiceNow callback
+target must use the current HTTPS base URL and the exact mounted endpoint
+path; the configured webhook credential must match the backend.
+
+```mermaid
+sequenceDiagram
+    participant SN as ServiceNow PDI
+    participant T as ngrok HTTPS endpoint
+    participant API as FastAPI local backend
+    participant DB as PostgreSQL
+    participant Mail as Resend
+    SN->>T: Authenticated decision callback
+    T->>API: Forward callback
+    API->>API: Authenticate and validate
+    API->>DB: Commit eligible decision
+    DB-->>API: Commit confirmed
+    API->>Mail: Attempt applicable decision email
+    API-->>T: Callback result
+    T-->>SN: HTTP result
+```
+
+If the tunnel or backend is offline and no alternate authorized reachable
+endpoint exists, the PDI decision can exist without successful platform
+synchronization. Neither the callback-driven state update nor the post-commit
+decision notification can be triggered by an event that never arrives.
+Check the PDI's provisioning and callback outcomes separately; follow its
+configured recovery procedure rather than repeating approvals or resetting
+records. See [Setup Guide — ngrok for local ServiceNow callbacks](SETUP_GUIDE.md#ngrok-for-local-servicenow-callbacks).
+
 ### Manual decision notifications
 
 The existing authenticated ServiceNow callback processes manual enterprise
@@ -326,6 +359,14 @@ Platform transactional email and native ServiceNow notifications serve different
 **Code:** [resolution endpoint](../app/api/v1/endpoints/resolution.py), [resolution application service](../app/application/incident/resolution_service.py), [resolution event model](../app/infrastructure/database/models/incident_resolution.py), [email service](../app/infrastructure/email/service.py).
 
 ---
+
+The same incoming HTTPS transport is needed for live incident-resolution
+callbacks when FastAPI is local. A native incident may be resolved while
+the local event and applicable email remain unprocessed if the callback
+could not reach the backend. Check the sender's result and stored event
+before recovery. Native assignment and SLA notifications are independent of
+the local callback tunnel. See the [ngrok setup](SETUP_GUIDE.md#ngrok-for-local-servicenow-callbacks)
+for local demonstration prerequisites.
 
 ### Transactional email notifications
 
@@ -857,7 +898,7 @@ for its separate application code.
 | Workflow | Evidence to verify |
 | --- | --- |
 | Identity and access | Verified email, eligible identity, correct ServiceNow mapping and access gate |
-| Manual approval | Decision, provisioning and authenticated callback states are independently visible; verify corresponding post-commit email attempt |
+| Manual approval | Decision, provisioning and authenticated callback states are independently visible; verify reachable HTTPS ingress (ngrok if needed) and the corresponding post-commit email attempt |
 | Incident creation | Native number, mapped caller, valid group and classification |
 | Notification and resolution | Native task state, event persistence and applicable delivery outcome |
 | Read-only analysis | Correct source/state/time eligibility and no native writes |

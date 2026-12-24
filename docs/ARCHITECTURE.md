@@ -65,7 +65,7 @@ flowchart LR
     Adapter --> AI["Gemini / Ollama<br/>AI inference"]
     Adapter --> Email["Resend"]
     Adapter -->|"Table + scripted REST"| SNow["ServiceNow<br/>authoritative ITSM records"]
-    SNow -. "Authenticated callbacks" .-> API
+    SNow -. "Authenticated HTTPS callbacks" .-> API
     SNow --- UI["Companion scoped app<br/>identity and approval dashboards"]
     classDef entry fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
     classDef core fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
@@ -394,9 +394,47 @@ mechanisms in a separate task table.
 | --- | --- | --- |
 | Identity lookup, incident reads and Problem analysis | Backend → ServiceNow | Retrieve and normalize records through configured REST APIs |
 | Incident creation, approval integration, authorized Problem creation and linking | Backend → ServiceNow | Validate payloads, write through dedicated adapters and reconcile uncertain outcomes where supported |
-| Approval and resolution events | ServiceNow → backend | Authenticated callbacks update the corresponding platform workflow state |
+| Approval and resolution events | ServiceNow → backend | Authenticated callbacks arrive through an authorized reachable HTTPS endpoint, such as ngrok for local PDI testing, and update the corresponding platform workflow state |
 | Transactional platform messages | Backend → Resend | Verification, manual approval/rejection, incident creation and resolution email attempts |
 | Agent assignment and SLA notifications | Within ServiceNow | Native instance notification rules |
+
+### Local callback transport
+
+Outbound backend-to-ServiceNow REST requests and incoming ServiceNow-to-backend
+callbacks are separate communication paths. When hosting FastAPI locally,
+the cloud PDI needs an authorized reachable HTTPS endpoint to deliver events.
+ngrok forwards the incoming HTTPS requests to local FastAPI on port 8000; an
+authorized deployed HTTPS backend can accept the same callbacks without ngrok.
+
+```mermaid
+flowchart LR
+    API["Local FastAPI<br/>127.0.0.1:8000"] -->|"Outbound REST integration"| SN["ServiceNow PDI"]
+    SN -->|"Incoming authenticated HTTPS callback"| Tunnel["ngrok / authorized HTTPS gateway"]
+    Tunnel -->|"Restricted callback traffic"| API
+    API --> Auth["Webhook authentication"]
+    Auth --> App["Approval or resolution workflow"]
+    App --> DB[("PostgreSQL")]
+    App -. "Applicable email attempt" .-> M["Resend"]
+
+    classDef ext fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
+    classDef core fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef store fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    class SN,Tunnel,M ext
+    class API,Auth,App core
+    class DB store
+```
+
+The tunnel is a transport boundary, not a business service, identity provider,
+or replacement for webhook authentication. If incoming delivery fails, native
+ServiceNow status and the platform's persisted approval or resolution state may
+temporarily differ. The applicable callback-triggered email cannot be attempted
+for an event that the backend has not received. Outbound native API operations
+do not inherently require this tunnel.
+
+Use only an authorized development instance, restrict the exposed routes and
+methods at the public ingress, and avoid exposing debug or unrelated endpoints.
+See [Setup Guide — ngrok for local ServiceNow callbacks](SETUP_GUIDE.md#ngrok-for-local-servicenow-callbacks)
+for the startup and callback configuration procedure.
 
 See [Workflows](WORKFLOWS.md) for the end-to-end user and agent journeys.
 
@@ -523,7 +561,7 @@ A completed candidate is not proof that a technical fix was deployed. See
 | External communication | Timeout/error handling; ambiguous writes require verification rather than blind retry |
 | Database | Transactional repository operations, locked candidate transitions and test savepoints |
 | AI → operational action | Schema/evidence validation; human approval for Problem creation |
-| Callbacks → platform | Configured webhook authentication |
+| Callbacks → platform | Authorized HTTPS ingress, restricted callback paths and methods, configured webhook authentication |
 
 ### Identity and write authorization
 

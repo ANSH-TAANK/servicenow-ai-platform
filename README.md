@@ -199,7 +199,7 @@ flowchart TB
     SN --> Platform
     Email --> Resend
 
-    Platform -.->|Callbacks| API
+    Platform -.->|"Authenticated callbacks via reachable HTTPS (ngrok in local PDI testing)"| API
 
     classDef api fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
     classDef core fill:#E0E7FF,stroke:#6366F1,color:#312E81,stroke-width:2px
@@ -879,6 +879,7 @@ and an approved candidate.
 | Git | Repository management |
 | PostgreSQL | Application persistence |
 | Authorized ServiceNow instance | ITSM integration |
+| ngrok or an authorized HTTPS endpoint | Required for live PDI-to-backend callbacks when the backend is local and not otherwise reachable |
 | Google Gemini credentials | Cloud AI generation when configured |
 | Ollama | Local AI generation and embeddings when enabled |
 | Resend credentials | Transactional email delivery when configured |
@@ -985,8 +986,17 @@ python -m alembic heads
 
 ### 5. Start the application
 
+For local-only development:
+
 ```powershell
 python -m uvicorn app.main:app --reload
+```
+
+For live PDI callback testing, run FastAPI without reload and keep the server
+on its loopback interface:
+
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 | Resource | Local address |
@@ -998,6 +1008,41 @@ python -m uvicorn app.main:app --reload
 Use Swagger to register and verify a platform user, authenticate,
 complete the configured enterprise access workflow and exercise
 the authorized APIs.
+
+### 6. Enable incoming ServiceNow callbacks with ngrok
+
+When ServiceNow runs in the cloud and FastAPI is on your local machine,
+the PDI cannot call your machine's `localhost`. Use an authorized HTTPS
+endpoint; ngrok is the local-development option.
+
+Install ngrok separately using its [official Windows setup guide](https://ngrok.com/download/windows).
+Authenticate the agent once with your own ngrok authtoken, then, in a **second
+terminal** while FastAPI is running on port 8000:
+
+```powershell
+ngrok http 8000
+```
+
+Use the displayed HTTPS forwarding URL as the backend base URL in your
+companion ServiceNow callback configuration, preserving the actual approval
+and incident-resolution endpoint paths. Verify the exact paths in the local
+Swagger/OpenAPI schema and ensure the sender matches the backend's
+`WEBHOOK_API_KEY` authentication configuration. If the forwarding URL changes,
+update the callback targets; keep both processes running for the live test.
+
+> [!IMPORTANT]
+> The tunnel is required for live callbacks only if no other authorized
+> reachable endpoint exists. Local API calls, outbound ServiceNow requests,
+> and mocked tests do not require ngrok solely for their own operation.
+> A manual approval/provisioning or incident-resolution flow that depends on
+> a callback can remain incomplete if delivery fails.
+> Do not expose a debug server or an unrestricted public application.
+> Restrict public access to necessary callback routes; keep credentials private
+> and stop the tunnel when testing is finished.
+
+See [Setup Guide — ngrok for local ServiceNow callbacks](docs/SETUP_GUIDE.md#ngrok-for-local-servicenow-callbacks)
+for configuration, validation, and troubleshooting. ngrok is a separate
+development utility, not a Python package in `requirements.txt`.
 
 <a href="docs/SETUP_GUIDE.md"><img src="https://img.shields.io/badge/Complete%20Setup%20Guide-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik02IDNoMTJ2MThINnogTTkgN2g2IE05IDExaDYgTTkgMTVoNCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="28" alt="Complete Setup Guide"></a>
 
