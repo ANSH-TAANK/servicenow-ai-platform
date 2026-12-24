@@ -1,20 +1,43 @@
 # 01 · Setup Guide
 
-[![Home](https://img.shields.io/badge/README-475569?style=for-the-badge&logo=github)](../README.md)
-[![Next](https://img.shields.io/badge/Next-Architecture-2563EB?style=for-the-badge)](ARCHITECTURE.md)
+<p align="center">
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+  &nbsp;
+  <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/Next%3A%20Architecture-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Next: Architecture"></a>
+</p>
 
-> **Goal:** Bring up the backend, configure an authorized ServiceNow instance, and exercise the platform safely. The verified development environment used Windows, Python 3.11.4, PostgreSQL, Gemini, Ollama and a ServiceNow PDI.
+> [!NOTE]
+> **Goal:** Bring up the backend, configure an authorized ServiceNow instance,
+> and exercise the platform safely. The verified development environment used
+> Windows, Python 3.11.4, PostgreSQL, Gemini, Ollama and a ServiceNow PDI.
+
+The instructions below distinguish backend installation from live ServiceNow
+integration. Complete the local setup first; the companion application and
+its scoped integrations require their own ServiceNow configuration.
 
 ## Contents
 
-- [System requirements](#system-requirements)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [PostgreSQL and migrations](#postgresql-and-migrations)
-- [AI providers](#ai-providers)
-- [ServiceNow configuration](#servicenow-configuration)
-- [Start and validate](#start-and-validate)
-- [Troubleshooting](#troubleshooting)
+<p align="left">
+  <a href="#system-requirements"><img src="https://img.shields.io/badge/System%20requirements-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cGF0aCBkPSJNOCA5aDggTTggMTNoOCBNOCAxN2g1Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="System requirements"></a>
+  &nbsp;
+  <a href="#installation"><img src="https://img.shields.io/badge/Installation-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAzdjEyIE03IDEwbDUgNSA1LTUgTTQgMTZ2NWgxNnYtNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="Installation"></a>
+  &nbsp;
+  <a href="#configuration"><img src="https://img.shields.io/badge/Configuration-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDZoMTYgTTQgMTJoMTYgTTQgMThoMTYiLz48Y2lyY2xlIGN4PSI4IiBjeT0iNiIgcj0iMiIgZmlsbD0id2hpdGUiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjEyIiByPSIyIiBmaWxsPSJ3aGl0ZSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iMTgiIHI9IjIiIGZpbGw9IndoaXRlIi8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Configuration"></a>
+  &nbsp;
+  <a href="#postgresql-and-migrations"><img src="https://img.shields.io/badge/PostgreSQL%20and%20migrations-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjYiIHJ4PSI4IiByeT0iMyIvPjxwYXRoIGQ9Ik00IDZ2MTJjMCAxLjcgMy42IDMgOCAzczgtMS4zIDgtM1Y2IE00IDEyYzAgMS43IDMuNiAzIDggM3M4LTEuMyA4LTMiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="PostgreSQL and migrations"></a>
+</p>
+
+<p align="left">
+  <a href="#ai-providers"><img src="https://img.shields.io/badge/AI%20providers-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAybDIuNSA3LjVMMjIgMTJsLTcuNSAyLjVMMTIgMjJsLTIuNS03LjVMMiAxMmw3LjUtMi41eiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="AI providers"></a>
+  &nbsp;
+  <a href="#servicenow-configuration"><img src="https://img.shields.io/badge/ServiceNow%20configuration-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSI3IiByeD0iMiIvPjxyZWN0IHg9IjMiIHk9IjEzIiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cGF0aCBkPSJNNyA3LjVoLjAxIE03IDE2LjVoLjAxIE0xMSA3LjVoNiBNMTEgMTYuNWg2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="ServiceNow configuration"></a>
+  &nbsp;
+  <a href="#start-and-validate"><img src="https://img.shields.io/badge/Start%20and%20validate-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Start and validate"></a>
+  &nbsp;
+  <a href="#troubleshooting"><img src="https://img.shields.io/badge/Troubleshooting-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJNOSA5YTMgMyAwIDAgMSA2IDBjMCAyLTMgMi0zIDUgTTEyIDE3aC4wMSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="Troubleshooting"></a>
+</p>
+
+---
 
 ## System requirements
 
@@ -27,9 +50,9 @@ flowchart LR
     API -. optional cloud features .-> Cloud["Gemini"]
     API -. email delivery .-> Mail["Resend"]
     SN -. authenticated callbacks .-> API
-    classDef core fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef store fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    classDef ext fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+    classDef core fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef store fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef ext fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
     class API,Dev core
     class DB,SN store
     class Local,Cloud,Mail ext
@@ -45,7 +68,29 @@ flowchart LR
 | Gemini API key | Cloud classification and optional RCA, embeddings and causal detection | Enabled cloud AI features |
 | Resend account and allowed sender | Transactional messages | Email workflows |
 
-Use a dedicated development instance and a separate test database. No production credentials are needed to explore or run the mocked unit tests.
+Use a dedicated development instance and a separate test database.
+No production credentials are needed to explore or run the mocked unit tests.
+
+### Installation order
+
+```mermaid
+flowchart LR
+    A["1. Clone and install"] --> B["2. Configure environment"]
+    B --> C["3. Prepare database"]
+    C --> D["4. Prepare AI providers"]
+    D --> E["5. Configure ServiceNow"]
+    E --> F["6. Start and validate"]
+
+    classDef step fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef integration fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef ready fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+
+    class A,B,C,D step
+    class E integration
+    class F ready
+```
+
+---
 
 ## Installation
 
@@ -61,22 +106,40 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-If activation is blocked by script execution policy, use the virtual environment Python executable directly, or adjust policy for the current process only if permitted by your machine's security policy.
+If activation is blocked by PowerShell script execution policy, it is not
+necessary to alter that policy. Use the virtual environment executable directly:
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m pip check
+```
+
+Run subsequent Python commands with that executable if the environment
+has not been activated.
 
 ### macOS / Linux
 
 ```bash
 git clone https://github.com/ANSH-TAANK/servicenow-ai-platform.git
 cd servicenow-ai-platform
+python3.11 --version
 python3.11 -m venv venv
 source venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip check
 ```
 
+Confirm the interpreter belongs to the intended virtual environment:
+
+```bash
+python -c "import sys; print(sys.executable); print(sys.version)"
+```
+
 The pinned [requirements](../requirements.txt) match the validated Windows environment. They include application and development/test dependencies. A fresh installation on other operating systems has not been independently verified. Do not upgrade providers or frameworks merely to remove a warning; validate compatibility before changing pins.
 
 ### Main validated dependency versions
+
+This table describes the validated dependency snapshot, not the latest available releases.
 
 | Package | Version |
 | --- | --- |
@@ -92,6 +155,8 @@ The pinned [requirements](../requirements.txt) match the validated Windows envir
 | Resend | 2.34.0 |
 | Pytest | 9.1.1 |
 
+---
+
 ## Configuration
 
 Copy [`.env.example`](../.env.example) into a local `.env` if it is absent.
@@ -103,26 +168,53 @@ if (-not (Test-Path .env)) {
 git check-ignore .env
 ```
 
-Linux/macOS: `cp -n .env.example .env`.
+For macOS/Linux:
+
+```bash
+if [ ! -f .env ]; then
+  cp .env.example .env
+fi
+git check-ignore .env
+```
+
+`git check-ignore .env` should report the ignored path. Check that no actual
+environment files are tracked:
+
+```bash
+git ls-files -- .env .env.test
+```
+
+Expected: no tracked files listed. Ignore rules do not remove older commits
+or revoke previously exposed credentials.
 
 Never overwrite a working local environment accidentally. The template documents variables, not actual credentials. The source of truth for parsing, defaults and validation is [core/settings.py](../app/core/settings.py) and [core/config.py](../app/core/config.py).
 
 | Group | Variables | Configuration |
 | --- | --- | --- |
-| Application | APP_NAME, APP_VERSION, APP_ENV, DEBUG, API_V1_PREFIX | Development runtime; API prefix initially /api/v1 |
-| HTTP/logging | HTTP_TIMEOUT, LOG_LEVEL | Network timeout and logging verbosity |
-| Database | DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD | PostgreSQL connection |
-| Database pool | DB_POOL_SIZE, DB_MAX_OVERFLOW, DB_POOL_TIMEOUT, DB_POOL_RECYCLE, DB_ECHO | Connection reuse, capacity, timeout and diagnostic SQL |
-| Core AI | DEFAULT_AI_PROVIDER, GEMINI_API_KEY, GEMINI_MODEL, OLLAMA_BASE_URL, OLLAMA_MODEL | Configure primary inference and local fallback |
-| Embeddings | EMBEDDING_ENABLED, OLLAMA_EMBEDDING_MODEL, GEMINI_EMBEDDING_ENABLED, GEMINI_EMBEDDING_MODEL, EMBEDDING_TIMEOUT | Semantic similarity; only enable cloud embeddings if permitted |
-| RCA/causal detection | GEMINI_RCA_ENABLED, PROBLEM_CAUSAL_DETECTION_ENABLED | Optional cloud RCA and experimental causal detector selection |
-| ServiceNow | SERVICENOW_URL, SERVICENOW_USERNAME, SERVICENOW_PASSWORD, SERVICENOW_TABLE | Target authorized instance and integration identity |
-| JWT | ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, JWT_ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS | Separate signing secrets and token lifetime |
-| Callback security | WEBHOOK_API_KEY | Authenticate configured incoming integrations |
-| Email | EMAIL_PROVIDER, RESEND_API_KEY, EMAIL_FROM_NAME, EMAIL_FROM_ADDRESS, EMAIL_TEST_MODE, EMAIL_TEST_RECIPIENT | Delivery configuration and development recipient redirection |
-| Problem authorization | PROBLEM_AUTHORIZED_INSTANCE_URL, PROBLEM_SUBMITTER_USER_IDS, PROBLEM_REVIEWER_USER_IDS | Explicit instance allowlist and platform-user allowlists |
+| Application | `APP_NAME`, `APP_VERSION`, `APP_ENV`, `DEBUG`, `API_V1_PREFIX` | Development runtime; API prefix initially /api/v1 |
+| HTTP/logging | `HTTP_TIMEOUT`, `LOG_LEVEL` | Network timeout and logging verbosity |
+| Database | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL connection |
+| Database pool | `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_POOL_RECYCLE`, `DB_ECHO` | Connection reuse, capacity, timeout and diagnostic SQL |
+| Core AI | `DEFAULT_AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Configure primary inference and local fallback |
+| Embeddings | `EMBEDDING_ENABLED`, `OLLAMA_EMBEDDING_MODEL`, `GEMINI_EMBEDDING_ENABLED`, `GEMINI_EMBEDDING_MODEL`, `EMBEDDING_TIMEOUT` | Semantic similarity; only enable cloud embeddings if permitted |
+| RCA/causal detection | `GEMINI_RCA_ENABLED`, `PROBLEM_CAUSAL_DETECTION_ENABLED` | Optional cloud RCA and experimental causal detector selection |
+| ServiceNow | `SERVICENOW_URL`, `SERVICENOW_USERNAME`, `SERVICENOW_PASSWORD`, `SERVICENOW_TABLE` | Target authorized instance and integration identity |
+| OAuth2 / JWT authentication | `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS` | Separate signing secrets and token lifetimes for the platform bearer-token scheme |
+| Callback security | `WEBHOOK_API_KEY` | Authenticate configured incoming integrations |
+| Email | `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM_NAME`, `EMAIL_FROM_ADDRESS`, `EMAIL_TEST_MODE`, `EMAIL_TEST_RECIPIENT` | Delivery configuration and development recipient redirection |
+| Problem authorization | `PROBLEM_AUTHORIZED_INSTANCE_URL`, `PROBLEM_SUBMITTER_USER_IDS`, `PROBLEM_REVIEWER_USER_IDS` | Explicit instance allowlist and platform-user allowlists |
 
-Generate separate random secrets locally (run the command independently for each secret). Do not paste the output into the repository, documentation or screenshots.
+### Configuration safety
+
+Start with optional cloud-based RCA, embedding fallback and causal detection
+disabled unless the incident data has been approved for external processing.
+Use the template's parsing format for configuration values, especially lists
+of platform user IDs. Configure development email routing before exercising
+registration and access workflows.
+
+Generate separate random secrets locally (run the command independently for
+each secret). Do not paste the output into the repository, documentation
+or screenshots.
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
@@ -130,15 +222,41 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 Configure email testing with the allowed testing sender and verified recipient. For real delivery, configure a verified sender/domain and disable test routing only after validating the configuration and recipient policy. The test mode is not proof of successful multi-user production delivery.
 
+---
+
 ## PostgreSQL and migrations
 
-Create a development database such as `servicenow_ai_platform` using pgAdmin or a privileged local psql session. Set `DB_NAME` to that database, then configure the role and access in the local environment.
+Create a new development database using pgAdmin or a local administrator
+session in `psql`. Do not run the creation commands over an existing database.
+
+For a **fresh local setup**, the following example creates a dedicated login
+role. Run the SQL as an authorized PostgreSQL administrator:
 
 ```sql
-CREATE DATABASE servicenow_ai_platform;
+CREATE ROLE servicenow_ai_app LOGIN;
 ```
 
-Use a suitable application account; the statement above does not itself create or grant permissions to one.
+In the interactive `psql` client, set its password without including it in a
+SQL file or repository:
+
+```text
+\password servicenow_ai_app
+```
+
+Create the development database owned by the role:
+
+```sql
+CREATE DATABASE servicenow_ai_platform OWNER servicenow_ai_app;
+```
+
+Set `DB_NAME=servicenow_ai_platform` and
+`DB_USERNAME=servicenow_ai_app` in your local environment, and configure
+`DB_HOST`, `DB_PORT` and the password for your installation. An existing,
+appropriately configured application role and database can be reused
+instead. Do not grant broad administrative permissions merely to make
+migrations succeed.
+
+### Apply the schema migrations
 
 ```powershell
 python -m alembic upgrade head
@@ -153,19 +271,38 @@ flowchart LR
     Base["Users & identity<br/>approval / OTP"] --> Events["Incident resolution<br/>events"]
     Events --> Candidate["ddc873ff69e6<br/>Problem candidates"]
     Candidate --> Links["5ad72112d5e6<br/>Incident-link checkpoints"]
-    classDef base fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E
-    classDef recent fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef base fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef recent fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     class Base,Events base
     class Candidate,Links recent
 ```
 
 Diagram is a conceptual progression, not a complete revision graph. Use [alembic/versions](../alembic/versions/) and Alembic history for exact parent revision relationships.
 
-Before running database tests, choose a dedicated test database and apply migrations to it. The transaction-isolated fixtures do not substitute for selecting a non-production database. See [Testing](TESTING.md).
+### Development and test database separation
+
+- Create a separate database for tests using a suitable local account.
+- Configure the application's database settings to point to that test
+  database before running migration or test commands.
+- Verify the effective target before execution; do not assume an arbitrary
+  `.env.test` file is automatically loaded.
+- Transaction-isolated fixtures help prevent test collisions, but do not
+  substitute for selecting a non-production database.
+
+See [Testing and validation](TESTING.md).
+
+---
 
 ## AI providers
 
-The validated local configuration used `gemini-2.5-flash`, `qwen2.5:3b` and `nomic-embed-text`. These are observed model choices, not a guarantee of ongoing external availability.
+The validated local configuration used `gemini-2.5-flash`,
+`qwen2.5:3b` and `nomic-embed-text`. These are observed model choices,
+not a guarantee of ongoing external availability.
+
+### Local models
+
+If local generation or embeddings are enabled, install the configured
+models using Ollama.
 
 ```powershell
 ollama pull qwen2.5:3b
@@ -173,19 +310,37 @@ ollama pull nomic-embed-text
 ollama list
 ```
 
-Ensure the local Ollama server is running on the configured URL, normally `http://localhost:11434`. If using Gemini, supply a valid key and a supported configured generation model. Keep cloud RCA/embedding/causal options disabled until data handling is authorized.
+Ensure the local Ollama server is running on the configured URL, normally
+`http://localhost:11434`. If using Gemini, supply a valid key and a supported
+configured generation model.
+
+### Optional cloud features
+
+Keep cloud RCA, Gemini embedding fallback and causal options disabled
+until data handling is authorized. Configure the primary provider and
+model names to match the installed or available models.
 
 | Mode | Configuration intent |
 | --- | --- |
 | Incident prediction | Gemini primary in the demonstrated setup; Ollama and deterministic rules provide alternate paths |
 | Standard Problem analysis | Semantic embedding when enabled, deterministic detection when embedding infrastructure is unavailable or disabled |
-| Cloud RCA | Opt in via GEMINI_RCA_ENABLED; otherwise use registered local/rule-based RCA providers |
-| Experimental causal detector | Explicitly enable PROBLEM_CAUSAL_DETECTION_ENABLED only for an approved experiment |
+| Cloud RCA | Opt in via `GEMINI_RCA_ENABLED`; consult the configured RCA provider path when disabled |
+| Optional causal detector | Explicitly enable `PROBLEM_CAUSAL_DETECTION_ENABLED` only when authorized; current runtime selects Gemini causal detection with Ollama causal fallback disabled |
 | Gemini embedding fallback | Opt in separately and configure a supported embedding model; do not mix incompatible vector spaces |
+
+---
 
 ## ServiceNow configuration
 
-The backend is not a ServiceNow application installer. The companion scoped application and PDI administration setup must be configured independently.
+The backend is not a ServiceNow application installer. The companion
+scoped application and PDI administration setup must be configured
+independently.
+
+The separately maintained companion source is referenced at the following
+pinned GitLab snapshot. Verify its accessibility, branch and deployed
+application configuration before using it for a new instance.
+
+<a href="https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/"><img src="https://img.shields.io/badge/ServiceNow%20companion%20source%20snapshot-C2410C?style=flat&amp;logo=gitlab&amp;logoColor=white" height="28" alt="ServiceNow companion source snapshot"></a>
 
 ### Required integration checklist
 
@@ -199,12 +354,48 @@ The backend is not a ServiceNow application installer. The companion scoped appl
 - [ ] The callback sender and backend agree on the webhook authentication configuration.
 - [ ] Native priority rules, SLA definitions and notifications are configured as required by the PDI demonstration.
 - [ ] Separate authorized Problem submitter/reviewer platform accounts are verified and mapped; use their platform UUIDs, not ServiceNow sys_ids.
-- [ ] PROBLEM_AUTHORIZED_INSTANCE_URL matches the configured normalized HTTPS instance URL. Blank/mismatched authorization denies Problem access.
+- [ ] `PROBLEM_AUTHORIZED_INSTANCE_URL` matches the configured normalized HTTPS instance URL. Blank/mismatched authorization denies Problem access.
 - [ ] Native agents responsible for confirmation and resolution receive only the necessary Problem Management permissions.
 
-The routing adapter calls the scoped resource declared in [endpoints.py](../app/infrastructure/servicenow/endpoints.py). The instance, its credentials and any deployed scoped application definitions are deliberately not included in this public documentation.
+The routing adapter calls the scoped resource declared in [endpoints.py](../app/infrastructure/servicenow/endpoints.py). The instance credentials and private deployment configuration are deliberately not included in this public documentation. The GitLab link above identifies a source snapshot, not a verified installation bundle.
+
+### Configured assignment groups and managers
+
+The original PDI setup was confirmed on **20 November 2026** with the following
+12 groups, managers and memberships configured. The table records that lab
+configuration, not a live user directory. Verify names, active membership
+and current manager references in the destination instance before relying
+on the mapping.
+
+| Assignment group | Configured group manager |
+| --- | --- |
+| IT Service Desk | Aarav Sharma |
+| Network Support | Rohan Mehta |
+| Application Support | Priya Kapoor |
+| End User Computing | Karan Malhotra |
+| Database Support | Neha Verma |
+| IT Operations Management | Vikram Singh |
+| Facilities Management | Aman Gupta |
+| Facilities Maintenance | Raj Khanna |
+| HR & Payroll | Simran Arora |
+| Workplace Services | Aditya Bansal |
+| Physical Security | Kabir Sethi |
+| Finance Operations | Ananya Jain |
+
+> [!NOTE]
+> A group manager is an administrative ownership reference. It is not an
+> unconditional auto-assignment target. The application resolves the group
+> against ServiceNow and selects an individual only when membership is
+> unambiguous and the sole candidate is active. Group names, manager names
+> and memberships are instance-specific, not hard-coded ownership guarantees.
+
+See [Workflows — Structured incident fields](WORKFLOWS.md#structured-incident-fields)
+and [ADR-009](DESIGN_DECISIONS.md#adr-009--cause-based-routing-and-conservative-auto-assignment)
+for the runtime assignment policy.
 
 For callbacks from a PDI to a locally running backend, provide an explicitly authorized reachable HTTPS integration endpoint; localhost on the ServiceNow server is not the developer's machine. Never expose a debug server as an unrestricted public service.
+
+---
 
 ## Start and validate
 
@@ -212,23 +403,36 @@ For callbacks from a PDI to a locally running backend, provide an explicitly aut
 python -m uvicorn app.main:app --reload
 ```
 
+This command is intended for local development. Keep the development
+server bound to its local default interface unless a different, secured
+network configuration has been explicitly planned.
+
 | Tool | URL |
 | --- | --- |
 | Swagger UI | http://127.0.0.1:8000/docs |
 | ReDoc | http://127.0.0.1:8000/redoc |
 | OpenAPI | http://127.0.0.1:8000/openapi.json |
 
-Suggested validation order:
+### End-to-end validation checklist
 
 1. Inspect startup logs and the available health endpoints in Swagger.
-2. Register an authorized development user, verify email, complete access approval/mapping and obtain a token.
+2. Register an authorized development user, verify email, complete access approval/mapping and obtain a JWT access token through the OAuth2 password-form endpoint.
+   For manual approvals, verify both successful approval/provisioning and rejection scenarios, including their post-commit Resend notifications. Use a controlled test recipient.
 3. Submit a harmless incident issue in the PDI and verify its caller, routing and source.
 4. Prepare eligible resolved/closed lab incidents with documented cause and mitigation.
 5. Run read-only Problem analysis before submitting any candidate.
 6. Verify a distinct reviewer is authorized; inspect evidence and potential duplicate review.
 7. Execute only the approved candidate; verify Problem number, links, routing and repeat behavior.
+8. Inspect the native ServiceNow record and confirm ownership and the
+   evidence before progressing its lifecycle.
+
+A healthy backend does not by itself prove that the downstream ServiceNow
+integration, AI provider or email workflow is correctly configured.
+Inspect each relevant workflow independently.
 
 See [Workflows](WORKFLOWS.md) and [API Reference](API_REFERENCE.md) for the actual sequence.
+
+---
 
 ## Troubleshooting
 
@@ -244,11 +448,30 @@ See [Workflows](WORKFLOWS.md) and [API Reference](API_REFERENCE.md) for the actu
 | No recurring patterns | Source marker, state, lookback timestamps, threshold, close-note evidence and actual detector selection |
 | Candidate requires review or reconciliation | Inspect stored state and current evidence; never reset statuses to force creation |
 | Email not delivered | Sender verification, test recipient routing, provider credentials and service logs |
+| PDI callback cannot reach local backend | Authorized reachable HTTPS endpoint, network routing and matching webhook authentication; check both systems' logs |
 | TestClient deprecation warning | Known validation warning; evaluate dependency upgrades separately |
 
-Do not resolve permission failures by assigning administrative roles wholesale, weakening authentication, or switching the application to production credentials.
+Do not resolve permission failures by assigning administrative roles
+wholesale, weakening authentication, or switching the application to
+production credentials.
+
+## Setup completion checklist
+
+- [ ] Python virtual environment and pinned dependencies validated.
+- [ ] Local `.env` configured and excluded from Git.
+- [ ] Development and test databases separated; migrations at head.
+- [ ] Configured AI providers and model names verified.
+- [ ] Companion ServiceNow integration and callback permissions configured.
+- [ ] Application started and local API documentation accessible.
+- [ ] Live development workflows verified only against authorized records.
+
+Continue to the architecture chapter to understand how these components
+are organized and how data moves through the platform.
 
 ---
 
-[![Home](https://img.shields.io/badge/README-475569?style=for-the-badge&logo=github)](../README.md)
-[![Next](https://img.shields.io/badge/Next-Architecture-2563EB?style=for-the-badge)](ARCHITECTURE.md)
+<p align="center">
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+  &nbsp;
+  <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/Next%3A%20Architecture-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Next: Architecture"></a>
+</p>

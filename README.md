@@ -1,296 +1,840 @@
-# ServiceNow AI Platform
+<h1 align="center">ServiceNow AI Platform</h1>
 
-**AI-assisted ITSM automation, enterprise identity management, and evidence-driven Problem Management using FastAPI and ServiceNow.**
+<p align="center">
+  <strong>AI-Powered ITSM Automation & Intelligent Problem Management</strong>
+</p>
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Persistence-4169E1?logo=postgresql&logoColor=white)
-![Gemini](https://img.shields.io/badge/AI-Gemini%20%7C%20Ollama-4285F4)
-![ServiceNow](https://img.shields.io/badge/ITSM-ServiceNow-62D84E)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+<p align="center">
+  An enterprise-oriented backend integrating artificial intelligence,
+  ServiceNow ITSM, identity management, approval workflows,
+  and evidence-driven root cause analysis.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python%203.11-3776AB?style=flat&amp;logo=python&amp;logoColor=white" height="30" alt="Python">
+  &nbsp;
+  <img src="https://img.shields.io/badge/FastAPI-007F73?style=flat&amp;logo=fastapi&amp;logoColor=white" height="30" alt="FastAPI">
+  &nbsp;
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&amp;logo=postgresql&amp;logoColor=white" height="30" alt="PostgreSQL">
+  &nbsp;
+  <img src="https://img.shields.io/badge/ServiceNow%20ITSM-247A3E?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSI3IiByeD0iMiIvPjxyZWN0IHg9IjMiIHk9IjEzIiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cGF0aCBkPSJNNyA3LjVoLjAxIE03IDE2LjVoLjAxIE0xMSA3LjVoNiBNMTEgMTYuNWg2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="30" alt="ServiceNow">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Gemini-3867C8?style=flat&amp;logo=googlegemini&amp;logoColor=white" height="28" alt="Gemini">
+  &nbsp;
+  <img src="https://img.shields.io/badge/Ollama-374151?style=flat&amp;logo=ollama&amp;logoColor=white" height="28" alt="Ollama">
+  &nbsp;
+  <a href="docs/TESTING.md">
+    <img src="https://img.shields.io/badge/1%2C571%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Tests">
+  </a>
+  &nbsp;
+  <a href="docs/TESTING.md">
+    <img src="https://img.shields.io/badge/117%20Subtests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Subtests">
+  </a>
+  &nbsp;
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/MIT%20License-92400E?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik01IDNoMTBsNCA0djE0SDV6IE0xNCAzdjVoNSBNOCAxMmg4IE04IDE2aDgiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="MIT License">
+  </a>
+</p>
+
+<p align="center">
+  <sub>Regression test snapshot: December 24, 2026</sub>
+</p>
+
+<p align="center">
+  <a href="#overview"><img src="https://img.shields.io/badge/Overview-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI3IiBoZWlnaHQ9IjciIHJ4PSIxIi8%2BPHJlY3QgeD0iMTQiIHk9IjMiIHdpZHRoPSI3IiBoZWlnaHQ9IjciIHJ4PSIxIi8%2BPHJlY3QgeD0iMyIgeT0iMTQiIHdpZHRoPSI3IiBoZWlnaHQ9IjciIHJ4PSIxIi8%2BPHJlY3QgeD0iMTQiIHk9IjE0IiB3aWR0aD0iNyIgaGVpZ2h0PSI3IiByeD0iMSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="Overview"></a>
+  &nbsp;
+  <a href="#architecture"><img src="https://img.shields.io/badge/Architecture-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAzIDkgNS05IDUtOS01IDktNXogTTMgMTJsOSA1IDktNSBNMyAxNmw5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Architecture"></a>
+  &nbsp;
+  <a href="#verified-demonstration"><img src="https://img.shields.io/badge/Demonstration-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjUiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxMyIgcng9IjIiLz48cGF0aCBkPSJtMTAgOSA1IDMtNSAzeiBNOCAyMWg4Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Demonstration"></a>
+  &nbsp;
+  <a href="#getting-started"><img src="https://img.shields.io/badge/Getting%20Started-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Getting Started"></a>
+</p>
+
+---
 
 ## Documentation navigator
 
-Explore the platform in order, from local setup to architecture, workflows, AI evaluation and engineering decisions. Each chapter is designed as a standalone technical guide.
+Explore the platform through seven interconnected technical guides,
+from installation and architecture to AI evaluation, testing,
+and engineering decisions.
 
 | Chapter | What you will learn |
-| --- | --- |
-| [![01 Setup](https://img.shields.io/badge/01-Setup_Guide-2563EB?style=for-the-badge)](docs/SETUP_GUIDE.md) | Environment, PostgreSQL, AI models, ServiceNow prerequisites and running the backend |
-| [![02 Architecture](https://img.shields.io/badge/02-Architecture-2563EB?style=for-the-badge)](docs/ARCHITECTURE.md) | Layers, dependency injection, providers, repositories and code organization |
-| [![03 Workflows](https://img.shields.io/badge/03-Workflows-2563EB?style=for-the-badge)](docs/WORKFLOWS.md) | Identity, incident creation, notifications, Problem Management and human approval |
-| [![04 API Reference](https://img.shields.io/badge/04-API_Reference-2563EB?style=for-the-badge)](docs/API_REFERENCE.md) | Endpoint contracts, authentication and request/response examples |
-| [![05 AI Evaluation](https://img.shields.io/badge/05-AI_Evaluation-2563EB?style=for-the-badge)](docs/AI_EVALUATION.md) | Classification, embeddings, causal detection, RCA and calibrated evaluation |
-| [![06 Testing](https://img.shields.io/badge/06-Testing-2563EB?style=for-the-badge)](docs/TESTING.md) | Regression tests, test isolation, recovery scenarios and PDI validation |
-| [![07 Design Decisions](https://img.shields.io/badge/07-Design_Decisions-2563EB?style=for-the-badge)](docs/DESIGN_DECISIONS.md) | Engineering trade-offs, failure handling, security and known limitations |
+| :--- | :--- |
+| <a href="docs/SETUP_GUIDE.md"><img src="https://img.shields.io/badge/01%20Setup%20Guide-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik02IDNoMTJ2MThINnogTTkgN2g2IE05IDExaDYgTTkgMTVoNCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="26" alt="01 Setup"></a> | Environment configuration, PostgreSQL, AI models, ServiceNow prerequisites and backend installation |
+| <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/02%20Architecture-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAzIDkgNS05IDUtOS01IDktNXogTTMgMTJsOSA1IDktNSBNMyAxNmw5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="26" alt="02 Architecture"></a> | System layers, dependency injection, design patterns, providers and repositories |
+| <a href="docs/WORKFLOWS.md"><img src="https://img.shields.io/badge/03%20Workflows-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI3IiBoZWlnaHQ9IjYiIHJ4PSIxIi8%2BPHJlY3QgeD0iMTQiIHk9IjE1IiB3aWR0aD0iNyIgaGVpZ2h0PSI2IiByeD0iMSIvPjxwYXRoIGQ9Ik0xMCA2aDd2NSBNNyA5djloNyBNMTQgMTFsMyAzIDMtMyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="26" alt="03 Workflows"></a> | Identity verification, enterprise approvals, incident management and Problem execution |
+| <a href="docs/API_REFERENCE.md"><img src="https://img.shields.io/badge/04%20API%20Reference-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im04IDYtNiA2IDYgNiBNMTYgNmw2IDYtNiA2IE0xNCA0bC00IDE2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="26" alt="04 API Reference"></a> | REST endpoints, authentication, request contracts and response examples |
+| <a href="docs/AI_EVALUATION.md"><img src="https://img.shields.io/badge/05%20AI%20Evaluation-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDR2MTZoMTYgTTggMTZ2LTQgTTEyIDE2VjggTTE2IDE2di02IE0yMCAxNlY1Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="26" alt="05 AI Evaluation"></a> | AI classification, semantic similarity, causal detection, RCA and evaluation |
+| <a href="docs/TESTING.md"><img src="https://img.shields.io/badge/06%20Testing-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="26" alt="06 Testing"></a> | Regression testing, database isolation, failure recovery and PDI validation |
+| <a href="docs/DESIGN_DECISIONS.md"><img src="https://img.shields.io/badge/07%20Design%20Decisions-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiA1Yy0yLTItNi0yLTktMXYxNWMzLTEgNy0xIDkgMSAyLTIgNi0yIDktMVY0Yy0zLTEtNy0xLTkgMXYxNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="26" alt="07 Design Decisions"></a> | Architectural trade-offs, security boundaries, reliability and known limitations |
 
-> Start with the Setup Guide and use the Previous / Next buttons in every chapter to follow the complete technical documentation.
+> [!TIP]
+> Start with the Setup Guide and follow the Previous, Home and Next
+> navigation buttons available throughout the documentation.
+
+---
 
 ## Overview
 
-ServiceNow AI Platform is a Python backend that converts natural-language IT issues into structured ServiceNow incidents, manages enterprise access, and identifies recurring failures from historical incident evidence.
+ServiceNow AI Platform is a modular Python backend designed to connect
+artificial intelligence with enterprise IT Service Management (ITSM).
 
-Rather than replacing ServiceNow or allowing an AI model to perform unrestricted writes, the platform combines AI recommendations with deterministic validation, authorization, human approval, and native ServiceNow workflows.
+The platform converts natural-language IT issues into structured ServiceNow
+incidents, manages enterprise identity and access, and identifies recurring
+technical failures from historical incident evidence.
 
-ServiceNow remains the system of record for ITSM tasks. PostgreSQL stores platform identity, approval, verification, and problem-execution state.
+Its central design principle is that **AI recommends, deterministic business
+logic validates, and authorized humans govern consequential operations.**
 
-- [Features](#features)
-- [Architecture](#architecture)
-- [AI orchestration](#ai-orchestration)
-- [Problem Management workflow](#problem-management-workflow)
-- [Verified demonstration](#verified-demonstration)
-- [API reference](#api-reference)
-- [Getting started](#getting-started)
-- [Testing](#testing)
-- [Scope and limitations](#scope-and-limitations)
+ServiceNow remains the authoritative system of record for ITSM activities,
+while PostgreSQL stores platform identities, verification records, approval
+decisions and Problem execution state.
+
+### Platform at a glance
+
+| Capability | Implementation |
+| :--- | :--- |
+| AI-assisted incident intake | Natural-language classification and severity recommendations |
+| AI reliability | Gemini, Ollama and deterministic incident-classification fallback |
+| Enterprise identity | Email verification, ServiceNow identity mapping and access approvals |
+| Intelligent routing | 12 configured PDI assignment groups; validated group references and conservative agent assignment |
+| Problem Management | Historical incident analysis, RCA, duplicate detection and governed execution |
+| Failure recovery | Correlation identifiers, persisted execution state and linking checkpoints |
+| Operational visibility | Native ServiceNow workflows, notifications and companion analytics |
+| Validation | Automated regression tests and ServiceNow PDI workflow testing |
+
+---
 
 ## Features
 
-| Module | Capabilities |
-| --- | --- |
-| AI incident intake | Structured short description, description, category, subcategory, assignment group, impact and urgency from natural-language issues |
-| Resilient AI execution | Gemini, local Ollama, and deterministic rule-engine fallback for incident classification |
-| Incident routing | Validated assignment groups, safe single-member auto-assignment, native priority calculation and SLA integration |
-| Authentication | JWT access and refresh tokens, password hashing, email verification and account-access checks |
-| Enterprise identity | ServiceNow user lookup and identity mapping; automatic access for eligible existing users and manual approval/provisioning for others |
-| Notifications | Transactional email through Resend; native ServiceNow assignment and SLA notifications |
-| Incident resolution | Resolution-event integration and associated notification workflow |
-| Recurring problem detection | Historical resolved/closed incident analysis, lexical and semantic similarity, and optional causal detection |
-| Root cause analysis (RCA) | Evidence-based cause notes, workaround and proposed permanent remediation |
-| Duplicate prevention | Comparison against existing problems, potential duplicate review and execution correlation identifiers |
-| Candidate governance | Authorized submission, separate review, snapshot digest verification, approval/rejection and evidence revalidation |
-| Problem execution | Native Problem creation/recovery, checkpointed incident linking, RCA-based assignment and verified routing results |
-| Analytics | Companion ServiceNow application dashboards for access requests, provisioning reliability, decision latency and workflow trends |
+### Incident Management
+
+- Natural-language issue classification.
+- AI-generated short descriptions and detailed incident descriptions.
+- Category, subcategory, impact and urgency recommendations.
+- ServiceNow assignment-group validation across the 12 configured PDI groups; see the [group and manager directory](docs/SETUP_GUIDE.md#configured-assignment-groups-and-managers).
+- Conservative individual assignment when group membership is unambiguous.
+- Native ServiceNow priority calculation and SLA integration.
+- Incident resolution-event integration and associated notifications.
+
+### Enterprise Identity and Access
+
+- Platform account registration and authentication.
+- OAuth2 password-form token endpoint and Bearer authentication with JWT access and refresh tokens.
+- Password hashing and email OTP verification.
+- ServiceNow user identity mapping.
+- Automatic access for eligible existing ServiceNow users.
+- Manual enterprise approval and provisioning for other users.
+- Protected operations requiring verified and authorized platform users.
+
+### Problem Management and RCA
+
+- Historical resolved and closed incident retrieval.
+- Lexical and semantic incident similarity.
+- Optional causal detection based on documented root-cause evidence.
+- Structured root cause analysis with supporting incident evidence.
+- Workaround and permanent remediation recommendations.
+- Existing Problem duplicate detection and review.
+- Authorized candidate submission and independent approval.
+- Snapshot-bound approval and evidence revalidation.
+- Problem creation, reconciliation and checkpointed incident association.
+- Root-cause-based assignment and severity routing.
+
+### Notifications and Analytics
+
+- Transactional email through Resend: email verification, manual access approval/rejection, incident creation and incident resolution.
+- Approval decision notifications are attempted after the committed webhook decision; email failure does not undo committed access state.
+- Native ServiceNow assignment and SLA notifications.
+- Approval and provisioning workflow monitoring.
+- Median and P95 approval decision times.
+- Callback and provisioning failure indicators.
+- Pending request age and lifecycle conversion trends.
+
+The analytics interface is part of the companion ServiceNow application,
+which is maintained separately from this Python backend repository.
+
+---
 
 ## Architecture
 
-The backend uses a modular, Clean Architecture-inspired structure with explicit API, application, domain, and infrastructure layers. Dependency injection, provider abstractions, repositories and dedicated integration services help keep business workflows separate from external communication details.
+The platform follows a Clean Architecture-inspired design with explicit
+API, application, domain and infrastructure responsibilities.
+
+Dependency injection, provider abstractions, repository patterns and
+dedicated integration services isolate business workflows from external
+communication and persistence mechanisms.
 
 ```mermaid
-flowchart LR
-    User["API client / Swagger UI"] --> API["FastAPI routes"]
-    SN["ServiceNow / companion app"] -->|"Callbacks"| API
-    API --> Access["Authentication & authorization"]
-    Access --> App["Application services"]
-    App --> Domain["Domain models & validation"]
-    App --> AI["AI providers"]
-    App --> Repo["Database repositories"]
-    App --> Integration["ServiceNow client"]
-    App --> Mail["Email service"]
-    AI --> Gemini["Gemini"]
-    AI --> Ollama["Ollama"]
-    AI --> Rules["Rule engine"]
-    Repo --> DB[("PostgreSQL")]
-    Integration --> SN
-    Mail --> Resend["Resend"]
+flowchart TB
+    Client["API Client / Swagger UI"]
+    API["FastAPI API Layer"]
+    Access["Authentication and Authorization"]
+    Application["Application Services"]
+    Domain["Domain Models and Business Validation"]
+
+    AI["AI Provider Layer"]
+    DB["Database Repositories"]
+    SN["ServiceNow Integration"]
+    Email["Email Integration"]
+
+    Providers["Gemini / Ollama / Rule Engine"]
+    Postgres[("PostgreSQL")]
+    Platform["ServiceNow ITSM"]
+    Resend["Resend"]
+
+    Client --> API
+    API --> Access
+    Access --> Application
+    Application --> Domain
+
+    Application --> AI
+    Application --> DB
+    Application --> SN
+    Application --> Email
+
+    AI --> Providers
+    DB --> Postgres
+    SN --> Platform
+    Email --> Resend
+
+    Platform -.->|Callbacks| API
+
+    classDef api fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef core fill:#E0E7FF,stroke:#6366F1,color:#312E81,stroke-width:2px
+    classDef ai fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
+    classDef data fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef external fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+
+    class Client,API,Access api
+    class Application,Domain core
+    class AI,Providers ai
+    class DB,Postgres data
+    class SN,Email,Platform,Resend external
 ```
+
+### Architectural responsibilities
+
+| Layer | Responsibility |
+| :--- | :--- |
+| API | HTTP endpoints, request validation, dependency injection and access checks |
+| Application | Use cases, workflow orchestration and AI coordination |
+| Domain | Business entities, enums, validation rules and domain constraints |
+| Infrastructure | ServiceNow REST communication, AI providers, PostgreSQL and email delivery |
+| Core | Configuration, security utilities, logging and application-wide services |
 
 ### Technology stack
 
-| Layer | Technology |
-| --- | --- |
-| API and validation | Python 3.11, FastAPI, Uvicorn, Pydantic |
-| Persistence | PostgreSQL, SQLAlchemy async, Alembic |
-| Generative AI | Google Gemini; Ollama with a local generation model |
-| Embeddings | Ollama with `nomic-embed-text`; optional Gemini embeddings |
-| ITSM integration | ServiceNow REST and scoped Scripted REST APIs, HTTPX |
-| Identity and security | JWT, password hashing with pwdlib, email OTP, webhook authentication |
-| Email | Resend |
-| Companion ServiceNow application | ServiceNow SDK, React, TypeScript (separate application project) |
-| Testing and API documentation | Pytest, pytest-asyncio, OpenAPI, Swagger UI, ReDoc |
+| Component | Technologies |
+| :--- | :--- |
+| Language | Python 3.11 |
+| Backend framework | FastAPI, Uvicorn |
+| Validation | Pydantic |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy Async |
+| Schema migrations | Alembic |
+| AI generation | Google Gemini, Ollama |
+| Local generation model | Qwen 2.5 |
+| Semantic embeddings | Ollama `nomic-embed-text`, optional Gemini embeddings |
+| ITSM integration | ServiceNow REST APIs and scoped Scripted REST APIs |
+| HTTP client | HTTPX |
+| Authentication | OAuth2 password-form / Bearer scheme, JWT, pwdlib password hashing, email OTP |
+| Email delivery | Resend |
+| Companion application | ServiceNow SDK, React, TypeScript |
+| Automated testing | Pytest, pytest-asyncio |
+| API documentation | OpenAPI, Swagger UI, ReDoc |
 
-### Repository structure
+<details>
+<summary><strong>Explore repository structure</strong></summary>
 
-The tree below is a condensed view of the actual application, test and migration directories. Individual Python modules are grouped by responsibility.
+<br>
 
 ```text
 servicenow-ai-platform/
+│
 ├── app/
 │   ├── api/
-│   │   ├── dependencies/        # Service construction and access checks
+│   │   ├── dependencies/
 │   │   └── v1/
-│   │       └── endpoints/       # Versioned REST operations
+│   │       └── endpoints/
+│   │
 │   ├── application/
-│   │   ├── ai/                  # AI orchestration
-│   │   ├── approval/            # Access approval and provisioning
-│   │   ├── auth/                # Registration and authentication
-│   │   ├── email/               # Email use cases
-│   │   ├── identity/            # ServiceNow identity mapping
-│   │   ├── incident/            # Creation and resolution workflows
+│   │   ├── ai/
+│   │   ├── approval/
+│   │   ├── auth/
+│   │   ├── email/
+│   │   ├── identity/
+│   │   ├── incident/
 │   │   │   └── mappers/
-│   │   └── problem/             # Analysis, evidence, review and execution
+│   │   └── problem/
+│   │
 │   ├── core/
-│   │   └── security/            # JWT, password and OTP utilities
+│   │   └── security/
+│   │
 │   ├── domain/
 │   │   ├── enums/
 │   │   ├── incident/
 │   │   ├── problem/
 │   │   └── verification/
-│   ├── exceptions/              # Error types and handlers
+│   │
+│   ├── exceptions/
+│   │
 │   ├── infrastructure/
 │   │   ├── ai/
-│   │   │   └── providers/       # Gemini, Ollama and rule-based providers
+│   │   │   └── providers/
 │   │   ├── database/
 │   │   │   ├── models/
 │   │   │   └── repositories/
 │   │   ├── email/
 │   │   │   ├── providers/
 │   │   │   └── templates/
-│   │   └── servicenow/          # REST client, routing, read/write and linking
-│   ├── schemas/                 # Shared API schemas
-│   ├── tests/                   # Existing application-local tests
+│   │   └── servicenow/
+│   │
+│   ├── schemas/
+│   ├── tests/
 │   └── main.py
+│
 ├── alembic/
-│   └── versions/                # Ordered database schema revisions
-├── tests/                       # Main regression suite and calibration scripts
-├── docs/                        # Technical documentation and navigation
+│   └── versions/
+│
+├── tests/
+│
+├── docs/
+│   ├── assets/
+│   │   └── screenshots/
+│   ├── SETUP_GUIDE.md
+│   ├── ARCHITECTURE.md
+│   ├── WORKFLOWS.md
+│   ├── API_REFERENCE.md
+│   ├── AI_EVALUATION.md
+│   ├── TESTING.md
+│   └── DESIGN_DECISIONS.md
+│
 ├── .env.example
-├── requirements.txt
+├── .gitignore
+├── alembic.ini
 ├── pytest.ini
+├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
-### Key implementation entry points
+This is a condensed representation of the application directories.
+The detailed architecture guide explains individual module responsibilities.
+
+</details>
+
+<details>
+<summary><strong>Explore key implementation entry points</strong></summary>
+
+<br>
 
 | Responsibility | Source |
-| --- | --- |
-| Application entry and versioned routes | [app/main.py](app/main.py), [app/api/v1/router.py](app/api/v1/router.py) |
-| Authentication and identity | [auth/service.py](app/application/auth/service.py), [identity/service.py](app/application/identity/service.py) |
+| :--- | :--- |
+| Application entry | [app/main.py](app/main.py) |
+| API routing | [app/api/v1/router.py](app/api/v1/router.py) |
+| Authentication | [auth/service.py](app/application/auth/service.py) |
+| Identity mapping | [identity/service.py](app/application/identity/service.py) |
 | Enterprise approvals | [approval/service.py](app/application/approval/service.py) |
-| Incident creation and resolution | [incident/service.py](app/application/incident/service.py), [resolution_service.py](app/application/incident/resolution_service.py) |
-| AI provider orchestration | [orchestrator.py](app/application/ai/orchestrator.py), [factory.py](app/infrastructure/ai/factory.py) |
-| Problem detection and RCA | [problem/service.py](app/application/problem/service.py), [rca_orchestrator.py](app/application/problem/rca_orchestrator.py) |
-| Candidate governance | [candidate_approval_service.py](app/application/problem/candidate_approval_service.py), [snapshot_codec.py](app/application/problem/snapshot_codec.py) |
-| Problem execution and routing | [execution_service.py](app/application/problem/execution_service.py), [routing_service.py](app/application/problem/routing_service.py) |
-| ServiceNow communication | [client.py](app/infrastructure/servicenow/client.py), [problem_write_service.py](app/infrastructure/servicenow/problem_write_service.py), [incident_link_service.py](app/infrastructure/servicenow/incident_link_service.py) |
-| Candidate persistence | [problem_candidate.py (model)](app/infrastructure/database/models/problem_candidate.py), [problem_candidate.py (repository)](app/infrastructure/database/repositories/problem_candidate.py) |
+| Incident creation | [incident/service.py](app/application/incident/service.py) |
+| Incident resolution | [resolution_service.py](app/application/incident/resolution_service.py) |
+| AI orchestration | [orchestrator.py](app/application/ai/orchestrator.py) |
+| AI provider construction | [factory.py](app/infrastructure/ai/factory.py) |
+| Problem analysis | [problem/service.py](app/application/problem/service.py) |
+| RCA orchestration | [rca_orchestrator.py](app/application/problem/rca_orchestrator.py) |
+| Candidate approval | [candidate_approval_service.py](app/application/problem/candidate_approval_service.py) |
+| Snapshot verification | [snapshot_codec.py](app/application/problem/snapshot_codec.py) |
+| Problem execution | [execution_service.py](app/application/problem/execution_service.py) |
+| Problem routing | [routing_service.py](app/application/problem/routing_service.py) |
+| ServiceNow REST client | [client.py](app/infrastructure/servicenow/client.py) |
+| Problem record operations | [problem_write_service.py](app/infrastructure/servicenow/problem_write_service.py) |
+| Incident association | [incident_link_service.py](app/infrastructure/servicenow/incident_link_service.py) |
+| Candidate persistence model | [problem_candidate.py](app/infrastructure/database/models/problem_candidate.py) |
+| Candidate repository | [problem_candidate.py](app/infrastructure/database/repositories/problem_candidate.py) |
 | Regression tests | [tests/](tests/) |
 
-### Access and incident lifecycle
+</details>
 
-1. A user registers and verifies their email address.
-2. The platform checks their identity against the configured ServiceNow instance.
-3. Eligible existing ServiceNow users can be mapped automatically; others submit an enterprise access request for review and provisioning.
-4. Protected incident operations require a verified and approved user with a valid ServiceNow identity.
-5. The AI provider suggests classification and severity. The application validates routing and creates the incident in ServiceNow with the mapped caller.
-6. Native ServiceNow workflows handle task ownership, prioritization, SLA tracking and agent activity. Resolution events can be processed by the backend.
+<a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/Explore%20Architecture-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAzIDkgNS05IDUtOS01IDktNXogTTMgMTJsOSA1IDktNSBNMyAxNmw5IDUgOS01Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Explore Architecture"></a>
 
-The companion approval application exposes operational dashboards, request review and analytics such as median/P95 decision time, callback and provisioning failures, oldest pending request, and lifecycle conversion. This repository contains the Python backend, not the companion frontend.
+---
+
+## Access and incident lifecycle
+
+A user must complete the configured identity and access workflow before
+performing protected ServiceNow incident operations.
+
+```mermaid
+flowchart TB
+    Register["Platform Registration"]
+    Verify["Email Verification"]
+    Identity["ServiceNow Identity Lookup"]
+    Existing{"Eligible Existing User?"}
+
+    Map["Map ServiceNow Identity"]
+    Request["Enterprise Access Request"]
+    Review{"Authorized Review"}
+    Provision["Provision ServiceNow Access"]
+    Commit["Commit approved access"]
+    RejectCommit["Commit rejection"]
+    Notify["Attempt decision email"]
+    Denied["Access Not Granted"]
+
+    Access["Verified and Authorized Access"]
+    Issue["Natural-Language IT Issue"]
+    Predict["AI Classification and Validation"]
+    Incident["Native ServiceNow Incident"]
+
+    Register --> Verify
+    Verify --> Identity
+    Identity --> Existing
+
+    Existing -->|Yes| Map
+    Existing -->|No| Request
+    Request --> Review
+    Review -->|Approved| Provision
+    Review -->|Rejected| RejectCommit
+    RejectCommit --> Denied
+    RejectCommit -.-> Notify
+
+    Provision --> Map
+    Map -->|Manual approval| Commit
+    Commit --> Access
+    Commit -.-> Notify
+    Map -->|Existing identity| Access
+    Access --> Issue
+    Issue --> Predict
+    Predict --> Incident
+
+    classDef process fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef decision fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef ai fill:#F3E8FF,stroke:#9333EA,color:#581C87
+    classDef success fill:#D1FAE5,stroke:#059669,color:#064E3B
+    classDef rejected fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+
+    class Register,Verify,Identity,Map,Request,Provision,Issue,Notify,Commit,RejectCommit process
+    class Existing,Review decision
+    class Predict ai
+    class Access,Incident success
+    class Denied rejected
+```
+
+The platform exposes the OAuth2 password-form token endpoint at `/api/v1/auth/token`; FastAPI's `OAuth2PasswordBearer` extracts JWT access tokens on protected requests. This is the platform's own authentication scheme, not federated SSO or a claim that outbound ServiceNow REST requests use OAuth. Enterprise authorization remains a separate gate.
+
+Once an incident is created, ServiceNow remains responsible for native
+task ownership, priority handling, SLA tracking and agent lifecycle
+activities. Resolution events can be processed through backend integrations.
+
+---
 
 ## AI orchestration
 
-### Incident classification
+The platform separates AI recommendations from deterministic business
+validation and ServiceNow record operations.
+
+### Incident classification fallback
+
+When Gemini is configured as the preferred provider, the incident
+classification workflow can fall back to Ollama and deterministic rules.
 
 ```mermaid
-flowchart TD
-    Input["Natural-language issue"] --> G["Gemini"]
-    G -->|"Failure"| O["Ollama"]
-    O -->|"Failure"| R["Deterministic rules"]
-    G -->|"Valid prediction"| V["Structured prediction validation"]
-    O -->|"Valid prediction"| V
-    R --> V
-    V --> S["ServiceNow routing and incident creation"]
+flowchart TB
+    Input["Natural-Language Issue"]
+
+    Gemini["Google Gemini"]
+    Ollama["Local Ollama"]
+    Rules["Deterministic Rule Engine"]
+
+    Validation["Structured Prediction Validation"]
+    Routing["ServiceNow Routing Validation"]
+    Result["Incident Creation Workflow"]
+
+    Input --> Gemini
+
+    Gemini -->|Valid prediction| Validation
+    Gemini -->|Provider failure| Ollama
+
+    Ollama -->|Valid prediction| Validation
+    Ollama -->|Provider failure| Rules
+
+    Rules --> Validation
+    Validation --> Routing
+    Routing --> Result
+
+    classDef input fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef ai fill:#F3E8FF,stroke:#9333EA,color:#581C87
+    classDef fallback fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef validation fill:#E0E7FF,stroke:#6366F1,color:#312E81
+    classDef success fill:#D1FAE5,stroke:#059669,color:#064E3B
+
+    class Input input
+    class Gemini,Ollama ai
+    class Rules fallback
+    class Validation,Routing validation
+    class Result success
 ```
 
-AI providers recommend values; the application and ServiceNow enforce valid assignment and task data. Auto-assignment to an individual is conservative: a group with an eligible unique active member can be assigned directly, while ambiguous membership requires a separate assignment policy.
+AI providers suggest incident classification and severity.
+The application validates these recommendations through configured
+business rules and ServiceNow integrations.
 
-### Historical analysis and RCA
+Individual assignment is conservative. The current assignment resolver
+auto-assigns when the group contains a unique eligible member and that
+member is active. Ambiguous membership is not handled through arbitrary
+user selection.
 
-Problem detection and RCA are related but separate operations:
+### Historical analysis and root cause analysis
 
-- Historical analysis retrieves eligible platform-created incidents that are resolved or closed.
-- The standard detection path combines lexical and semantic similarity when embeddings are available.
-- Optional causal detection evaluates documented root-cause evidence rather than relying exclusively on similar symptoms.
-- RCA produces a structured cause, supporting evidence, workaround and proposed remediation.
-- Existing Problem records are checked for potential duplication before execution.
-- Routing uses the documented root cause and the supporting incidents' severity, rather than choosing a team solely by majority assignment group.
+Problem detection and RCA are distinct operations.
 
-The causal-detection feature is configurable and disabled by default in the template. When enabled, the current FastAPI dependency selects Gemini causal detection with Ollama causal fallback disabled. Local causal-provider and multi-view similarity implementations also exist for evaluation; they are not assumed to be active in the normal runtime path.
+| Stage | Responsibility |
+| :--- | :--- |
+| Historical retrieval | Retrieve eligible platform-created resolved or closed incidents |
+| Pattern detection | Identify recurring incident patterns using available similarity mechanisms |
+| Causal detection | Optionally evaluate documented common root-cause evidence |
+| RCA generation | Produce cause notes, supporting evidence, workaround and proposed remediation |
+| Duplicate detection | Compare candidates with existing ServiceNow Problems |
+| Routing | Use documented root cause and supporting incident severity to determine ownership |
+
+The standard analysis path combines lexical and semantic similarity when
+embeddings are available.
+
+Optional causal detection is configurable and disabled by default in
+the environment template. When enabled, the current FastAPI dependencies
+select Gemini causal detection with Ollama causal fallback disabled.
+
+Local causal-provider implementations and multi-view similarity
+implementations are available for evaluation. They should not be assumed
+to be active in the default runtime analysis path.
+
+> [!NOTE]
+> Incident classification fallback, historical similarity detection
+> and causal RCA analysis are separate AI workflows with different
+> runtime behavior and validation requirements.
+
+<a href="docs/AI_EVALUATION.md"><img src="https://img.shields.io/badge/Explore%20AI%20Evaluation-7C3AED?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDR2MTZoMTYgTTggMTZ2LTQgTTEyIDE2VjggTTE2IDE2di02IE0yMCAxNlY1Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Explore AI Evaluation"></a>
+
+---
 
 ## Problem Management workflow
 
-Recurring tickets can have different descriptions, categories and assignment groups while sharing the same technical failure. The platform is designed to turn that evidence into a reviewable Problem candidate, not to automatically declare a verified infrastructure fix.
+Recurring incidents can have different descriptions, categories and
+assignment groups while sharing a common technical cause.
+
+The platform transforms historical evidence into a reviewable candidate,
+rather than allowing an AI model to create or close Problems without
+governance.
+
+### Phase A — Analysis and approval
 
 ```mermaid
-flowchart TD
-    H["Eligible historical incidents"] --> D["Detect recurring pattern"]
-    D --> RCA["Generate evidence-based RCA"]
-    RCA --> Dup["Check existing Problems"]
-    Dup --> Preview["Read-only analysis / candidate preview"]
-    Preview --> Submit["Authorized candidate submission"]
-    Submit --> Review["Independent authorized review"]
-    Review -->|"Reject"| Stop["No Problem creation"]
-    Review -->|"Approve snapshot"| Verify["Revalidate snapshot and current evidence"]
-    Verify --> Execute["Create or recover native ServiceNow Problem"]
-    Execute --> Link["Link supporting incidents with checkpoints"]
-    Link --> Route["Validate assignment and severity; verify routing"]
-    Route --> Human["Human-managed Problem lifecycle in ServiceNow"]
+flowchart TB
+    History["Eligible Historical Incidents"]
+    Detect["Recurring Pattern Detection"]
+    RCA["Evidence-Based RCA"]
+    Duplicate["Existing Problem Comparison"]
+    Preview["Read-Only Candidate Preview"]
+    Submit["Authorized Candidate Submission"]
+    Review{"Independent Human Review"}
+
+    Approved["Approved Snapshot"]
+    Rejected["Rejected Candidate"]
+
+    History --> Detect
+    Detect --> RCA
+    RCA --> Duplicate
+    Duplicate --> Preview
+    Preview --> Submit
+    Submit --> Review
+
+    Review -->|Approve| Approved
+    Review -->|Reject| Rejected
+
+    classDef source fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef intelligence fill:#F3E8FF,stroke:#9333EA,color:#581C87
+    classDef governance fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef success fill:#D1FAE5,stroke:#059669,color:#064E3B
+    classDef rejected fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+
+    class History source
+    class Detect,RCA,Duplicate intelligence
+    class Preview,Submit,Review governance
+    class Approved success
+    class Rejected rejected
+```
+
+During analysis, no ServiceNow Problem is created or updated.
+
+Candidate submission and approval persist platform governance state.
+Reviewer authorization, separation of duties and snapshot digests help
+ensure that execution corresponds to the evidence actually reviewed.
+
+### Phase B — Execution and recovery
+
+```mermaid
+flowchart TB
+    Approved["Approved Candidate"]
+    Validate["Revalidate Snapshot and Evidence"]
+    Create["Create or Recover Native Problem"]
+    Link["Link Supporting Incidents"]
+    Route["Validate Assignment and Severity"]
+    Result["Verified Execution Outcome"]
+    Human["Human-Managed ServiceNow Lifecycle"]
+
+    Approved --> Validate
+    Validate --> Create
+    Create --> Link
+    Link --> Route
+    Route --> Result
+    Result --> Human
+
+    classDef governance fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef execution fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef success fill:#D1FAE5,stroke:#059669,color:#064E3B
+
+    class Approved,Validate governance
+    class Create,Link,Route execution
+    class Result,Human success
 ```
 
 ### Execution safeguards
 
-- Analysis is read-only with respect to ServiceNow.
-- Candidate approvals are bound to a snapshot digest; stale or changed evidence must not silently execute as originally approved.
-- Submitters and reviewers are authorized explicitly, with separation of duties.
-- Creation uses a correlation identifier and persists execution state to prevent ordinary repeated requests from creating duplicate Problems.
-- Uncertain creation results are reconciled by locating and verifying an existing record, rather than blindly issuing another create.
-- Incident links use persisted checkpoints and validation to support recovery from partial failure.
-- Routing validates the target Problem, supporting evidence, category, group and assignee; it avoids overwriting independently assigned ownership and verifies remote updates.
+| Safeguard | Engineering purpose |
+| :--- | :--- |
+| Read-only analysis | Prevent analysis from creating or modifying ServiceNow records |
+| Authorized submission and review | Enforce explicit access policies and separation of duties |
+| Snapshot digest | Bind review decisions to the approved evidence |
+| Evidence revalidation | Detect missing, stale or changed incident records before execution |
+| Correlation identifier | Associate repeated execution with the intended ServiceNow Problem |
+| Creation reconciliation | Recover uncertain creation outcomes without blindly creating another Problem |
+| Persisted linking checkpoints | Recover from partially completed incident association |
+| Routing validation | Validate Problem identity, incident evidence, category, group and assignee |
+| Remote read-back verification | Verify the outcome of remote operations |
+| Existing ownership preservation | Avoid silently replacing independent assignments |
 
-A completed candidate execution means the creation/linking workflow completed, not that the underlying technical problem is resolved. Assignment has a separate result. Native Problem confirmation, investigation, fix, resolution and closure remain human-managed.
+> [!IMPORTANT]
+> A completed candidate execution means the Problem creation and
+> incident-linking workflow completed. Assignment has a separate
+> routing outcome. It does not mean the underlying infrastructure
+> problem has been resolved.
+>
+> Native Problem confirmation, investigation, remediation, resolution
+> and closure remain human-managed.
+
+### Native ServiceNow lifecycle
+
+```mermaid
+flowchart LR
+    New["New"]
+    Assess["Assess"]
+    RCA["Root Cause Analysis"]
+    Fix["Fix in Progress"]
+    Resolved["Resolved"]
+    Closed["Closed"]
+
+    New --> Assess
+    Assess --> RCA
+    RCA --> Fix
+    Fix --> Resolved
+    Resolved --> Closed
+
+    classDef initial fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef active fill:#FEF3C7,stroke:#D97706,color:#78350F
+    classDef complete fill:#D1FAE5,stroke:#059669,color:#064E3B
+
+    class New,Assess initial
+    class RCA,Fix active
+    class Resolved,Closed complete
+```
+
+The diagram represents the successful lifecycle path exercised in the PDI
+demonstration, not every available ServiceNow state or alternate transition.
+
+<a href="docs/WORKFLOWS.md"><img src="https://img.shields.io/badge/Explore%20Workflows-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI3IiBoZWlnaHQ9IjYiIHJ4PSIxIi8%2BPHJlY3QgeD0iMTQiIHk9IjE1IiB3aWR0aD0iNyIgaGVpZ2h0PSI2IiByeD0iMSIvPjxwYXRoIGQ9Ik0xMCA2aDd2NSBNNyA5djloNyBNMTQgMTFsMyAzIDMtMyIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="28" alt="Explore Workflows"></a>
+
+---
 
 ## Verified demonstration
 
-A ServiceNow Personal Developer Instance (PDI) demonstration exercised the workflow using five historical resolved incidents with a common documented DNS failure after an inventory-service endpoint migration.
+### Enterprise identity and approval management
+
+The companion ServiceNow application provides
+operational visibility into identity access requests,
+approval decisions and user provisioning workflows.
+
+<p align="center">
+  <img src="docs/assets/screenshots/approval-dashboard.webp"
+       width="95%"
+       alt="Identity Management Dashboard">
+</p>
+
+<p align="center">
+  <sub>Identity Management Dashboard — ServiceNow PDI</sub>
+</p>
+
+### Approval and provisioning analytics
+
+The analytics interface provides configurable date ranges,
+decision latency metrics, callback reliability,
+provisioning outcomes and pending request monitoring.
+
+<p align="center">
+  <img src="docs/assets/screenshots/approval-analytics.webp"
+       width="95%"
+       alt="Approval and Provisioning Analytics">
+</p>
+
+<p align="center">
+  <sub>Operational analytics — ServiceNow PDI demonstration</sub>
+</p>
+
+[Explore complete platform workflows](docs/WORKFLOWS.md)
+
+### Transactional email notifications
+
+The platform sends branded transactional emails through Resend. The 24 December
+2026 PDI smoke test delivered approval and rejection messages, including the
+request number, decision status and optional rejection reason. Incident intake
+and resolution events also have dedicated templates.
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top"><a href="docs/assets/screenshots/access-approved-email.webp"><img src="docs/assets/screenshots/access-approved-email.webp" alt="Enterprise access approved" width="340"></a><br><sub>Enterprise access approved</sub></td>
+    <td align="center" valign="top"><a href="docs/assets/screenshots/incident-created-email.webp"><img src="docs/assets/screenshots/incident-created-email.webp" alt="Incident creation confirmation" width="340"></a><br><sub>Incident creation confirmation</sub></td>
+  </tr>
+</table>
+
+All five email examples, notification boundaries and callback behavior are
+covered in [Workflows — Transactional email notifications](docs/WORKFLOWS.md#transactional-email-notifications).
+
+### DNS-related recurring incident scenario
+
+The Problem Management workflow was exercised in a ServiceNow
+Personal Developer Instance using five historical resolved incidents.
+
+Their common documented technical cause was stale local DNS resolver
+caching on worker nodes following an inventory-service endpoint migration.
+
+Although the supporting incidents belonged to different categories and
+assignment groups, the platform identified Network Support as the
+appropriate group based on the documented root cause.
 
 | Observation | Verified result |
-| --- | --- |
-| Problem | `PRB0040003` |
-| Supporting evidence | `INC0010071`–`INC0010075` |
+| :--- | :--- |
+| ServiceNow Problem | `PRB0040003` |
+| Supporting incidents | `INC0010071`–`INC0010075` |
+| Incident association | All five supporting incidents linked |
 | Common documented cause | Stale DNS resolver cache retained retired endpoint addresses |
 | Temporary workaround | Flush or refresh affected worker-node DNS caches |
-| Proposed permanent remediation | Review DNS TTL before migrations and automate cache invalidation |
-| Incident association | All five supporting incidents linked |
-| Routing | Network Support; unique active group member assigned |
-| Classification | Network; impact 2, urgency 2, priority 3 |
-| Repeat execution | Same Problem returned; routing reported `already_assigned` |
-| Agent handoff | Native assignment notification received; record accessible in Service Operations Workspace |
-| Lifecycle | New → Assess → Root Cause Analysis → Fix in Progress → Resolved → Closed |
+| Proposed remediation | Review DNS TTL before endpoint migrations and automate cache invalidation |
+| Problem category | Network |
+| Assignment group | Network Support |
+| Individual assignment | Unique active group member |
+| Impact | 2 — Medium |
+| Urgency | 2 — Medium |
+| Priority | 3 — Moderate |
+| Repeat execution | Same Problem returned with `already_assigned` routing status |
+| Agent handoff | Native assignment notification and record access in Service Operations Workspace |
+| Final lifecycle state | Closed |
 
-The native record contained cause notes, workaround, fix recommendations and an activity history of the human review and transitions.
+### Demonstrated result
 
-**Demonstration boundary:** This was a PDI workflow simulation. No actual DNS infrastructure change or production remediation validation was performed.
+```mermaid
+flowchart TB
+    I["5 Historical Resolved Incidents"]
+    E["Common Documented DNS Cause"]
+    P["PRB0040003"]
+    A["Network Support"]
+    S["Unique Active Group Member"]
+    L["5 of 5 Incidents Linked"]
+    C["Human-Managed Lifecycle Completed"]
+
+    I --> E
+    E --> P
+    P --> A
+    A --> S
+    P --> L
+    S --> C
+    L --> C
+
+    classDef evidence fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef intelligence fill:#F3E8FF,stroke:#9333EA,color:#581C87
+    classDef result fill:#D1FAE5,stroke:#059669,color:#064E3B
+
+    class I evidence
+    class E intelligence
+    class P,A,S,L,C result
+```
+
+The resulting native Problem record contained cause notes, a workaround,
+proposed fix recommendations, assignment information, linked incidents
+and an activity history of human review and state transitions.
+
+### Native Problem record and root cause
+
+<p align="center">
+  <a href="docs/assets/screenshots/problem-assignment.webp"><img src="docs/assets/screenshots/problem-assignment.webp" alt="PRB0040003 — verified Network Support assignment and Closed state" width="760"></a><br><sub>PRB0040003 — verified Network Support assignment and Closed state</sub>
+</p>
+
+<p align="center">
+  <a href="docs/assets/screenshots/problem-rca.webp"><img src="docs/assets/screenshots/problem-rca.webp" alt="Documented stale DNS cause and workaround" width="760"></a><br><sub>Documented stale DNS cause and workaround</sub>
+</p>
+
+The [full PDI evidence gallery](docs/WORKFLOWS.md#native-servicenow-evidence)
+includes all five linked incidents, the work-note history, proposed fix notes
+and audit information.
+
+> [!IMPORTANT]
+> This was a ServiceNow PDI workflow simulation.
+> No actual DNS infrastructure deployment, production remediation
+> or independent technical fix validation was performed.
+
+---
 
 ## API reference
 
-The REST API is versioned under `/api/v1`. Swagger UI and the generated OpenAPI document provide the authoritative schemas.
+The platform exposes versioned REST APIs under `/api/v1`.
 
-| Route group | Purpose |
-| --- | --- |
-| `/api/v1/auth` | Account registration, authentication, verification and access requests |
-| `/api/v1/approval` | Enterprise access approval operations |
+| Route group | Responsibility |
+| :--- | :--- |
+| `/api/v1/auth` | Registration, authentication, verification and access requests |
+| `/api/v1/servicenow/callback` | Authenticated manual enterprise access decision callback (confirm mounted route in OpenAPI) |
 | `/api/v1/identity` | Platform and ServiceNow identity operations |
 | `/api/v1/verification` | Email verification |
 | `/api/v1/incidents` | Protected incident operations |
-| `/api/v1/ai` | AI predictions and related operations |
-| `/api/v1/problems` | Analysis, candidate review, execution and reconciliation |
-| `/api/v1/health`, `/api/v1/system` | Health and system operations |
+| `/api/v1/ai` | AI prediction and related operations |
+| `/api/v1/problems` | Analysis, candidate review, Problem execution and reconciliation |
+| `/api/v1/health` | Health monitoring |
+| `/api/v1/system` | System operations |
 
-### Problem Management endpoints
+<details>
+<summary><strong>Explore Problem Management endpoints</strong></summary>
+
+<br>
 
 All paths below are relative to `/api/v1/problems`.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/analyze` | Read-only recurring incident analysis |
-| POST | `/candidates/submit` | Submit a reviewable candidate |
-| GET | `/candidates/pending` | List pending candidates |
-| GET | `/candidates/{candidate_id}` | Retrieve candidate and evidence snapshot |
-| POST | `/candidates/{candidate_id}/approve` | Approve the expected snapshot |
-| POST | `/candidates/{candidate_id}/reject` | Reject the expected snapshot |
-| POST | `/candidates/{candidate_id}/execute` | Execute an approved candidate |
-| POST | `/candidates/{candidate_id}/reconcile` | Recover an uncertain creation outcome |
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `POST` | `/analyze` | Read-only recurring incident analysis |
+| `POST` | `/candidates/submit` | Submit a reviewable candidate |
+| `GET` | `/candidates/pending` | List pending candidates |
+| `GET` | `/candidates/{candidate_id}` | Retrieve a candidate and evidence snapshot |
+| `POST` | `/candidates/{candidate_id}/approve` | Approve the expected snapshot |
+| `POST` | `/candidates/{candidate_id}/reject` | Reject the expected snapshot |
+| `POST` | `/candidates/{candidate_id}/execute` | Execute an approved candidate |
+| `POST` | `/candidates/{candidate_id}/reconcile` | Recover an uncertain creation outcome |
 
-Example incident request to `POST /api/v1/incidents` with an authorized bearer token:
+</details>
+
+### Example: AI-assisted incident creation
+
+```http
+POST /api/v1/incidents
+Authorization: Bearer <access_token>
+Content-Type: application/json
+```
 
 ```json
 {
@@ -298,7 +842,13 @@ Example incident request to `POST /api/v1/incidents` with an authorized bearer t
 }
 ```
 
-Example read-only analysis request to `POST /api/v1/problems/analyze`:
+### Example: Read-only Problem analysis
+
+```http
+POST /api/v1/problems/analyze
+Authorization: Bearer <access_token>
+Content-Type: application/json
+```
 
 ```json
 {
@@ -308,151 +858,335 @@ Example read-only analysis request to `POST /api/v1/problems/analyze`:
 }
 ```
 
-Use the Swagger schemas for the remaining review and execution operations. Submission and approval persist platform state, and execution can write to ServiceNow; test only against an authorized instance and approved candidate.
+The generated OpenAPI schema and Swagger UI provide the authoritative
+request and response contracts.
+
+Submission and approval persist platform state. Execution can write to
+ServiceNow and must only be exercised against an authorized instance
+and an approved candidate.
+
+<a href="docs/API_REFERENCE.md"><img src="https://img.shields.io/badge/Explore%20API%20Reference-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im04IDYtNiA2IDYgNiBNMTYgNmw2IDYtNiA2IE0xNCA0bC00IDE2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Explore API Reference"></a>
+
+---
 
 ## Getting started
 
 ### Prerequisites
 
-- Python 3.11 and Git
-- A running PostgreSQL server
-- A ServiceNow PDI or another explicitly authorized instance with the required tables, permissions, scoped REST integration, source tracking and callback configuration
-- Google Gemini credentials if using Gemini
-- Ollama and the configured local models if using local inference or embeddings
-- Resend credentials and an authorized sender if testing email delivery
+| Requirement | Purpose |
+| :--- | :--- |
+| Python 3.11 | Backend runtime |
+| Git | Repository management |
+| PostgreSQL | Application persistence |
+| Authorized ServiceNow instance | ITSM integration |
+| Google Gemini credentials | Cloud AI generation when configured |
+| Ollama | Local AI generation and embeddings when enabled |
+| Resend credentials | Transactional email delivery when configured |
 
-Cloning this backend does not provision the companion ServiceNow application or configure the PDI.
+The ServiceNow instance must have the required tables, permissions,
+scoped REST integrations, source tracking and callback configuration.
+
+Cloning this repository does not automatically provision the companion
+ServiceNow application or configure a PDI.
 
 ### 1. Clone and install
 
 ```powershell
 git clone https://github.com/ANSH-TAANK/servicenow-ai-platform.git
+
 cd servicenow-ai-platform
+
 python -m venv venv
+
 .\venv\Scripts\Activate.ps1
+
 python -m pip install -r requirements.txt
+
 python -m pip check
 ```
 
-On macOS/Linux, activate the environment using `source venv/bin/activate`.
+For macOS or Linux:
 
-### 2. Configure the environment
-
-Copy the template only if a local configuration does not already exist:
-
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```bash
+source venv/bin/activate
 ```
 
-Fill in the environment values using [`.env.example`](.env.example) as the reference.
+### 2. Configure environment variables
 
-| Configuration | Important variables |
-| --- | --- |
+On Windows PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+```
+
+Configure the environment using [`.env.example`](.env.example)
+as the reference.
+
+<details>
+<summary><strong>View important configuration groups</strong></summary>
+
+<br>
+
+| Configuration | Environment variables |
+| :--- | :--- |
 | PostgreSQL | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` |
 | ServiceNow | `SERVICENOW_URL`, `SERVICENOW_USERNAME`, `SERVICENOW_PASSWORD` |
-| AI | `DEFAULT_AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL` |
-| Semantic analysis | `EMBEDDING_ENABLED`, `OLLAMA_EMBEDDING_MODEL`, optional Gemini embedding configuration |
-| RCA and causal detection | `GEMINI_RCA_ENABLED`, `PROBLEM_CAUSAL_DETECTION_ENABLED` |
-| Security | `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `WEBHOOK_API_KEY` |
+| AI provider | `DEFAULT_AI_PROVIDER` |
+| Gemini | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| Ollama | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` |
+| Semantic embeddings | `EMBEDDING_ENABLED`, `OLLAMA_EMBEDDING_MODEL`, optional Gemini embedding settings |
+| RCA | `GEMINI_RCA_ENABLED` |
+| Causal detection | `PROBLEM_CAUSAL_DETECTION_ENABLED` |
+| Authentication | `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` |
+| Webhook security | `WEBHOOK_API_KEY` |
 | Problem authorization | `PROBLEM_AUTHORIZED_INSTANCE_URL`, `PROBLEM_SUBMITTER_USER_IDS`, `PROBLEM_REVIEWER_USER_IDS` |
-| Email | `RESEND_API_KEY`, sender configuration, `EMAIL_TEST_MODE`, `EMAIL_TEST_RECIPIENT` |
+| Email delivery | `RESEND_API_KEY`, sender configuration, `EMAIL_TEST_MODE`, `EMAIL_TEST_RECIPIENT` |
 
-Use distinct strong random token secrets, actual authorized platform user IDs, and development-only email recipients as appropriate. Start with optional cloud analysis features disabled unless the incident data is approved for that processing.
+</details>
 
-Never commit the real `.env` file, API keys, database passwords, JWT secrets or ServiceNow credentials.
+> [!WARNING]
+> Never commit actual `.env` files, passwords, API keys, JWT secrets
+> or ServiceNow credentials.
+>
+> Use distinct strong random token secrets, explicitly authorized
+> platform user IDs and appropriate development-only email recipients.
+> Enable optional cloud analysis only when the incident data is
+> approved for external processing.
 
-### 3. Prepare local AI models (if enabled)
+### 3. Prepare local AI models
+
+If Ollama generation or local embeddings are enabled:
 
 ```powershell
 ollama pull qwen2.5:3b
+
 ollama pull nomic-embed-text
 ```
 
-Ensure Ollama is running and that the configured model names match your installed models.
+Ensure Ollama is running and that the installed models match
+the configured environment settings.
 
-### 4. Set up PostgreSQL
+### 4. Prepare PostgreSQL
 
-Create an empty database named `servicenow_ai_platform` (or the name specified in your local configuration) and grant the configured database user appropriate access.
+Create an empty PostgreSQL database with the name specified in `.env`
+and grant the configured database user the required access.
+
+Apply and verify database migrations:
 
 ```powershell
 python -m alembic upgrade head
+
 python -m alembic current
+
 python -m alembic heads
 ```
 
-### 5. Run the backend
+### 5. Start the application
 
 ```powershell
 python -m uvicorn app.main:app --reload
 ```
 
-| Resource | Local URL |
-| --- | --- |
+| Resource | Local address |
+| :--- | :--- |
 | Swagger UI | http://127.0.0.1:8000/docs |
 | ReDoc | http://127.0.0.1:8000/redoc |
 | OpenAPI schema | http://127.0.0.1:8000/openapi.json |
 
-Use Swagger to register, verify and authenticate a user, complete the configured enterprise access flow, and exercise the authorized APIs.
+Use Swagger to register and verify a platform user, authenticate,
+complete the configured enterprise access workflow and exercise
+the authorized APIs.
+
+<a href="docs/SETUP_GUIDE.md"><img src="https://img.shields.io/badge/Complete%20Setup%20Guide-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik02IDNoMTJ2MThINnogTTkgN2g2IE05IDExaDYgTTkgMTVoNCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="28" alt="Complete Setup Guide"></a>
+
+---
 
 ## Testing
 
-Run the regression suite in an isolated test environment with a dedicated test database and mocked external services as appropriate. Never point destructive tests at a production database or ServiceNow instance.
+The test suite exercises application behavior, validation, identity
+and access services, AI providers, persistence, Problem analysis,
+candidate governance, execution recovery and routing.
+
+Run tests in an isolated environment with a dedicated test database
+and mocked external integrations as appropriate.
+
+Never point destructive tests at a production database or
+production ServiceNow instance.
+
+### Run the complete regression suite
 
 ```powershell
 python -m pytest tests -q
 ```
 
-Focused Problem routing test suite:
+### Run focused Problem routing tests
 
 ```powershell
 python -m pytest tests/test_problem_routing_service.py -v
 ```
 
-### Validation snapshot — 23 December 2026
+### Verify database and dependency consistency
 
-| Check | Result |
-| --- | --- |
-| Full regression suite | 1,559 passed |
+```powershell
+python -m alembic current
+
+python -m alembic heads
+
+python -m pip check
+```
+
+### Validation snapshot — December 24, 2026
+
+<p align="center">
+  <img src="https://img.shields.io/badge/1%2C571%20Regression%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Regression tests">
+  &nbsp;
+  <img src="https://img.shields.io/badge/117%20Subtests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Subtests">
+  &nbsp;
+  <img src="https://img.shields.io/badge/35%20Problem%20Routing%20Tests%20Passed-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Problem routing tests">
+</p>
+
+| Validation | Result |
+| :--- | :--- |
+| Full regression suite | 1,571 passed in 17.50 seconds |
 | Pytest subtests | 117 passed |
-| Problem routing suite | 35 passed (included in full suite) |
-| Database migration state | `5ad72112d5e6` (head) |
-| Dependency consistency | `pip check`: no broken requirements |
+| Problem routing suite | 35 passed, included in the full suite (23 Dec) |
+| Approval decision email suite | 12 passed in 0.37 seconds, included in full suite (24 Dec) |
+| Alembic migration head | `5ad72112d5e6` (verified 23 Dec; email feature adds no migration) |
+| Dependency consistency | No broken requirements found (23 Dec) |
 | Requirements pins | Matched the validated local environment |
+| ServiceNow integration | PDI Problem lifecycle and approval/rejection email demonstrations completed |
 
-One Starlette/httpx TestClient deprecation warning remained. The tests and PDI demonstration validate the exercised behavior; they are not a production-readiness certification or an AI-accuracy percentage. A clean installation on an independent machine has not been established by this validation snapshot.
+One Starlette/httpx TestClient deprecation warning remained.
+
+These results describe the tested local environment and exercised
+PDI workflows. They do not establish production readiness or a
+general AI-accuracy percentage. A clean installation on an independent
+machine has not been established by this validation snapshot.
+
+
+<a href="docs/TESTING.md"><img src="https://img.shields.io/badge/Explore%20Testing%20and%20Validation-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Explore Testing"></a>
+
+---
+
+## Security and reliability
+
+The platform combines security controls and workflow-level safeguards
+rather than treating AI output as a trusted execution instruction.
+
+| Control | Purpose |
+| :--- | :--- |
+| OAuth2 Bearer + JWT | Extract and validate signed platform access tokens; separate enterprise authorization checks |
+| Password hashing | Protect stored account credentials |
+| Email verification | Verify platform account email ownership |
+| Enterprise access approval | Govern access to protected ServiceNow operations |
+| ServiceNow identity mapping | Associate authorized platform users with ServiceNow identities |
+| Webhook authentication | Protect configured callback integrations |
+| Explicit Problem access policies | Restrict candidate submission and review operations |
+| Independent candidate review | Enforce separation of duties |
+| Snapshot verification | Bind approval to reviewed evidence |
+| Correlation and persisted state | Support repeat execution and uncertain outcome recovery |
+| Incident linking checkpoints | Recover from partial association failures |
+| Remote verification | Confirm actual ServiceNow record outcomes |
+| Conservative routing | Avoid arbitrary assignment and unintended ownership changes |
+| Approval email after commit | Row-level decision lock and existing processed-callback guard; log email failure without undoing the decision |
+
+These controls reduce specific workflow risks but do not replace
+production security assessment, infrastructure hardening or operational
+monitoring.
+
+---
 
 ## Scope and limitations
 
-- The tested incident classification fallback is distinct from experimental causal detection; not every AI pipeline has the same runtime fallback behavior.
-- The multi-view similarity calibration implementation is experimental and is not connected to the default analysis path.
-- Model-generated RCA depends on the available incident evidence and must be reviewed by a qualified human.
-- Automatic assignment does not implement workload-aware balancing among multiple group members.
-- Cross-system recovery uses persisted state, evidence checks and read-back verification; ServiceNow and PostgreSQL do not share a single atomic transaction.
-- Native Problem closure in the demonstrated PDI was simulated, not a verified infrastructure fix.
-- Scheduled autonomous analysis, a production deployment, and additional account-recovery workflows are outside the verified milestone.
+The platform is an engineering implementation validated through automated
+tests and ServiceNow Personal Developer Instance demonstrations.
+
+Its current boundaries are documented explicitly:
+
+- Incident-classification fallback is distinct from experimental causal analysis.
+- Causal detection is optional and depends on the configured runtime provider.
+- Multi-view similarity calibration is experimental and is not connected
+  to the default analysis path.
+- Model-generated RCA depends on available incident evidence and requires
+  qualified human review.
+- Automatic assignment does not implement workload-aware balancing among
+  multiple group members.
+- PostgreSQL and ServiceNow do not share a single atomic transaction.
+  Recovery relies on persisted state, correlation identifiers,
+  checkpoints and remote verification.
+- The demonstrated PDI Problem closure was simulated rather than a
+  verified infrastructure fix.
+- Approval decision email delivery is best-effort. No durable notification outbox, automatic retry queue or guaranteed delivery is implemented.
+- Scheduled autonomous analysis, production deployment and additional
+  account-recovery workflows are outside the verified milestone.
+- The companion ServiceNow frontend is maintained separately from
+  this backend repository.
+
+<a href="docs/DESIGN_DECISIONS.md"><img src="https://img.shields.io/badge/Explore%20Design%20Decisions-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiA1Yy0yLTItNi0yLTktMXYxNWMzLTEgNy0xIDkgMSAyLTIgNi0yIDktMVY0Yy0zLTEtNy0xLTkgMXYxNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="28" alt="Explore Design Decisions"></a>
+
+---
 
 ## Continue reading
 
-The detailed guide sequence follows the chapters in the [documentation navigator](#documentation-navigator).
+The complete engineering documentation is organized into seven
+progressive chapters.
 
 ```text
-docs/                            # Technical documentation
+docs/
 ├── SETUP_GUIDE.md
 ├── ARCHITECTURE.md
 ├── WORKFLOWS.md
 ├── API_REFERENCE.md
 ├── AI_EVALUATION.md
 ├── TESTING.md
-└── DESIGN_DECISIONS.md
+├── DESIGN_DECISIONS.md
+└── assets/
+    └── screenshots/
 ```
 
-[![Start reading](https://img.shields.io/badge/Start_Reading-01_Setup_Guide-2563EB?style=for-the-badge)](docs/SETUP_GUIDE.md)
-[![Contents](https://img.shields.io/badge/Back_to-Contents-475569?style=for-the-badge)](#documentation-navigator)
+<p align="center">
+  <a href="docs/SETUP_GUIDE.md">
+    <img src="https://img.shields.io/badge/Start%20Reading-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Start Reading">
+  </a>
+  &nbsp;
+  <a href="#documentation-navigator">
+    <img src="https://img.shields.io/badge/Back%20to%20Documentation-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Documentation Contents">
+  </a>
+</p>
+
+---
+## Related repositories
+
+The platform consists of two separately maintained codebases.
+
+| Repository | Responsibility | Source |
+| :--- | :--- | :--- |
+| ServiceNow AI Platform | FastAPI backend, AI orchestration, identity management, approvals, Incident Management and Problem Management | <a href="https://github.com/ANSH-TAANK/servicenow-ai-platform"><img src="https://img.shields.io/badge/GitHub-24292F?style=flat&amp;logo=github&amp;logoColor=white" height="26" alt="GitHub"></a> |
+| ServiceNow Companion Application | Native ServiceNow application, enterprise approval workflows, operational dashboards and platform integrations | <a href="https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/"><img src="https://img.shields.io/badge/GitLab%20Snapshot-C2410C?style=flat&amp;logo=gitlab&amp;logoColor=white" height="26" alt="GitLab Snapshot"></a> |
+
+The backend and ServiceNow companion application are maintained
+separately and communicate through REST integrations.
+
+---
 
 ## License and author
 
-Distributed under the [MIT License](LICENSE).
+This project is distributed under the [MIT License](LICENSE).
 
-Developed by **[Ansh Taank](https://github.com/ANSH-TAANK)**.
+Developed by **Ansh Taank**.
 
-Repository: [ANSH-TAANK/servicenow-ai-platform](https://github.com/ANSH-TAANK/servicenow-ai-platform)
+<p align="center">
+  <a href="https://github.com/ANSH-TAANK">
+    <img src="https://img.shields.io/badge/GitHub-24292F?style=flat&logo=github&logoColor=white" height="30" alt="GitHub">
+  </a>
+  &nbsp;
+  <a href="https://gitlab.com/ANSH-TAANK">
+    <img src="https://img.shields.io/badge/GitLab-C2410C?style=flat&logo=gitlab&logoColor=white" height="30" alt="GitLab">
+  </a>
+  &nbsp;
+  <a href="https://www.linkedin.com/in/ansh-taank/">
+    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiByeD0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiMwQTY2QzIiIGQ9Ik02IDloM3Y5SDZ6bTEuNS00YTEuNSAxLjUgMCAxIDAgMCAzIDEuNSAxLjUgMCAwIDAgMC0zek0xMSA5aDN2MS4zYy41LS45IDEuNS0xLjUgMi44LTEuNSAyIDAgMy4yIDEuMyAzLjIgMy43VjE4aC0zdi01YzAtMS4xLS41LTEuNy0xLjQtMS43LTEgMC0xLjYuNy0xLjYgMS43djVoLTN6Ii8%2BPC9zdmc%2B" height="30" alt="LinkedIn">
+  </a>
+</p>

@@ -1,18 +1,38 @@
 # 07 · Engineering Design Decisions
 
-[![Previous](https://img.shields.io/badge/Previous-Testing-475569?style=for-the-badge)](TESTING.md)
-[![Home](https://img.shields.io/badge/README-475569?style=for-the-badge&logo=github)](../README.md)
+<p align="center">
+  <a href="TESTING.md"><img src="https://img.shields.io/badge/Previous%3A%20Testing-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxMkg1IE0xMSA2bC02IDYgNiA2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Previous: Testing"></a>
+  &nbsp;
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+</p>
 
-> Architecture decision record (ADR) collection: why the platform is structured this way, what alternatives were considered, and which trade-offs remain. These are retrospective explanations of the implemented design, not claims that every alternative was formally benchmarked.
+This chapter records the engineering decisions behind the platform: what
+problem each decision solves, why the chosen approach fits, what alternatives
+could be used, and what costs or residual risks remain.
+
+> [!NOTE]
+> These architecture decision records (ADRs) are retrospective explanations of
+> implemented design choices. Alternatives are engineering comparisons, not
+> claims of formal benchmarks or historical evaluations. The demonstrated
+> milestone is a development/PDI workflow, not a production certification.
 
 ## Contents
 
-- [Decision summary](#decision-summary)
-- [Reliability and data consistency](#reliability-and-data-consistency)
-- [AI governance and evaluation](#ai-governance-and-evaluation)
-- [Security and operational boundaries](#security-and-operational-boundaries)
-- [Known risks and next steps](#known-risks-and-next-steps)
-- [Project walkthrough for interviews](#project-walkthrough-for-interviews)
+<p align="left">
+  <a href="#decision-summary"><img src="https://img.shields.io/badge/Decision%20summary-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAzIDEwIDUtMTAgNUwyIDh6IE0yIDEybDEwIDUgMTAtNSBNMiAxNmwxMCA1IDEwLTUiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Decision summary"></a>
+  &nbsp;
+  <a href="#reliability-and-data-consistency"><img src="https://img.shields.io/badge/Reliability%20and%20consistency-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjUiIHJ4PSI4IiByeT0iMyIvPjxwYXRoIGQ9Ik00IDV2MTRjMCA0IDE2IDQgMTYgMFY1IE00IDEyYzAgNCAxNiA0IDE2IDAiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Reliability and consistency"></a>
+  &nbsp;
+  <a href="#ai-governance-and-evaluation"><img src="https://img.shields.io/badge/AI%20governance-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAyIDIuOCA3LjJMMjIgMTJsLTcuMiAyLjhMMTIgMjJsLTIuOC03LjJMMiAxMmw3LjItMi44eiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="AI governance"></a>
+</p>
+
+<p align="left">
+  <a href="#security-and-operational-boundaries"><img src="https://img.shields.io/badge/Security%20boundaries-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAyIDMgNnY2YzAgNSA0IDggOSAxMCA1LTIgOS01IDktMTBWNnogTTggMTJsMyAzIDUtNiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="Security boundaries"></a>
+  &nbsp;
+  <a href="#known-risks-and-next-steps"><img src="https://img.shields.io/badge/Risks%20and%20next%20steps-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAzIDEwIDE4SDJ6IE0xMiAxMHY0IE0xMiAxN2guMDEiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Risks and next steps"></a>
+  &nbsp;
+  <a href="#project-walkthrough-for-interviews"><img src="https://img.shields.io/badge/Interview%20walkthrough-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjMiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxOCIgcng9IjIiLz48cGF0aCBkPSJNOCA4aDggTTggMTJoNSBNOCAxNmwyIDIgNC00Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Interview walkthrough"></a>
+</p>
 
 ## Decision summary
 
@@ -28,8 +48,21 @@
 | 008 | Checkpointed incident association | Resume partial linking safely | Persistent progress/state complexity |
 | 009 | Conservative cause-based routing | Preserve ownership and avoid arbitrary allocation | Multiple agents may need manual assignment |
 | 010 | Explicit instance-scoped authorization | Limit privileged task-management operations | Manual allowlist administration |
-| 011 | Native notifications and event delivery | Reuse operational ServiceNow capabilities | Depends on configured channels and events |
+| 011 | Native notifications and post-commit platform email | Reuse operational ServiceNow capabilities; preserve committed access decisions | Depends on configured channels and best-effort delivery |
 | 012 | Transactional test isolation | Repeatable repository tests | Fixture boundaries, dedicated database required |
+
+### Architectural boundaries
+
+| Question | Owner |
+| --- | --- |
+| Who authenticates platform users and stores approval/candidate state? | FastAPI application and PostgreSQL |
+| Who suggests classification, recurring causes and remediation? | AI providers and application decision pipelines |
+| Who validates evidence, permissions and write eligibility? | Deterministic application services and native authorization |
+| Who owns native incidents, Problem records, SLAs and operational assignments? | ServiceNow |
+| Who approves or rejects a proposed Problem and manages its native lifecycle? | Authorized reviewers and responsible ServiceNow personnel |
+
+These boundaries distinguish model recommendations from actual authority and
+avoid treating either PostgreSQL or an AI provider as the ITSM system of record.
 
 ## Reliability and data consistency
 
@@ -40,6 +73,20 @@
 **Decision.** Keep versioned HTTP endpoints/dependencies, application use cases, domain contracts, infrastructure adapters and core security/configuration distinct. Use injectable providers and repositories where suitable.
 
 **Rationale.** FastAPI offers typed request/response models, validation, dependency injection and generated OpenAPI. The framework does not prescribe a database layer or migrations, allowing deliberate choices.
+
+**Alternative approaches.**
+
+| Approach | Fit and trade-off |
+| --- | --- |
+| FastAPI (selected) | Typed API contracts, dependency injection and OpenAPI with an explicitly selected persistence stack |
+| Django | Integrated ORM, migrations, administration and broader framework conventions; attractive if those integrated features drive the application |
+| Flask | Minimal API foundation; additional components and conventions would be needed for typed contracts and dependency composition |
+| Single large route/module | Lower initial abstraction overhead, but mixes validation, transport, orchestration and integrations as the platform grows |
+
+FastAPI was selected for the API-oriented design, not because a performance
+benchmark established superiority over Django or Flask. Async endpoints and
+database sessions support I/O concurrency when the underlying operations
+are non-blocking; they do not make every provider or network call faster.
 
 **Trade-off.** Mapping and abstraction introduce files and indirection. Some application modules still import concrete infrastructure. This is modular, Clean Architecture-inspired organization rather than perfect framework-independent architecture.
 
@@ -59,17 +106,41 @@ flowchart LR
     Pool --> DB[("PostgreSQL")]
     Scripts["Alembic migrations"] --> Schema["Versioned schema"]
     Schema --> DB
-    classDef ops fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef schema fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B
-    classDef storage fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef ops fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef schema fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
+    classDef storage fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     class API,Repo,Session,Pool ops
     class Scripts,Schema schema
     class DB storage
 ```
 
-Connection pooling reuses database connections rather than establishing one physical connection per query. A session manages unit-of-work and transaction semantics. Alembic is not the ORM; it controls schema evolution.
+The three technologies have separate responsibilities:
 
-**Alternatives.** SQLite for simpler local development, direct SQL, document databases, or an integrated framework ORM were possible. The chosen stack aligns with relational identity and approval data, transaction/locking needs and FastAPI's explicit architecture.
+| Component | Responsibility |
+| --- | --- |
+| PostgreSQL | Relational data, constraints, transactions and concurrency control |
+| SQLAlchemy async | Models, queries, repositories, sessions and transaction boundaries |
+| Engine connection pool | Checks out and returns reusable database connections; limits depend on configured pool settings |
+| Alembic | Ordered, reviewable migration scripts and database revision tracking |
+
+A session represents a unit of work; it is not a permanently dedicated physical
+connection. The engine can reuse connections across sessions as they are
+returned to the pool. Async database access does not remove the need for
+short transactions, correct rollback behavior and suitable pool limits.
+
+**Alternative approaches.**
+
+| Alternative | Reason the selected stack fits |
+| --- | --- |
+| SQLite | Convenient for simple local applications; PostgreSQL fits the platform's relational concurrency and coordination requirements |
+| Document-oriented database | Flexible documents are useful, but the platform's related identities, approvals and candidate state naturally fit relational constraints |
+| Direct SQL everywhere | Provides fine-grained control; SQLAlchemy centralizes repeatable data mapping and session management while still allowing explicit queries |
+| Framework-managed ORM and migrations | Django integrates these functions; FastAPI does not impose an ORM or migration tool, so SQLAlchemy and Alembic provide explicit equivalents |
+
+Alembic is not a replacement for SQLAlchemy. It changes the database schema
+through versioned revisions; SQLAlchemy models and sessions operate on that
+schema during application execution. Mixing up the two can lead to models
+and deployed database structures drifting apart.
 
 **Trade-off.** Schema evolution, pool configuration and async sessions need operational discipline. No benchmark comparing database products is claimed.
 
@@ -82,6 +153,11 @@ Connection pooling reuses database connections rather than establishing one phys
 **Decision.** Use ServiceNow REST and scoped integration resources for native operations. Keep platform identity, approvals and execution checkpoints in PostgreSQL.
 
 **Benefit.** Human agents use the native Workspace and activity history. Existing ServiceNow priority/SLA/notification and Problem permissions remain authoritative for the PDI.
+
+**Alternative.** Maintain a second incident/Problem database and synchronize it
+with ServiceNow. This would introduce duplicated operational state and more
+conflict/reconciliation paths. Local storage is instead limited to
+platform-owned data and the checkpoints needed to coordinate integrations.
 
 **Trade-off.** Backend behavior depends on ServiceNow ACLs, native rules, available choice fields, custom fields and deployed scripted resources. Cross-instance configuration requires verification.
 
@@ -102,9 +178,9 @@ flowchart TD
     Verified -->|Yes| Success
     Verified -->|No| Hold["Remain unresolved for review"]
     Success --> Resume["Continue linking"]
-    classDef initial fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef caution fill:#FEF3C7,stroke:#D97706,color:#78350F
-    classDef pass fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef initial fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef caution fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef pass fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     class Claim,POST,Lookup initial
     class Response,Verified,Uncertain,Hold caution
     class Success,Resume pass
@@ -122,6 +198,29 @@ flowchart TD
 
 **Decision.** Retain the verified Problem reference, inspect each supporting incident's current association, persist verified linking progress, report partial failure, and resume supported work on an authorized retry. Never overwrite a conflicting Problem association merely to make a count match.
 
+A retry is a continuation from durable state, not a request to recreate the
+Problem. Each previously verified link is still subject to the applicable
+current-evidence and conflict checks.
+
+```mermaid
+flowchart LR
+    Ref["Verified Problem reference"] --> Check{"Inspect incident association"}
+    Check -->|"Already linked here"| Persist["Record verified checkpoint"]
+    Check -->|"Eligible and unlinked"| Link["Link and verify"]
+    Link --> Persist
+    Check -->|"Different Problem / invalid evidence"| Hold["Stop and report conflict"]
+    Link -->|"Uncertain or failed"| Hold
+    Persist --> Next["Continue remaining work"]
+    classDef ops fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef caution fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef safe fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef block fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
+    class Ref,Link ops
+    class Check caution
+    class Persist,Next safe
+    class Hold block
+```
+
 **Trade-off.** Additional state and revalidation complicate the executor. Progress is recoverable, not a single all-or-nothing remote transaction.
 
 **Evidence:** [incident link service](../app/infrastructure/servicenow/incident_link_service.py), [link-checkpoint migration](../alembic/versions/5ad72112d5e6_add_incident_link_checkpoints.py).
@@ -131,6 +230,16 @@ flowchart TD
 **Context.** Repository tests may call commit and contaminate subsequent tests.
 
 **Decision.** Use a fixture-owned outer connection transaction with a savepoint-joining test session; roll back the outer transaction in teardown.
+
+A test may call a repository commit without escaping the fixture's outer
+transaction because the test session joins through a savepoint
+(`join_transaction_mode="create_savepoint"`). The fixture rolls back the outer
+transaction at teardown.
+
+**Alternative.** Recreate or truncate database tables between tests. That
+approach can provide isolation when configured carefully, but it adds setup
+and cleanup work and risks destructive operations against a misconfigured
+database.
 
 **Trade-off.** Isolation only covers participating operations. A dedicated database is still essential, and independent remote side effects are not rolled back.
 
@@ -144,6 +253,17 @@ flowchart TD
 
 **Decision.** Use provider contracts and orchestrators with structured response validation, multiple inference options and deterministic fallback for incident classification and the separate RCA pipeline.
 
+| Pipeline | Implemented approach |
+| --- | --- |
+| Incident classification | Configured AI provider; documented Gemini → Ollama → deterministic rule fallback when Gemini is preferred |
+| Semantic embeddings | Configured local embedding provider; optional Gemini fallback |
+| RCA | Separate orchestrator; optional Gemini RCA, available Ollama RCA and deterministic rule fallback |
+| Optional causal detection | Gemini selected in the current dependency; Ollama causal fallback explicitly disabled |
+
+Deterministic rules provide a bounded alternative when model prediction cannot
+be used. They do not reproduce the reasoning capabilities of a language model,
+and the fallback behavior of one pipeline must not be inferred for another.
+
 **Alternative.** A single provider is simpler but couples availability and output handling to one external dependency.
 
 **Trade-off.** Output quality, latency and capabilities vary. Structured validation catches malformed values, not every semantic error. Each pipeline has independent fallback behavior; the experimental causal branch does not enable local causal fallback in the current dependency.
@@ -153,6 +273,22 @@ flowchart TD
 **Context.** Five recurring tickets can have different categories or descriptions but share a technical mechanism. Equally, identical symptoms can originate from unrelated causes.
 
 **Decision.** Standard detection uses hybrid lexical/semantic and contextual evidence when enabled, with deterministic degradation. Add optional causal evidence extraction and grouping and compare existing Problems before execution. Test multi-view similarity separately.
+
+| Approach | Strength | Limitation / status |
+| --- | --- | --- |
+| Exact normalized text | Deterministic and easy to explain | Misses differently worded incidents |
+| Hybrid lexical and semantic analysis | Combines wording with semantic/contextual signals | Standard path depends on usable embeddings and configured similarity rules |
+| Causal evidence extraction and grouping | Can identify a common documented mechanism across different symptoms | Optional path; depends on evidence quality and provider availability |
+| Multi-view similarity | Explores additional representations and weighted similarity | Experimental; not the default runtime path |
+
+**Evaluation boundary.** The recorded multi-view calibration evaluated 936
+training configurations per embedding provider, with none accepted for
+either provider. The updated causal evaluation recovered all expected pairs
+and groups in a 24-incident synthetic holdout, while bounded-recovery
+training recall remained 76.19% against an 80% target. The sparse causal
+evaluation was incomplete because of provider rate limiting. These results
+justify further evaluation, not a claim of general model accuracy.
+See [AI Evaluation](AI_EVALUATION.md) for the metrics and limitations.
 
 **Trade-off.** Conservative clustering can miss true patterns. Aggressive similarity can merge unrelated faults. Sparse evidence, incorrect close notes and provider variability make human review essential. The multi-view calibration failed overall acceptance; it remains experimental.
 
@@ -171,25 +307,41 @@ flowchart LR
     Person -->|"Approved exact digest"| Recheck["Current evidence verification"]
     Recheck --> Execute["Controlled ServiceNow write"]
     Person -->|"Reject"| Stop["No native creation"]
-    classDef ai fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B
-    classDef review fill:#FEF3C7,stroke:#D97706,color:#78350F
-    classDef safe fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    classDef block fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+    classDef ai fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
+    classDef review fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef safe fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef block fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
     class Evidence,Proposal,Guard,Snap ai
     class Person,Recheck review
     class Execute safe
     class Stop block
 ```
 
+The preview is distinct from submission; approval is distinct from execution.
+Approval authorizes the reviewed candidate snapshot, not unrestricted future
+writes. Duplicate-review acknowledgement does not prove that no duplicate
+exists, so current evidence and dependencies still matter at execution time.
+
 A digest detects a mismatch between reviewed and executed snapshot content. It is not a digital signature, an authorization token or a proof of truth. The authorization and repository state checks remain essential.
 
+**Alternative.** Direct LLM-to-ServiceNow creation would shorten the workflow
+but remove the explicit approval boundary and make evidence changes harder
+to distinguish from the originally approved proposal.
+
 **Trade-off.** Candidate review adds operational latency, but prevents silent expansion of AI authority.
+
+**Evidence:** [candidate approval service](../app/application/problem/candidate_approval_service.py), [snapshot codec](../app/application/problem/snapshot_codec.py), [creation contract](../app/application/problem/creation_contract.py), [duplicate review](../app/application/problem/duplicate_review.py).
 
 ### ADR-009 · Cause-based routing and conservative auto-assignment
 
 **Context.** A majority of supporting incidents might have been assigned to application support even though the documented common mechanism is DNS-related.
 
 **Decision.** Classify the accepted root cause, resolve the group against ServiceNow, assign an individual only if the group has exactly one eligible active member, preserve existing operational ownership, and derive initial severity from the strongest eligible supporting incident.
+
+**Alternative.** Choose the most common previous assignment group or randomly
+select a member. Neither demonstrates that the selected team owns the
+documented failure mechanism or that the agent is eligible. Initial severity
+is derived from supporting evidence, not an unrestricted AI priority guess.
 
 **Trade-off.** Multi-member groups require manual/workload-aware assignment policy. Read-before-write and read-back verification reduce update risk but cannot fully eliminate race conditions.
 
@@ -214,19 +366,44 @@ flowchart TD
     Role -->|Yes| Separate{"Review action is<br/>not self-review?"}
     Separate -->|No| Deny
     Separate -->|Yes| Context["Additional operation<br/>and candidate-state checks"]
-    classDef control fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef caution fill:#FEF3C7,stroke:#D97706,color:#78350F
-    classDef deny fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
+    classDef control fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef caution fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef deny fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
     class Token,Context control
     class User,Instance,Role,Separate caution
     class Deny deny
 ```
 
-The diagram illustrates the logical policy for review/execution, not the exact order of checks for every API.
+The diagram illustrates logical authorization and candidate-state gates, not
+the exact order of checks for every API. Backend allowlists and platform
+identity checks do not grant native ServiceNow roles. The configured
+integration identity and native agent permissions must also be appropriate
+for their respective operations.
+
+| Boundary | Control |
+| --- | --- |
+| Platform authentication | Verified identity and ordinary access-token checks |
+| Enterprise service access | Active, approved and mapped account |
+| Privileged Problem operations | Matching explicitly authorized instance plus operation-specific user-ID allowlists |
+| Candidate review | Independent reviewer; no self-review |
+| ServiceNow callbacks | Separate webhook authentication |
+| Native ITSM operations | ServiceNow ACLs, roles and instance configuration |
+
+**Alternative.** A complete database-backed permission system could offer more
+flexible administration, but requires a larger permission model and lifecycle.
+General login approval alone would be an insufficient privilege boundary.
 
 **Trade-off.** Configuration-based UUID allowlists are straightforward for this milestone but require administration and restart/configuration management. They are not a full dynamic RBAC or multi-tenant authorization platform.
 
 Secrets must remain in local configuration or an appropriate secret store, never Git. If a key or credential has been exposed, revoke/rotate it and investigate access; deleting the current file alone does not invalidate prior credentials. Production hardening should include least-privilege integration accounts, reviewed ACLs and protected callback transport.
+
+**Evidence:** [Problem access policy](../app/application/problem/access_policy.py), [Problem dependencies](../app/api/dependencies/problem.py), [configuration template](../.env.example).
+
+**Authentication boundary.** The OAuth2 password-form token endpoint and
+`OAuth2PasswordBearer` define the platform Bearer-token interface; signed JWTs
+carry access and refresh credentials. This does not equate login with
+enterprise access, imply federated SSO or change the ServiceNow integration
+authentication method.
 
 ### ADR-011 · Native ServiceNow notifications instead of duplicating operational alerts
 
@@ -235,6 +412,22 @@ Secrets must remain in local configuration or an appropriate secret store, never
 **Decision.** Reuse native notification configuration for assignment and SLA warning/breach behavior. Use the backend's email and event integration for platform transactional workflows.
 
 **Trade-off.** Notification coverage depends on instance configuration, roles and recipient settings. There is no separate multi-channel notification engine in this project milestone.
+
+The manual approval decision email feature added on 24 December 2026 reuses
+the existing Resend provider and HTML renderer. Approval/rejection state is
+committed before constructing the email provider and attempting delivery.
+The approval row lock and pending-state validation protect the existing
+decision from repeat processing. Provider errors do not roll back committed
+workflow state.
+
+**Residual risk.** A crash or failure after the decision commits but before
+a successful send may leave a user without its notification. The milestone
+does not implement a persistent notification outbox, exactly-once delivery
+or automatic retry. These are optional future reliability improvements.
+
+A second notification subsystem could provide cross-channel fallback, but
+would duplicate operational event delivery and require additional tracking
+and recovery guarantees. It is not part of this implemented milestone.
 
 ## Known risks and next steps
 
@@ -250,6 +443,7 @@ Secrets must remain in local configuration or an appropriate secret store, never
 | API performance | Modular HTTP and async SQLAlchemy infrastructure | Measure blocking behavior, throughput and backpressure |
 | Credential security | External config, token/password/OTP and webhook controls | Production secret lifecycle, access review, monitoring and callback hardening |
 | Experimental detector quality | Labeled calibration and holdout analysis | Independent broader data and repeat acceptance |
+| Approval decision email delivery | Post-commit attempt and failure logging | Durable outbox/retry, delivery monitoring, concurrent-callback integration testing |
 | Deployment | Local PDI workflow | Production deployment, environment automation and operational observability |
 
 These are future hardening opportunities, not implied existing features. Do not introduce arbitrary microservices, queues or schedulers simply to make the project sound more complex. Measure operational needs before expanding architecture.
@@ -258,14 +452,16 @@ These are future hardening opportunities, not implied existing features. Do not 
 
 ### 60-second explanation
 
-The ServiceNow AI Platform is a modular Python backend that enables authenticated users to create native ITSM incidents from unstructured issues. It uses Gemini, Ollama and deterministic fallback for accessible prediction, validates assignment through ServiceNow and links the platform identity to the native caller. Its Problem Management workflow analyzes resolved historical incidents, produces evidence-based RCA, screens duplicates, requires independent snapshot approval, then safely creates or recovers one native Problem and links supporting incidents. PostgreSQL preserves identity and execution state, while native ServiceNow handles the human operational lifecycle.
+The ServiceNow AI Platform is a modular Python backend that enables authenticated users to create native ITSM incidents from unstructured issues. It uses Gemini, Ollama and deterministic fallback for accessible prediction, validates assignment through ServiceNow and links the platform identity to the native caller. Its Problem Management workflow analyzes resolved historical incidents, produces evidence-based RCA, screens duplicates, requires independent snapshot approval, then safely creates or recovers one native Problem and links supporting incidents. PostgreSQL preserves identity and execution state, while native ServiceNow handles the human operational lifecycle. The architecture deliberately separates AI advice from authorization and verified external writes.
 
 ### Technical discussion points
 
 | Question | Key answer |
 | --- | --- |
 | Why not let an LLM call ServiceNow directly? | Recommendations need validation, authorization, provenance and recoverable write semantics. |
-| Why SQLAlchemy and Alembic? | Data access/session management and explicit schema migration solve different problems. |
+| Why FastAPI rather than Django? | The project is API-oriented and benefits from typed contracts, dependency injection and an explicitly selected database stack. Django's integrated features are valuable for other requirements. |
+| Why SQLAlchemy and Alembic? | SQLAlchemy handles model/data access and transactional sessions; Alembic tracks and applies schema revisions. FastAPI does not supply those layers itself. |
+| What is connection pooling? | The engine reuses checked-in database connections rather than opening a new physical connection for each operation. Sessions manage units of work and acquire connections as needed. |
 | Why use PostgreSQL? | Relational identity, approval, constraints, transactions and candidate-state coordination. |
 | How do you prevent duplicate Problems? | Evidence screening, snapshot registration, execution coordination, stored correlation, verification and reconciliation. |
 | What happens if a POST times out? | Preserve uncertain creation state; verify a matching native record and avoid blind retry. |
@@ -277,9 +473,24 @@ The ServiceNow AI Platform is a modular Python backend that enables authenticate
 
 ### Verified project outcome
 
-The demonstrated native Problem PRB0040003 linked all five supporting incidents, routed to Network Support based on stale DNS cause, preserved the same Problem and assignment on repeated execution, and completed the native human-managed PDI workflow. The final recorded regression suite passed 1,559 tests and 117 subtests. Closure was explicitly simulated; it did not establish a real infrastructure fix.
+The demonstrated native Problem PRB0040003 linked all five supporting incidents, routed to Network Support based on stale DNS cause, preserved the same Problem and assignment on repeated execution, and completed the native human-managed PDI workflow. The recorded December 24, 2026 regression suite passed 1,571 tests and
+117 subtests, including 35 Problem routing tests and 12 approval decision email tests within the main suite;
+the database migration was at revision `5ad72112d5e6` (head) in the 23 December check. Both manual decision emails were delivered during the 24 December PDI demonstration. Closure was explicitly simulated; it did not establish a real infrastructure fix.
+
+## Documentation complete
+
+For exact installation steps, API contracts, test procedures and recorded AI
+results, consult the earlier chapters rather than inferring additional
+implementation guarantees from these design decisions.
+
+<p align="center">
+  <a href="../README.md#documentation-navigator"><img src="https://img.shields.io/badge/Return%20to%20documentation%20navigator-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cGF0aCBkPSJNOCA5aDggTTggMTNoOCBNOCAxN2g1Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Return to documentation navigator"></a>
+</p>
 
 ---
 
-[![Previous](https://img.shields.io/badge/Previous-Testing-475569?style=for-the-badge)](TESTING.md)
-[![Home](https://img.shields.io/badge/Return_to-README-2563EB?style=for-the-badge&logo=github)](../README.md)
+<p align="center">
+  <a href="TESTING.md"><img src="https://img.shields.io/badge/Previous%3A%20Testing-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxMkg1IE0xMSA2bC02IDYgNiA2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Previous: Testing"></a>
+  &nbsp;
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+</p>

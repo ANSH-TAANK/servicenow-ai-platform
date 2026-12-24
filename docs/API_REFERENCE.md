@@ -1,73 +1,154 @@
 # 04 · API Reference
 
-[![Previous](https://img.shields.io/badge/Previous-Workflows-475569?style=for-the-badge)](WORKFLOWS.md)
-[![Home](https://img.shields.io/badge/README-475569?style=for-the-badge&logo=github)](../README.md)
-[![Next](https://img.shields.io/badge/Next-AI_Evaluation-2563EB?style=for-the-badge)](AI_EVALUATION.md)
+<p align="center">
+  <a href="WORKFLOWS.md"><img src="https://img.shields.io/badge/Previous%3A%20Workflows-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxMkg1IE0xMSA2bC02IDYgNiA2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Previous: Workflows"></a>
+  &nbsp;
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+  &nbsp;
+  <a href="AI_EVALUATION.md"><img src="https://img.shields.io/badge/Next%3A%20AI%20Evaluation-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Next: AI Evaluation"></a>
+</p>
 
-> The HTTP API is versioned under `/api/v1`. Use the running application's OpenAPI specification as the authoritative contract for all current routes, fields, status codes and validation limits. Examples below document the verified workflows and omit secrets.
+The REST API is organized under the default versioned prefix `/api/v1`.
+The reference covers identity, enterprise access, incident intake, and the
+governed Problem Management operations.
+
+> [!IMPORTANT]
+> The running application's OpenAPI specification is the authoritative contract
+> for the installed revision. The Problem request limits, candidate schemas and
+> routing result fields below were cross-checked against the available source
+> excerpts. Identity and incident examples are based on the documented project
+> workflows; confirm the latest schemas for those operations in Swagger.
+> Examples omit secrets and use placeholders or explicitly illustrative values.
 
 ## Contents
 
-- [API conventions](#api-conventions)
-- [Discover the complete endpoint inventory](#discover-the-complete-endpoint-inventory)
-- [Identity and access](#identity-and-access)
-- [Incident APIs](#incident-apis)
-- [Problem Management APIs](#problem-management-apis)
-- [Error and state handling](#error-and-state-handling)
-- [ServiceNow adapter contracts](#servicenow-adapter-contracts)
-- [Example authorized test sequence](#example-authorized-test-sequence)
+<p align="left">
+  <a href="#api-conventions"><img src="https://img.shields.io/badge/API%20conventions-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im04IDYtNiA2IDYgNiBtOC0xMiA2IDYtNiA2IE0xNCA0bC00IDE2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="API conventions"></a>
+  &nbsp;
+  <a href="#discover-the-complete-endpoint-inventory"><img src="https://img.shields.io/badge/Endpoint%20inventory-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cGF0aCBkPSJNOCA5aDggTTggMTNoOCBNOCAxN2g1Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Endpoint inventory"></a>
+  &nbsp;
+  <a href="#identity-and-access"><img src="https://img.shields.io/badge/Identity%20and%20access-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAyIDMgNnY2YzAgNSA0IDggOSAxMCA1LTIgOS01IDktMTBWNnogTTggMTJsMyAzIDUtNiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="Identity and access"></a>
+</p>
+
+<p align="left">
+  <a href="#incident-apis"><img src="https://img.shields.io/badge/Incident%20APIs-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjMiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxOCIgcng9IjIiLz48cGF0aCBkPSJNMTIgN3Y2IE0xMiAxN2guMDEiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Incident APIs"></a>
+  &nbsp;
+  <a href="#problem-management-apis"><img src="https://img.shields.io/badge/Problem%20Management%20APIs-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjMiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxOCIgcng9IjIiLz48cGF0aCBkPSJNOCA4aDggTTggMTJoNSBNOCAxNmwyIDIgNC00Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Problem Management APIs"></a>
+  &nbsp;
+  <a href="#error-and-state-handling"><img src="https://img.shields.io/badge/Error%20and%20state%20handling-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAzIDEwIDE4SDJ6IE0xMiAxMHY0IE0xMiAxN2guMDEiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Error and state handling"></a>
+</p>
+
+<p align="left">
+  <a href="#servicenow-adapter-contracts"><img src="https://img.shields.io/badge/ServiceNow%20adapter%20contracts-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSI3IiByeD0iMiIvPjxyZWN0IHg9IjMiIHk9IjEzIiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cGF0aCBkPSJNNyA3LjVoLjAxIE03IDE2LjVoLjAxIE0xMSA3LjVoNiBNMTEgMTYuNWg2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="ServiceNow adapter contracts"></a>
+  &nbsp;
+  <a href="#example-authorized-test-sequence"><img src="https://img.shields.io/badge/Authorized%20test%20sequence-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Authorized test sequence"></a>
+</p>
+
+---
 
 ## API conventions
 
 | Setting | Value |
 | --- | --- |
-| Local base URL | http://127.0.0.1:8000 |
-| Default API prefix | /api/v1 |
-| API docs | /docs |
-| ReDoc | /redoc |
-| Schema | /openapi.json |
-| Protected requests | Authorization: Bearer &lt;access_token&gt; |
-| Standard application request | application/json |
-| Token endpoint | application/x-www-form-urlencoded |
+| Local base URL | `http://127.0.0.1:8000` |
+| Default API prefix | `/api/v1` |
+| Interactive API docs | [Swagger UI](http://127.0.0.1:8000/docs) |
+| Reference documentation | [ReDoc](http://127.0.0.1:8000/redoc) |
+| Machine-readable contract | [OpenAPI JSON](http://127.0.0.1:8000/openapi.json) |
+| Authentication scheme | OAuth2 password-form token endpoint; JWT Bearer access token |
+| Protected requests | `Authorization: Bearer <access_token>` |
+| Standard application request | `application/json` |
+| Documented token endpoint | `application/x-www-form-urlencoded` |
 
-Examples show a development hostname. Never publish actual authentication headers, OTPs, credentials, internal instance identifiers or user records.
+Examples show a development hostname. Never publish actual authentication
+headers, OTPs, credentials, internal instance identifiers or user records.
+Replace values enclosed in angle brackets before testing; they are not accepted
+literal credentials or valid identifier values.
+
+### Request and authorization boundary
+
+| Credential or access context | Purpose |
+| --- | --- |
+| Platform access token | JWT extracted by FastAPI `OAuth2PasswordBearer`; identifies the user for protected API operations |
+| Verified enterprise identity | Establishes eligibility for protected incident operations |
+| Authorized Problem submitter | Permits historical analysis and candidate submission within the configured instance |
+| Authorized Problem reviewer | Permits review and eligible execution/reconciliation, with separation of duties |
+| Webhook authentication | Authenticates configured ServiceNow callbacks; independent of platform login tokens |
+| ServiceNow integration credentials | Backend-to-ServiceNow communication; never sent by the application client |
+
+A valid bearer token does not by itself satisfy enterprise approval or Problem
+authorization. The API uses operation-specific checks; native ServiceNow roles
+are distinct from platform submitter/reviewer allowlists.
 
 ```mermaid
 flowchart LR
-    Client["Client"] --> Token["JWT authentication"]
-    Token --> Gate["Operation-specific<br/>authorization"]
-    Gate --> Schema["Pydantic validation"]
-    Schema --> Use["Application use case"]
+    Client["Protected request"] --> Token{"Valid JWT?"}
+    Token -->|"No"| Error["Mapped error"]
+    Token -->|"Yes"| Gate{"Operation authorized?"}
+    Gate -->|"No"| Error
+    Gate -->|"Yes"| Schema{"Valid request?"}
+    Schema -->|"No"| Error
+    Schema -->|"Yes"| Use["Application use case"]
     Use --> Result["Typed result"]
-    Use --> Error["Mapped error"]
-    classDef api fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef policy fill:#FEF3C7,stroke:#D97706,color:#78350F
-    classDef ok fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    classDef bad fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D
-    class Client,Schema,Use api
-    class Token,Gate policy
+    Use --> Error
+    classDef api fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef policy fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef ok fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef bad fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
+    class Client,Use api
+    class Token,Gate,Schema policy
     class Result ok
     class Error bad
 ```
 
-This diagram presents logical checks, not a promised exact FastAPI dependency/validation execution order.
+This diagram presents logical checks for a protected route, not a promised
+exact FastAPI dependency/validation execution order. HTTP success reports
+request handling, not necessarily completion of all downstream operations.
+
+### Read-only request example
+
+With an explicitly authorized access token in your current PowerShell session,
+the following inspects historical evidence without creating a native Problem.
+Use the actual submitter token from your local authentication flow.
+
+```powershell
+$base = "http://127.0.0.1:8000/api/v1"
+# Supply the real token locally; never paste it into committed docs.
+$headers = @{ Authorization = "Bearer $accessToken" }
+$body = @{
+    lookback_days = 90
+    minimum_incidents = 5
+    batch_size = 100
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post -Uri "$base/problems/analyze" `
+    -Headers $headers -ContentType "application/json" -Body $body
+```
+
+Analysis may send approved incident evidence to a configured AI provider; it is
+read-only with respect to ServiceNow records and candidate registration.
+
+---
 
 ## Discover the complete endpoint inventory
 
-Source modules under [app/api/v1/endpoints](../app/api/v1/endpoints/) contain the route definitions; [router.py](../app/api/v1/router.py) assembles them. The existing README establishes these route groups:
+Source modules under [app/api/v1/endpoints](../app/api/v1/endpoints/) contain
+the route definitions; [router.py](../app/api/v1/router.py) assembles them.
+The following table is a module-level map, not an assertion that each group
+has a callable root endpoint.
 
-| Endpoint group | Source |
-| --- | --- |
-| /api/v1/auth | [auth.py](../app/api/v1/endpoints/auth.py) |
-| /api/v1/approval | [approval.py](../app/api/v1/endpoints/approval.py) |
-| /api/v1/identity | [identity.py](../app/api/v1/endpoints/identity.py) |
-| /api/v1/verification | [verification.py](../app/api/v1/endpoints/verification.py) |
-| /api/v1/ai | [ai.py](../app/api/v1/endpoints/ai.py) |
-| /api/v1/incidents | [incident.py](../app/api/v1/endpoints/incident.py) |
-| /api/v1/problems | [problem.py](../app/api/v1/endpoints/problem.py) |
-| /api/v1/health | [health.py](../app/api/v1/endpoints/health.py) |
-| /api/v1/system | [system.py](../app/api/v1/endpoints/system.py) |
-| Incident resolution callbacks | [resolution.py](../app/api/v1/endpoints/resolution.py) |
+| Endpoint group | Responsibility | Source |
+| --- | --- | --- |
+| `/api/v1/auth` | Registration, authentication and platform access | [auth.py](../app/api/v1/endpoints/auth.py) |
+| `/api/v1/servicenow/callback` | Authenticated manual enterprise access decision callback; verify mounted route in OpenAPI | [approval.py](../app/api/v1/endpoints/approval.py) |
+| `/api/v1/identity` | ServiceNow identity verification | [identity.py](../app/api/v1/endpoints/identity.py) |
+| `/api/v1/verification` | Verification operations | [verification.py](../app/api/v1/endpoints/verification.py) |
+| `/api/v1/ai` | AI predictions and related operations | [ai.py](../app/api/v1/endpoints/ai.py) |
+| `/api/v1/incidents` | Protected incident operations | [incident.py](../app/api/v1/endpoints/incident.py) |
+| `/api/v1/problems` | Analysis, snapshot review and controlled execution | [problem.py](../app/api/v1/endpoints/problem.py) |
+| `/api/v1/health` | Health operations | [health.py](../app/api/v1/endpoints/health.py) |
+| `/api/v1/system` | System operations | [system.py](../app/api/v1/endpoints/system.py) |
+| Incident resolution callbacks | Native resolution-event integration; confirm mounted path | [resolution.py](../app/api/v1/endpoints/resolution.py) |
 
 For the complete exact endpoint inventory (including account management, token refresh, callbacks, health and resolution routes), start the backend and run:
 
@@ -93,9 +174,64 @@ To save the generated contract locally:
 Invoke-WebRequest http://127.0.0.1:8000/openapi.json -OutFile openapi.local.json
 ```
 
-This avoids inventing paths or payloads for modules whose latest full endpoint definitions were not supplied for this documentation. Inspect the live schema and apply actual callback security, not guessed request headers.
+### Inspect a particular operation and its response schemas
+
+```powershell
+$route = $spec.paths.PSObject.Properties["/api/v1/problems/analyze"].Value
+$route.post | ConvertTo-Json -Depth 30
+
+$spec.components.schemas.ProblemAnalysisRequestSchema |
+    ConvertTo-Json -Depth 30
+$spec.components.schemas.ProblemAnalysisResponseSchema |
+    ConvertTo-Json -Depth 30
+```
+
+The path inspection includes request-body metadata, reference schemas, declared
+responses and operation security when exposed by OpenAPI. Schema references
+can be resolved through `components.schemas`.
+
+For identity, refresh-token, verification, AI, native callback, health and system
+operations, use the generated inventory and corresponding source file for exact
+paths and payloads. Do not assume every custom dependency appears as a complete
+security declaration in OpenAPI. Inspect the actual access-policy implementation
+and configured callback authentication.
+
+This avoids inventing endpoint contracts for modules whose latest complete
+definitions were not supplied for this documentation.
+
+---
 
 ## Identity and access
+
+### Authentication and enterprise access sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant API as Platform API
+    participant DB as PostgreSQL
+    participant SN as ServiceNow
+    User->>API: Register account
+    API->>DB: Persist account and verification state
+    Note over User,API: Receive verification email through configured provider
+    User->>API: Verify email
+    API->>SN: Check eligible identity
+    alt Existing eligible ServiceNow identity
+        API->>DB: Link identity and approved access state
+    else Manual access required
+        User->>API: Submit access justification
+        API->>SN: Route enterprise approval request
+        SN-->>API: Authenticated decision / provisioning callback
+        API->>DB: Synchronize verified workflow state
+    end
+    User->>API: Request token / authenticate when eligible
+    API-->>User: Token response or access-related error
+```
+
+The sequence represents the documented access journey; it omits rejection and
+failed-provisioning branches. Approval, verification and successful provisioning
+are separate conditions. See [Workflows](WORKFLOWS.md) for the native approval UI.
 
 ### Register
 
@@ -129,7 +265,9 @@ Content-Type: application/json
 }
 ```
 
-A valid code verifies email; the identity workflow can then link an existing eligible ServiceNow user or indicate that an access request is needed.
+A valid code verifies email; the identity workflow can then link an existing
+eligible ServiceNow user or indicate that an access request is needed. Email
+verification is not equivalent to enterprise authorization.
 
 ### Request enterprise access
 
@@ -156,7 +294,65 @@ Content-Type: application/x-www-form-urlencoded
 username=example_user&password=<url-encoded-password>
 ```
 
-Use the returned access token according to the current schema. Swagger provides a convenient authorized local way to test login. Keep refresh tokens and access tokens private. Use the actual current schema to determine accepted identifier and token refresh fields.
+The platform declares `OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")` in
+[auth dependencies](../app/api/dependencies/auth.py). The password-form token
+endpoint issues platform JWT credentials; the Bearer dependency extracts the
+access token and the JWT decoder validates the token. This is not an external
+OAuth identity provider or a claim about outbound ServiceNow authentication.
+
+Use the returned access token according to the current schema. Swagger provides
+a convenient authorized local way to test login. Keep refresh tokens and access
+tokens private. Use the actual current schema to determine accepted identifier
+and token refresh fields; the form body above represents the documented
+username/password login example, not JSON.
+
+### Verify a ServiceNow identity
+
+```http
+POST /api/v1/identity/verify
+Authorization: Bearer <access_token>
+```
+
+The supplied identity endpoint source defines a protected operation without a
+client-provided identity request body. The current authenticated platform user
+is supplied to the identity service through the authentication dependency.
+Use the live `VerifyIdentityResponse` schema for response fields.
+
+### Manual enterprise access decision callback
+
+The [approval endpoint](../app/api/v1/endpoints/approval.py) declares the
+`/servicenow/callback` router path, mounted under the configured API version
+prefix. It is protected by the existing webhook-auth dependency, not the
+platform user's OAuth2 Bearer token. Confirm the full mounted route and
+required authentication header in the running OpenAPI contract.
+
+| Request field | Contract |
+| --- | --- |
+| `fastapi_user_id` | Platform user UUID |
+| `action` | `approved` or `rejected` |
+| `approval_request_number` | Nonempty native approval number |
+| `servicenow_user_sys_id` | Required for an approved callback |
+| `reason` | Optional rejection reason |
+
+The service validates pending state under a row lock, updates the decision
+and identity where applicable, then commits. Only after a successful commit
+does it attempt the corresponding access-decision email. A repeated processed
+callback is rejected without another email. Email-provider or rendering
+failure is logged and does not change the successful callback outcome; a
+success response is not proof of email delivery. No delivery retry queue is
+implemented. See [ApprovalCallbackRequest](../app/application/approval/requests.py)
+and [ApprovalService](../app/application/approval/service.py).
+
+### Source references
+
+| Responsibility | Implementation |
+| --- | --- |
+| Account operations | [Auth endpoint](../app/api/v1/endpoints/auth.py), [authentication service](../app/application/auth/service.py) |
+| Identity verification | [Identity endpoint](../app/api/v1/endpoints/identity.py), [identity service](../app/application/identity/service.py) |
+| Enterprise approval | [Approval endpoint](../app/api/v1/endpoints/approval.py), [approval service](../app/application/approval/service.py) |
+| Protected access and callback authorization | [Auth dependencies](../app/api/dependencies/auth.py), [incident dependencies](../app/api/dependencies/incident.py), [webhook authentication](../app/api/dependencies/webhook_auth.py) |
+
+---
 
 ## Incident APIs
 
@@ -180,11 +376,57 @@ Content-Type: application/json
 
 The application maps the authenticated user's ServiceNow caller reference, obtains a structured AI prediction, resolves a valid assignment group and optionally an eligible assignee, then creates the native record.
 
-The current response uses the incident application/API schemas. It includes the created incident information and normalized classification/routing details. Inspect the actual response model; do not construct a fake native incident number or assume a provider recommendation is the actual persisted value.
+The response uses the incident application/API schemas. It reports the created
+incident information and normalized classification/routing details. Inspect the
+actual response model and native record; a provider recommendation is not
+necessarily the persisted value.
+
+For illustration, the earlier project documentation used the following response
+shape. Identifiers and classifications below are placeholders or sample values,
+not a captured response from the current instance.
+
+```json
+{
+  "success": true,
+  "message": "Incident created successfully.",
+  "incident": {
+    "incident_number": "<returned-native-incident-number>",
+    "short_description": "Inventory synchronization timeout",
+    "description": "Inventory synchronization requests are timing out.",
+    "category": "<returned-category>",
+    "subcategory": "<returned-subcategory>",
+    "assignment_group": "<returned-assignment-group>",
+    "impact": "2",
+    "urgency": "2"
+  }
+}
+```
+
+The documented creation workflow returned HTTP 201 in the development
+demonstration. Use the live OpenAPI response definition for the current contract;
+the illustrative object is not a complete guarantee of all fields.
+Verify the native incident number, caller, classification, priority and routing
+before claiming successful assignment.
+
+**Code:** [incident endpoint](../app/api/v1/endpoints/incident.py),
+[incident service](../app/application/incident/service.py),
+[ServiceNow mapper](../app/application/incident/mappers/servicenow.py).
 
 ### Incident resolution and callbacks
 
-Use the exact configured routes and schemas in the [resolution endpoint](../app/api/v1/endpoints/resolution.py) and [approval endpoint](../app/api/v1/endpoints/approval.py). The webhook key and associated authorization dependency are distinct from the platform bearer token. Resending a callback should be handled according to the event/recovery contract, not by initiating another unrelated incident creation.
+Use the exact configured routes and schemas in the [resolution endpoint](../app/api/v1/endpoints/resolution.py)
+and [approval endpoint](../app/api/v1/endpoints/approval.py). The webhook key
+and associated authorization dependency are distinct from the platform bearer
+token. Resending a callback should be handled according to the event/recovery
+contract, not by initiating another unrelated incident creation.
+
+Never use an invented callback header or payload. Inspect
+[webhook authentication](../app/api/dependencies/webhook_auth.py) and
+[resolution service](../app/application/incident/resolution_service.py) before
+exercising callback routes. Native assignment and SLA notifications remain
+ServiceNow-managed.
+
+---
 
 ## Problem Management APIs
 
@@ -203,7 +445,29 @@ Base path: `/api/v1/problems`.
 | POST | /candidates/{candidate_id}/execute | Execute approved snapshot or resume supported work | Native creation/link/routing, plus durable platform state |
 | POST | /candidates/{candidate_id}/reconcile | Locate and verify an uncertain existing Problem | Native read, possible platform execution-state recovery |
 
-All Problem operations require configured instance and user authorization. Pending review list is reviewer-scoped; candidate details enforce reader scope and ownership rules.
+All Problem operations require configured instance and user authorization.
+Analysis and submission require submitter access. Pending review is
+reviewer-scoped; candidate details enforce reader scope and ownership rules.
+Approval, rejection, execution and reconciliation require an authorized reviewer
+distinct from the original submitter.
+
+The path parameter `candidate_id` is the platform candidate UUID, not a
+ServiceNow Problem number or sys_id. The `expected_snapshot_digest` is taken
+from the actual candidate response. Use the same exact reviewed artifact
+throughout the decision and execution flow.
+
+| Operation | Response model / shape |
+| --- | --- |
+| Analyze | `ProblemAnalysisResponseSchema` |
+| Submit | `ProblemCandidateSubmissionResponseSchema` |
+| Pending queue | Array of `ProblemCandidateViewResponseSchema` |
+| Candidate detail, approve, reject | `ProblemCandidateViewResponseSchema` |
+| Execute, reconcile | `ProblemExecutionResponseSchema` |
+
+The supplied route definitions declare 200 for analysis and submission and use
+the standard successful response for queue, detail and review operations.
+Check the live schema for execution/reconciliation status declarations and
+additional response details.
 
 ```mermaid
 sequenceDiagram
@@ -222,12 +486,18 @@ sequenceDiagram
     R->>API: GET /candidates/pending
     R->>API: GET /candidates/{id}
     API-->>R: Evidence, snapshot, duplicate comparisons
-    R->>API: POST /candidates/{id}/approve
-    API->>DB: Persist review of exact digest
-    R->>API: POST /candidates/{id}/execute
-    API->>SN: Revalidate, create/recover, link, route
-    API->>DB: Persist execution progress
-    API-->>R: Verified outcome
+    alt Reviewer approves
+        R->>API: POST /candidates/{id}/approve
+        API->>DB: Persist review of exact digest
+        R->>API: POST /candidates/{id}/execute
+        API->>SN: Revalidate, create/recover, link, route
+        API->>DB: Persist execution progress
+        API-->>R: Execution result
+    else Reviewer rejects
+        R->>API: POST /candidates/{id}/reject
+        API->>DB: Persist rejection
+        API-->>R: Rejected candidate
+    end
 ```
 
 ### 1. Analyze historical incidents
@@ -264,7 +534,23 @@ Response top-level fields:
 | dry_run | Read-only analysis indicator |
 | message | Additional information if supplied |
 
-A dry run identifying zero patterns is a valid result, not necessarily an error.
+Example of a valid dry run without a recurring pattern (illustrative values):
+
+```json
+{
+  "problems_identified": [],
+  "analyses": [],
+  "incidents_analyzed": 5,
+  "recurring_patterns_found": 0,
+  "problems_created": 0,
+  "dry_run": true,
+  "message": null
+}
+```
+
+A dry run identifying zero patterns is a valid result, not necessarily an
+error. The `message` field is optional/nullable; the exact text, evidence and
+outcome depend on the current analysis.
 
 ### 2. Submit candidates
 
@@ -286,7 +572,20 @@ Uses the same analysis parameters, with unknown fields forbidden by the submissi
 
 The response reports `incidents_analyzed`, `recurring_patterns_found`, `candidates`, `created_count`, `already_registered_count`, `skipped_count` and `snapshot_failures`. Here `created_count` refers to platform candidate registrations, not native Problem creation.
 
-From a candidate, save the returned `candidate_id` and `snapshot_digest`. Never substitute a random digest.
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `incidents_analyzed` | Integer | Historical incidents analyzed |
+| `recurring_patterns_found` | Integer | Patterns found |
+| `candidates` | Array | Authorized persisted candidate views |
+| `created_count` | Integer | New local candidate registrations |
+| `already_registered_count` | Integer | Candidates already registered |
+| `skipped_count` | Integer | Candidates skipped |
+| `snapshot_failures` | Integer | Snapshot preparation failures |
+
+From a candidate, save the returned `candidate_id` and `snapshot_digest`.
+Never substitute a random digest. Submission runs its own analysis; an earlier
+dry-run result is not a write authorization or a guarantee of an identical
+snapshot.
 
 ### 3. Review queue and candidate details
 
@@ -302,7 +601,20 @@ GET /api/v1/problems/candidates/<candidate_id>
 Authorization: Bearer <authorized_access_token>
 ```
 
-The candidate view contains the instance, submitter, review state, execution state, snapshot, digest, timestamps, review information and optional native Problem reference.
+The pending route returns an array (which may be empty); candidate detail
+returns a single authorized object.
+
+| Candidate view field | Purpose |
+| --- | --- |
+| `candidate_id` | UUID of the persisted platform candidate |
+| `instance_url` | Bound ServiceNow instance |
+| `submitted_by_id` | Platform user UUID of the submitter |
+| `snapshot` | Immutable review artifact |
+| `snapshot_digest` | Exact serialized artifact digest |
+| `review_status`, `execution_status` | Independent workflow states |
+| `created_at` | Candidate registration timestamp |
+| `reviewed_by_id`, `reviewed_at`, `review_notes` | Optional review identity, time and notes |
+| `servicenow_sys_id`, `servicenow_number` | Optional verified native reference |
 
 The snapshot comprises validated description, RCA and evidence attributes:
 
@@ -314,6 +626,10 @@ The snapshot comprises validated description, RCA and evidence attributes:
 | References | category, business_service, configuration_item (optional) |
 | Duplicate review | duplicate_review, including existing_problems_fingerprint and residual comparisons if present |
 
+For non-null `duplicate_review`, review `existing_problems_fingerprint` and the
+`comparisons` array. The supplied comparison model includes `problem_sys_id`,
+`number`, `state`, `short_description`, `description`, `cause_notes` and
+`reasons`. Treat all incident/Problem evidence as potentially sensitive data.
 A native sys_id/number may remain absent until creation is independently verified.
 
 ### 4. Approve an exact snapshot
@@ -340,7 +656,9 @@ Content-Type: application/json
 
 For a snapshot containing duplicate review, set confirmation to true **only after actually reviewing the comparisons** and concluding they do not block execution. Do not blanket-confirm unknown comparisons.
 
-A reviewer cannot approve their own submission even if they have both permissions.
+A reviewer cannot approve their own submission even if they have both
+permissions. The review request schema forbids unknown fields. Approval returns
+the persisted candidate view and does not create a ServiceNow Problem.
 
 ### 5. Reject a candidate
 
@@ -357,7 +675,10 @@ Content-Type: application/json
 }
 ```
 
-Uses the review request schema. A rejected candidate must not proceed to native Problem creation.
+Uses the review request schema (the optional duplicate confirmation defaults to
+false). Rejection records the decision and justification and returns the
+persisted candidate view. A rejected candidate must not proceed to native Problem
+creation.
 
 ### 6. Execute approved candidate
 
@@ -375,7 +696,12 @@ Content-Type: application/json
 
 Execution revalidates the approved candidate and evidence, creates or recovers the native Problem, associates supporting incidents, and produces a routing result when the configured workflow reaches routing.
 
-The following example is redacted from the successful PDI outcome; replace placeholders with actual returned identifiers before calling any endpoint.
+The execution/reconciliation body requires a 64-character lowercase hexadecimal
+digest and forbids unknown fields. It is not an arbitrary native Problem payload.
+
+The following illustrative response represents the documented successful PDI
+outcome for `PRB0040003` using redacted placeholders. It is based on the supplied
+execution and routing result fields, not an unmodified captured response.
 
 ```json
 {
@@ -401,7 +727,25 @@ The following example is redacted from the successful PDI outcome; replace place
 }
 ```
 
-A repeated successful execution returned the same native Problem and `routing.status = "already_assigned"`. Creation/link completion is not the native Problem's resolution or closure. Routing can be null or require separate review; also inspect the individual assignee field rather than assuming a human was selected.
+A repeated successful execution returned the same native Problem and
+`routing.status = "already_assigned"`. Creation/link completion is not the
+native Problem's resolution or closure. Routing can be null or require separate
+review; inspect the individual assignee field rather than assuming a human was
+selected.
+
+| Execution response field | Interpretation |
+| --- | --- |
+| `candidate_id`, `snapshot_digest` | Persisted candidate and reviewed artifact identity |
+| `review_status`, `execution_status` | Human decision and durable execution state |
+| `servicenow_sys_id`, `servicenow_number` | Verified native Problem reference when available |
+| `supporting_incidents_count`, `linked_incidents_count` | Expected evidence count and verified association progress |
+| `execution_error` | Optional execution failure detail |
+| `routing` | Separate routing result or null |
+
+A routing result can contain verified group/user references, category, impact,
+urgency, priority and optional error information. Severity values in the supplied
+result dataclass are nullable strings. Do not infer an individual assignment,
+priority change or verified fix from a completed execution status alone.
 
 ### 7. Reconcile an uncertain create
 
@@ -417,20 +761,80 @@ Content-Type: application/json
 }
 ```
 
-The service locates and verifies the existing native Problem by stored correlation and payload. This operation does not create another native Problem. If a verified reference is recovered, the normal execution/linking path can continue as allowed by state. An empty or ambiguous correlation lookup is not permission to issue another create.
+The service locates and verifies the existing native Problem by stored correlation
+and payload. It requires the candidate to be in `reconciliation_required`
+and does not create another native Problem. It returns the execution result,
+including the existing verified reference if recovered. If recovery returns the
+candidate to `created`, resume the normal execute/linking path as permitted by
+state.
+
+```mermaid
+flowchart TD
+    E["Execute approved candidate"] --> O{"Native creation verified?"}
+    O -->|"Yes"| C["Persist verified Problem identity"]
+    O -->|"Uncertain"| R["reconciliation_required"]
+    R --> Call["POST candidate /reconcile"]
+    Call --> V{"Unique matching record verified?"}
+    V -->|"Yes"| C
+    V -->|"No or ambiguous"| Hold["Preserve unresolved state / investigate"]
+    C --> L["Execute or resume permitted linking"]
+    L --> Done["Evaluate linked count and routing result"]
+
+    classDef entry fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef warn fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef ok fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef bad fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
+    class E,Call,L entry
+    class O,R,V warn
+    class C,Done ok
+    class Hold bad
+```
+
+> [!WARNING]
+> An empty or ambiguous correlation lookup is not permission to issue another
+> create. Inspect the recorded state and native records before taking further
+> action. Do not reset a candidate or change its review digest merely to bypass
+> a conflict.
+
+---
 
 ## Error and state handling
 
 | Class | Meaning / response behavior |
 | --- | --- |
-| Authentication error | Missing/invalid/expired token; acquire an authorized token |
+| Authentication denial (commonly 401) | Missing/invalid/expired token; inspect the actual dependency response and obtain a valid authorized token |
 | 403 | Problem access policy denies operation, including self-review or unauthorized instance/role |
 | 404 | Candidate not found within the permitted context |
 | 409 | Candidate conflict or integrity failure, such as incompatible state or snapshot |
 | 422 | Request schema validation failure for invalid input |
 | 500 | Unexpected candidate operation or analysis failure; investigate safe logs |
 
-The Problem endpoint maps application access, lookup, integrity and conflict exceptions to HTTP outcomes. Execution also returns persisted business statuses; an HTTP success response does not prove all remote steps completed. Always inspect the response and native evidence.
+The Problem endpoint maps application access, lookup, integrity and conflict
+exceptions to HTTP outcomes. Execution also returns persisted business statuses;
+an HTTP success response does not prove all remote steps completed. Always
+inspect the response and native evidence.
+
+For example, the supplied candidate-operation exception mapping uses these
+HTTP exception details for access denial and snapshot integrity failure:
+
+```json
+{
+  "detail": "Problem Management access denied."
+}
+```
+
+```json
+{
+  "detail": "Problem candidate snapshot integrity check failed."
+}
+```
+
+These show the documented exception detail values; consult the installed
+application's exception handlers and actual HTTP responses for the complete
+serialized error envelope. Validation errors may contain a list of per-field
+errors rather than a single message.
+
+### Independent state axes
 
 | Review status | Interpretation |
 | --- | --- |
@@ -450,7 +854,32 @@ The Problem endpoint maps application access, lookup, integrity and conflict exc
 | partial_failure | Some linking work incomplete |
 | reconciliation_required | Uncertain native creation must be investigated |
 
-Routing status is separately returned. Verified assignment yields assigned; existing group yields already_assigned; a changed/ineligible/unverified target can yield review_required. Inspect `routing.error` and documented state before retrying. Do not manually clear review or execution state to bypass safeguards.
+| Routing status | Interpretation |
+| --- | --- |
+| `assigned` | Verified routing change; may be group-only |
+| `already_assigned` | Existing group preserved |
+| `review_required` | Changed, ineligible or unverifiable target/evidence, or unresolved routing |
+| `null` (no routing object) | Routing result was not produced for this outcome |
+
+Inspect `routing.error` when available. Do not manually clear review or
+execution state to bypass safeguards.
+
+### Client recovery decisions
+
+| Situation | Safe next step |
+| --- | --- |
+| Authentication or authorization denied | Correct credentials, identity or scope; do not retry indefinitely |
+| Request validation fails | Correct data against the live schema |
+| Snapshot mismatch or stale evidence | Inspect current candidate and evidence; obtain a fresh valid review where necessary |
+| `reconciliation_required` | Reconcile the same approved candidate and inspect native records |
+| `partial_failure` | Inspect checkpoints and errors; resume only eligible association work |
+| `completed` with routing issue | Preserve verified native creation/linking; investigate routing separately |
+| Connection failure or HTTP 500 after a write attempt | Inspect candidate state and native evidence before resending; do not assume no write occurred |
+
+The native ServiceNow Problem lifecycle is a third, separate state domain.
+See [Workflows](WORKFLOWS.md) for the PDI demonstration.
+
+---
 
 ## ServiceNow adapter contracts
 
@@ -467,7 +896,15 @@ Selected integration paths verified in the project:
 | GET | /api/now/table/sys_choice | Validate native category choices |
 | POST | /api/x_2108899_servic_0/incident_assignment_routing/resolve | Scoped routing resolver |
 
-The scoped resource path is deployment-specific, defined in [endpoints.py](../app/infrastructure/servicenow/endpoints.py). The backend also uses configured identity/approval integration operations. Directly invoking remote writes bypasses platform controls; follow authorized application workflows when testing.
+The scoped resource path is deployment-specific, defined in
+[endpoints.py](../app/infrastructure/servicenow/endpoints.py). These are backend
+integration paths, not public FastAPI endpoints. The backend also uses configured
+identity/approval integration operations.
+
+> [!CAUTION]
+> Directly invoking remote writes bypasses platform controls. Use the authorized
+> application workflows for normal testing; never publish integration credentials
+> or send direct writes to an unauthorized instance.
 
 Resolver request body:
 
@@ -479,7 +916,17 @@ Resolver request body:
 }
 ```
 
-The assignment service checks success/resolved flags, validates a group with a 32-character sys_id and a name, then uses verified reference values. It queries group membership conservatively and checks the sole user's active status before direct assignment.
+The assignment service checks success/resolved flags, validates a group with a
+32-character sys_id and a name, then uses verified reference values. It queries
+group membership conservatively and checks the sole user's active status before
+direct assignment.
+
+**Code:** [ServiceNow client](../app/infrastructure/servicenow/client.py),
+[assignment service](../app/infrastructure/servicenow/assignment_service.py),
+[Problem write service](../app/infrastructure/servicenow/problem_write_service.py),
+[incident link service](../app/infrastructure/servicenow/incident_link_service.py).
+
+---
 
 ## Example authorized test sequence
 
@@ -495,8 +942,30 @@ Using Swagger, work with two distinct platform accounts and their authorized loc
 8. If creation is uncertain, use reconcile and read native records; never manufacture a success status.
 9. In ServiceNow, verify assignment, notifications and native state independently of API status.
 
+### Evidence to record during API verification
+
+| Check | Expected evidence |
+| --- | --- |
+| Dry-run analysis | `dry_run=true`, `problems_created=0` |
+| Candidate registration | Returned candidate UUID and SHA-256 snapshot digest |
+| Review | Approved or rejected state with distinct reviewer |
+| Execution | Verified native identity, independent link counts and routing result |
+| Repeat execution | Same native Problem identity; no redundant create |
+| Reconciliation | Existing verified native reference or preserved uncertain state |
+
+Capture redacted API responses and authorized PDI evidence when documenting
+results. Test only against development systems intended for this workflow.
+
+Next: [AI Evaluation](AI_EVALUATION.md), for the detection/calibration and
+evidence-quality methodology. See [Testing](TESTING.md) for regression and
+failure-recovery coverage.
+
 ---
 
-[![Previous](https://img.shields.io/badge/Previous-Workflows-475569?style=for-the-badge)](WORKFLOWS.md)
-[![Home](https://img.shields.io/badge/README-475569?style=for-the-badge&logo=github)](../README.md)
-[![Next](https://img.shields.io/badge/Next-AI_Evaluation-2563EB?style=for-the-badge)](AI_EVALUATION.md)
+<p align="center">
+  <a href="WORKFLOWS.md"><img src="https://img.shields.io/badge/Previous%3A%20Workflows-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxMkg1IE0xMSA2bC02IDYgNiA2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Previous: Workflows"></a>
+  &nbsp;
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+  &nbsp;
+  <a href="AI_EVALUATION.md"><img src="https://img.shields.io/badge/Next%3A%20AI%20Evaluation-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Next: AI Evaluation"></a>
+</p>

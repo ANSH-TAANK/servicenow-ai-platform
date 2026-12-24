@@ -1,29 +1,55 @@
 # 02 · Architecture
 
-[![Previous](https://img.shields.io/badge/Previous-Setup_Guide-475569?style=for-the-badge)](SETUP_GUIDE.md)
-[![Home](https://img.shields.io/badge/README-475569?style=for-the-badge&logo=github)](../README.md)
-[![Next](https://img.shields.io/badge/Next-Workflows-2563EB?style=for-the-badge)](WORKFLOWS.md)
+<p align="center">
+  <a href="SETUP_GUIDE.md"><img src="https://img.shields.io/badge/Previous%3A%20Setup%20Guide-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxMkg1IE0xMSA2bC02IDYgNiA2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Previous: Setup Guide"></a>
+  &nbsp;
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+  &nbsp;
+  <a href="WORKFLOWS.md"><img src="https://img.shields.io/badge/Next%3A%20Workflows-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Next: Workflows"></a>
+</p>
 
-> A modular, Clean Architecture-inspired FastAPI backend that coordinates AI predictions, identity and ITSM operations while retaining PostgreSQL durability and ServiceNow's native operational lifecycle.
+A modular, Clean Architecture-inspired FastAPI backend that coordinates AI predictions,
+enterprise identity and IT Service Management (ITSM) operations.
+
+> [!NOTE]
+> **Architectural principle:** AI recommends; the application validates and authorizes;
+> PostgreSQL retains durable platform state; ServiceNow owns the native ITSM lifecycle.
+> The companion ServiceNow application is maintained separately.
 
 ## Contents
 
-- [System context](#system-context)
-- [Application layers](#application-layers)
-- [Request composition](#request-composition)
-- [Persistence architecture](#persistence-architecture)
-- [AI architecture](#ai-architecture)
-- [ServiceNow integration](#servicenow-integration)
-- [Problem Management subsystem](#problem-management-subsystem)
-- [Security and reliability](#security-and-reliability)
-- [Code map](#code-map)
+<p align="left">
+  <a href="#system-context"><img src="https://img.shields.io/badge/System%20context-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJNMyAxMmgxOCBNMTIgM2MtNSA1LTUgMTMgMCAxOCA1LTUgNS0xMyAwLTE4Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="System context"></a>
+  &nbsp;
+  <a href="#application-layers"><img src="https://img.shields.io/badge/Application%20layers-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xMiAzIDEwIDUtMTAgNUwyIDh6IE0yIDEybDEwIDUgMTAtNSBNMiAxNmwxMCA1IDEwLTUiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Application layers"></a>
+  &nbsp;
+  <a href="#request-composition"><img src="https://img.shields.io/badge/Request%20composition-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjgiIHk9IjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjYiIHJ4PSIxIi8%2BPHJlY3QgeD0iMiIgeT0iMTYiIHdpZHRoPSI4IiBoZWlnaHQ9IjYiIHJ4PSIxIi8%2BPHJlY3QgeD0iMTQiIHk9IjE2IiB3aWR0aD0iOCIgaGVpZ2h0PSI2IiByeD0iMSIvPjxwYXRoIGQ9Ik0xMiA4djRINnY0IE0xMiAxMmg2djQiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Request composition"></a>
+</p>
+
+<p align="left">
+  <a href="#persistence-architecture"><img src="https://img.shields.io/badge/Persistence%20architecture-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxlbGxpcHNlIGN4PSIxMiIgY3k9IjYiIHJ4PSI4IiByeT0iMyIvPjxwYXRoIGQ9Ik00IDZ2MTJjMCAxLjcgMy42IDMgOCAzczgtMS4zIDgtM1Y2IE00IDEyYzAgMS43IDMuNiAzIDggM3M4LTEuMyA4LTMiLz48L3N2Zz4%3D&amp;logoColor=white" height="24" alt="Persistence architecture"></a>
+  &nbsp;
+  <a href="#ai-architecture"><img src="https://img.shields.io/badge/AI%20architecture-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAybDIuNSA3LjVMMjIgMTJsLTcuNSAyLjVMMTIgMjJsLTIuNS03LjVMMiAxMmw3LjUtMi41eiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="AI architecture"></a>
+  &nbsp;
+  <a href="#servicenow-integration"><img src="https://img.shields.io/badge/ServiceNow%20integration-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxOCIgaGVpZ2h0PSI3IiByeD0iMiIvPjxyZWN0IHg9IjMiIHk9IjEzIiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cGF0aCBkPSJNNyA3LjVoLjAxIE03IDE2LjVoLjAxIE0xMSA3LjVoNiBNMTEgMTYuNWg2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="ServiceNow integration"></a>
+</p>
+
+<p align="left">
+  <a href="#problem-management-subsystem"><img src="https://img.shields.io/badge/Problem%20Management%20subsystem-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjQiIHk9IjMiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxOCIgcng9IjIiLz48cGF0aCBkPSJNOCA4aDggTTggMTJoNSBNOCAxNmwyIDIgNC00Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Problem Management subsystem"></a>
+  &nbsp;
+  <a href="#security-and-reliability"><img src="https://img.shields.io/badge/Security%20and%20reliability-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAyIDMgNnY2YzAgNSA0IDggOSAxMCA1LTIgOS01IDktMTBWNnogTTggMTJsMyAzIDUtNiIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="24" alt="Security and reliability"></a>
+  &nbsp;
+  <a href="#code-map"><img src="https://img.shields.io/badge/Code%20map-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im04IDYtNiA2IDYgNiBtOC0xMiA2IDYtNiA2IE0xNCA0bC00IDE2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="24" alt="Code map"></a>
+</p>
+
+---
 
 ## System context
 
 ```mermaid
 flowchart LR
     User["Platform user / reviewer"] -->|"HTTPS / REST"| API
-    Agent["ITSM agent"] --> SNow
+    Agent["ITSM agent / approval reviewer"] --> SNow
 
     subgraph Platform["Python platform"]
         API["FastAPI<br/>API boundary"]
@@ -40,29 +66,37 @@ flowchart LR
     Adapter --> Email["Resend"]
     Adapter -->|"Table + scripted REST"| SNow["ServiceNow<br/>authoritative ITSM records"]
     SNow -. "Authenticated callbacks" .-> API
-    SNow --- UI["Companion scoped app<br/>approval dashboards"]
-    classDef entry fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef core fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B
-    classDef store fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    classDef external fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+    SNow --- UI["Companion scoped app<br/>identity and approval dashboards"]
+    classDef entry fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef core fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
+    classDef store fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef external fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
     class User,Agent,API entry
     class App,Core,Adapter core
     class DB,SNow store
     class AI,Email,UI external
 ```
 
-The Python repository is a single modular backend, not a distributed microservice deployment. The companion ServiceNow SDK application is separate from it. It owns the approval/dashboard experience within ServiceNow; Swagger and HTTP clients are the entry points for this backend's APIs.
+The Python repository is a single modular backend, not a distributed microservice deployment.
+The companion ServiceNow SDK application is separate from it. It provides the
+approval and dashboard experience within ServiceNow; Swagger UI and HTTP clients
+are entry points for this backend's APIs.
+
+Companion source: [ServiceNow application snapshot on GitLab](https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/).
+This is a pinned source reference, not a deployment or synchronization guarantee.
 
 ### System-of-record boundaries
 
 | Data | Authoritative location | Why |
 | --- | --- | --- |
 | Platform login and email verification | PostgreSQL | Durable local application identity |
-| Enterprise approval/mapping state | Platform database + ServiceNow integration | Platform authorization depends on verified identity and approval |
+| Enterprise approval and identity mapping | ServiceNow approval records and synchronized PostgreSQL platform state | ServiceNow makes the enterprise decision; platform access uses verified local state |
 | Actual incident and Problem records | ServiceNow | Existing native ITSM lifecycle and audit |
 | Approval candidate snapshot and execution checkpoints | PostgreSQL | Reproducible review and recovery |
-| AI generation/embedding responses | Provider response consumed by application | Recommendations need validation, not direct authority |
+| AI generation and embedding responses | Provider output consumed by application | Recommendations and evidence, not an authoritative ITSM record |
 | Operational dashboards | Companion ServiceNow application using instance records | Displays actual approval/provisioning activity |
+
+---
 
 ## Application layers
 
@@ -74,18 +108,35 @@ flowchart TD
     P --> C["Core / security<br/>app/core"]
     A --> C
     I --> C
-    I --> APort["Provider and repository contracts<br/>where defined"]
-    classDef api fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef app fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B
-    classDef domain fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    classDef infra fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+    A -.-> APort["Provider contracts<br/>where defined"]
+    I -. implements .-> APort
+    classDef api fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef app fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
+    classDef domain fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef infra fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
     class P api
     class A,C app
     class D,APort domain
     class I infra
 ```
 
-Arrows represent major collaboration/dependency directions, not an exhaustive import graph. The implementation uses practical dependency injection and some application-to-concrete-infrastructure imports. It is not a claim of strict dependency inversion for every module.
+Arrows represent major collaboration/dependency directions, not an exhaustive import graph.
+The implementation uses practical dependency injection and some
+application-to-concrete-infrastructure imports. It is not a claim of strict
+dependency inversion for every module.
+
+### Design patterns
+
+| Pattern | Architectural purpose | Example |
+| --- | --- | --- |
+| Dependency injection | Wire dependencies at the API boundary; replace collaborators during testing | [Problem dependencies](../app/api/dependencies/problem.py) |
+| Provider abstraction and factory | Switch implementations without changing the central use case | [AI base contracts](../app/infrastructure/ai/base.py), [AI factory](../app/infrastructure/ai/factory.py) |
+| Orchestration | Coordinate provider selection, fallback and validation | [AI orchestrator](../app/application/ai/orchestrator.py) |
+| Repository | Encapsulate data access and durable workflow transitions | [Candidate repository](../app/infrastructure/database/repositories/problem_candidate.py) |
+| Adapter and mapper | Translate external representations into application data and vice versa | [ServiceNow client](../app/infrastructure/servicenow/client.py), [incident mapper](../app/application/incident/mappers/servicenow.py) |
+| Policy and validation | Keep authorization and business constraints explicit | [Problem access policy](../app/application/problem/access_policy.py), [creation contract](../app/application/problem/creation_contract.py) |
+
+### Responsibilities by layer
 
 | Layer | Responsibility | Examples |
 | --- | --- | --- |
@@ -95,6 +146,8 @@ Arrows represent major collaboration/dependency directions, not an exhaustive im
 | Infrastructure | External HTTP, AI providers, persistence, email and templates | [infrastructure](../app/infrastructure/) |
 | Core | Settings, constants, lifecycle, logging and security helpers | [core](../app/core/) |
 | Shared schemas/errors | Shared request/response and domain-independent errors | [schemas](../app/schemas/), [exceptions](../app/exceptions/) |
+
+---
 
 ## Request composition
 
@@ -107,10 +160,11 @@ sequenceDiagram
     participant S as Application service
     participant P as Provider or repository
     participant X as External system
-    C->>R: JSON + bearer token
-    R->>D: Validate identity and construct service
+    C->>R: Request + bearer token
+    R->>D: Resolve dependencies and access checks
     alt Unauthorized
-        D-->>C: Reject operation
+        D-->>R: Authorization error
+        R-->>C: Reject operation
     else Authorized
         D-->>R: Inject authorized context and service
         R->>S: Typed application request
@@ -123,9 +177,18 @@ sequenceDiagram
     end
 ```
 
-Routes should stay thin: the application service coordinates workflow and the infrastructure layer owns transport-specific handling. [main.py](../app/main.py), [API router](../app/api/router.py), [v1 router](../app/api/v1/router.py) and [lifespan.py](../app/core/lifespan.py) are starting points.
+This sequence illustrates a protected operation, not every public endpoint.
+Routes should stay thin: the application service coordinates the workflow and the
+infrastructure layer owns transport-specific handling. FastAPI dependencies supply
+the required services and access context rather than having a route construct every
+external client itself. [main.py](../app/main.py), [API router](../app/api/router.py), [v1 router](../app/api/v1/router.py) and [lifespan.py](../app/core/lifespan.py) are starting points.
 
-The project uses synchronous external HTTP/model calls in parts of its implementation and asynchronous SQLAlchemy sessions. Async endpoints do not make every nested blocking operation non-blocking; this is a relevant scalability boundary for future hardening.
+> [!IMPORTANT]
+> The project uses synchronous external HTTP/model calls in parts of its implementation
+> and asynchronous SQLAlchemy sessions. Async endpoints do not make every nested
+> blocking operation non-blocking; this remains a scalability boundary for future hardening.
+
+---
 
 ## Persistence architecture
 
@@ -145,17 +208,21 @@ flowchart TD
     U --- A
     U --- C
     U --- P
-    I --- E
+    I -. related workflow .-> E
     U -. identity mapping .-> X
     P -. native Problem reference .-> X
     E -. event correlation .-> X
-    classDef storage fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    classDef external fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+    classDef storage fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef external fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
     class U,V,A,C,I,E,P storage
     class X external
 ```
 
-This is a logical data relationship diagram, not a literal foreign-key ERD. Inspect the ORM definitions and migration scripts for exact columns, constraints and cardinalities. Some model classes support future extensibility; their presence does not imply a complete user-facing workflow.
+This is a logical data relationship diagram, not a literal foreign-key ERD.
+Inspect the ORM definitions and migration scripts for exact columns, constraints and
+cardinalities. Some model classes support future extensibility; their presence
+does not imply a complete user-facing workflow. Native incidents and Problems
+remain authoritative in ServiceNow.
 
 | Concern | Implementation |
 | --- | --- |
@@ -165,7 +232,33 @@ This is a logical data relationship diagram, not a literal foreign-key ERD. Insp
 | Data access | [repositories](../app/infrastructure/database/repositories/) |
 | Schema changes | [Alembic](../alembic/versions/) |
 
-SQLAlchemy provides async ORM/data-access and connection/session management; Alembic manages tracked schema revisions. They solve different problems. Repository methods encapsulate queries and persistence operations instead of embedding SQL directly in endpoints.
+SQLAlchemy provides async ORM/data access and engine/session management;
+Alembic manages tracked schema revisions. They solve different problems.
+Repository methods encapsulate queries and persistence operations instead of
+embedding SQL directly in endpoints.
+
+```mermaid
+flowchart TD
+    API["Request dependency"] --> Session["Async SQLAlchemy session"]
+    App["Application service"] --> Repo["Repository"]
+    Repo --> Session
+    Session --> Engine["Async database engine"]
+    Engine --> Pool["Connection pool"]
+    Pool --> PG[("PostgreSQL")]
+    Migration["Alembic revisions"] -. schema evolution .-> PG
+
+    classDef api fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef core fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
+    classDef store fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    class API,App api
+    class Repo,Session,Engine,Pool,Migration core
+    class PG store
+```
+
+The engine manages database connections through its pool; sessions coordinate
+units of database work and transaction boundaries. Pool size, overflow, timeout
+and recycle behavior are configurable. Alembic evolves the schema separately from
+the normal request path.
 
 ### Candidate durability
 
@@ -176,45 +269,102 @@ The [ProblemCandidate model](../app/infrastructure/database/models/problem_candi
 - Execution correlation/idempotency key, state, native Problem sys_id and number when verified.
 - Incident-link recovery information and error state.
 
-Snapshot identity prevents registering the same serialized candidate repeatedly within its scope. Repository locking and conditional state transitions coordinate approved execution; the external write is not part of a PostgreSQL transaction. Durable recovery records therefore matter as much as the local transaction itself.
+A snapshot digest identifies the serialized review artifact; an evidence
+fingerprint binds it to supporting incident data. Snapshot identity prevents
+registering the same serialized candidate repeatedly within its instance scope.
+Repository locking and conditional state transitions coordinate approved execution;
+the external write is not part of a PostgreSQL transaction. Durable recovery
+records therefore matter as much as the local transaction itself.
+
+The latest migration in the verified December 23, 2026 snapshot is
+[`5ad72112d5e6`](../alembic/versions/5ad72112d5e6_add_incident_link_checkpoints.py).
+See [Testing](TESTING.md) for validation and transaction isolation.
+
+---
 
 ## AI architecture
 
+AI work is separated into incident classification, historical pattern detection
+and Root Cause Analysis (RCA). The pipelines do not share identical fallback
+policies.
+
+### Incident classification — provider fallback
+
 ```mermaid
 flowchart TD
-    Input["Issue or incident evidence"] --> Mode{"Use case"}
-    Mode -->|"Incident classification"| Pred["AI orchestrator"]
-    Pred --> G["Gemini"]
-    G -->|"Failure"| O["Ollama"]
+    Input["Natural-language IT issue"] --> Orch["AI orchestrator"]
+    Orch --> G["Gemini · configured primary"]
+    G -->|"Failure"| O["Ollama · local fallback"]
     O -->|"Failure"| R["Deterministic rules"]
-    Mode -->|"Historical analysis"| Detect["Detector selector"]
-    Detect --> H["Hybrid / deterministic"]
-    Detect -. optional experiment .-> C["Gemini causal detector"]
-    H --> RCA["RCA orchestrator"]
-    C --> RCA
-    RCA --> Out["Validated evidence and recommendation"]
-    G --> Map["Structured incident prediction"]
-    O --> Map
+    G -->|"Valid prediction"| Map["Structured prediction"]
+    O -->|"Valid prediction"| Map
     R --> Map
-    Map --> Route["Application validation and routing"]
-    Out --> Route
-    classDef input fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef providers fill:#F3E8FF,stroke:#9333EA,color:#3B0764
-    classDef output fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    class Input,Mode,Pred,Detect input
-    class G,O,R,H,C,RCA providers
-    class Out,Map,Route output
+    Map --> V["Application validation and routing"]
+    V --> SN["ServiceNow incident creation"]
+
+    classDef input fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef ai fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
+    classDef output fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    class Input,Orch input
+    class G,O,R ai
+    class Map,V,SN output
 ```
 
-The arrows on the classification chain represent the demonstrated Gemini-first configuration, not universal ordering for every possible configuration.
+The ordering illustrates the demonstrated Gemini-first configuration,
+not every possible provider configuration.
 
-- [AI orchestrator](../app/application/ai/orchestrator.py) coordinates incident prediction/failover.
-- [Provider factory](../app/infrastructure/ai/factory.py) constructs available providers.
-- [Embedding factory](../app/infrastructure/ai/embedding_factory.py) constructs embedding providers; [embedding orchestrator](../app/application/problem/embedding_orchestrator.py) handles their application-level use.
-- [RCA factory](../app/infrastructure/ai/rca_factory.py) and [RCA orchestrator](../app/application/problem/rca_orchestrator.py) form a separate evidence analysis pipeline.
-- [Problem dependencies](../app/api/dependencies/problem.py) select the default resilient detector or optional causal branch.
+### Historical analysis — detection and RCA
 
-AI providers do not own ServiceNow task writes. The use case performs the validation and invokes the ServiceNow adapter. See [AI Evaluation](AI_EVALUATION.md) for model-specific limitations.
+```mermaid
+flowchart TD
+    H["Eligible resolved / closed incidents"] --> Select{"Configured detector"}
+    Select -->|"Standard path"| Hybrid["Resilient pattern detection"]
+    Select -->|"Causal detection enabled"| Causal["Gemini causal detection"]
+    Hybrid --> E["Lexical and semantic evidence when available"]
+    Hybrid -. degradation .-> Basic["Deterministic detection"]
+    E --> Patterns["Recurring incident groups"]
+    Basic --> Patterns
+    Causal --> Patterns
+    Patterns --> RCA["RCA orchestrator"]
+    RCA --> V["Evidence and creation contract validation"]
+    V --> Candidate["Read-only candidate preview"]
+
+    classDef input fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef ai fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
+    classDef core fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
+    classDef output fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    class H,Select input
+    class Hybrid,Causal,E,RCA ai
+    class Basic,Patterns,V core
+    class Candidate output
+```
+
+This diagram shows the successful analysis path; insufficient evidence, provider
+failure, duplicate results or ineligible candidates can prevent progression.
+It does not imply that every analysis produces a candidate or that candidates are
+approved automatically.
+
+| Component | Responsibility |
+| --- | --- |
+| [AI orchestrator](../app/application/ai/orchestrator.py), [provider factory](../app/infrastructure/ai/factory.py) | Incident prediction and provider selection |
+| [Embedding factory](../app/infrastructure/ai/embedding_factory.py), [embedding orchestrator](../app/application/problem/embedding_orchestrator.py) | Vector-provider selection and application-level embedding use |
+| [Resilient pattern detector](../app/application/problem/resilient_pattern_detector.py), [hybrid similarity](../app/application/problem/hybrid_similarity.py) | Default detection and graceful degradation |
+| [Causal factory](../app/infrastructure/ai/causal_factory.py), [causal pattern detector](../app/application/problem/causal_pattern_detector.py) | Optional evidence-driven pattern matching |
+| [RCA factory](../app/infrastructure/ai/rca_factory.py), [RCA orchestrator](../app/application/problem/rca_orchestrator.py) | Separate cause, workaround and remediation analysis |
+| [Problem dependencies](../app/api/dependencies/problem.py) | Select and compose the runtime analysis pipeline |
+
+> [!NOTE]
+> Causal detection is disabled by default in the environment template. When enabled,
+> the documented FastAPI wiring selects the Gemini causal detector with Ollama
+> causal fallback disabled. The local causal provider and multi-view similarity
+> implementation exist for evaluation; they are not assumed to be active in the
+> default runtime pipeline.
+
+AI providers do not own ServiceNow task writes. The application validates results
+and invokes the appropriate integration adapter. See [AI Evaluation](AI_EVALUATION.md)
+for calibration, provider boundaries and model-specific limitations.
+
+---
 
 ## ServiceNow integration
 
@@ -230,35 +380,67 @@ AI providers do not own ServiceNow task writes. The use case performs the valida
 | [problem_write_service.py](../app/infrastructure/servicenow/problem_write_service.py) | Verified Problem creation/recovery |
 | [incident_link_service.py](../app/infrastructure/servicenow/incident_link_service.py) | Supporting incident associations |
 
+The demonstrated PDI has [12 configured assignment groups and managers](SETUP_GUIDE.md#configured-assignment-groups-and-managers). Managers are not automatically selected as assignees; eligible membership and validated group references determine the runtime result.
+
 ServiceNow references may arrive as strings or objects with a `value` field. Normalizing them before comparing or writing identifiers prevents false mismatches. Application services use verified sys_ids for reference fields.
 
-The native priority, SLA and Problem lifecycle behavior remain controlled by the target ServiceNow configuration. The backend does not recreate those mechanisms in a separate task table.
+The native priority, SLA and Problem lifecycle behavior remain controlled by
+the target ServiceNow configuration. The backend does not recreate those
+mechanisms in a separate task table.
+
+### Integration boundary
+
+| Operation | Direction | Responsibility |
+| --- | --- | --- |
+| Identity lookup, incident reads and Problem analysis | Backend → ServiceNow | Retrieve and normalize records through configured REST APIs |
+| Incident creation, approval integration, authorized Problem creation and linking | Backend → ServiceNow | Validate payloads, write through dedicated adapters and reconcile uncertain outcomes where supported |
+| Approval and resolution events | ServiceNow → backend | Authenticated callbacks update the corresponding platform workflow state |
+| Transactional platform messages | Backend → Resend | Verification, manual approval/rejection, incident creation and resolution email attempts |
+| Agent assignment and SLA notifications | Within ServiceNow | Native instance notification rules |
+
+See [Workflows](WORKFLOWS.md) for the end-to-end user and agent journeys.
+
+---
 
 ## Problem Management subsystem
 
+### Analysis and governed execution
+
 ```mermaid
-flowchart LR
-    Hist["Historical incidents"] --> S["Analysis service"]
-    S --> Detect["Pattern detection"]
-    Detect --> Evidence["RCA / creation contract"]
-    Evidence --> Dup["Duplicate screening"]
-    Dup --> Snap["Candidate snapshot"]
-    Snap --> Review["Human review"]
-    Review --> Exec["Execution service"]
-    Exec --> SN["ServiceNow Problem"]
-    Exec --> Links["Incident links"]
-    Links --> Route["Routing service"]
-    Snap --> DB[("Candidate repository")]
+flowchart TD
+    Hist["Historical incident evidence"] --> S["Read-only analysis"]
+    S --> Detect["Pattern detection and RCA"]
+    Detect --> Dup["Duplicate screening and candidate contract"]
+    Dup --> Snap["Validated candidate snapshot"]
+    Snap --> Submit["Authorized submission"]
+    Submit --> Review{"Independent human review"}
+    Review -->|"Reject"| Stop["No Problem creation"]
+    Review -->|"Approve"| Verify["Revalidate digest and current evidence"]
+    Verify --> Exec["Create or recover native Problem"]
+    Exec --> Links["Link supporting incidents"]
+    Links --> Route["Validate and verify routing"]
+    Route --> Native["Native human-managed lifecycle"]
+    Submit --> DB[("PostgreSQL candidate state")]
     Review --> DB
     Exec --> DB
     Links --> DB
-    classDef control fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef evidence fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B
-    classDef persist fill:#DCFCE7,stroke:#16A34A,color:#14532D
-    class Hist,S,Review,Exec control
-    class Detect,Evidence,Dup,Snap,Route evidence
-    class DB,SN,Links persist
+
+    classDef control fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef evidence fill:#E0E7FF,stroke:#4F46E5,color:#1E1B4B,stroke-width:2px
+    classDef governance fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef persist fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef blocked fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
+    class Hist,S control
+    class Detect,Dup,Snap,Verify,Route evidence
+    class Submit,Review governance
+    class DB,Exec,Links,Native persist
+    class Stop blocked
 ```
+
+Analysis makes no ServiceNow writes. Submission and review persist platform
+candidate state, and only approved, revalidated execution can initiate native
+Problem creation. The native record is subsequently managed through the ServiceNow
+Problem lifecycle.
 
 | Component | Boundary |
 | --- | --- |
@@ -272,11 +454,69 @@ flowchart LR
 | [execution_service.py](../app/application/problem/execution_service.py) | Revalidation, creation, recovery and linking coordination |
 | [routing_service.py](../app/application/problem/routing_service.py) | Cause-based routing and verified assignment/severity |
 
+### Cross-system consistency and recovery
+
+PostgreSQL and ServiceNow are separate persistence systems. A database rollback
+cannot undo an already successful REST write. Execution therefore relies on
+correlation identifiers, durable local state, verification and recovery rather
+than assuming a distributed atomic transaction.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant E as Execution service
+    participant DB as PostgreSQL repository
+    participant SN as ServiceNow adapter
+
+    E->>DB: Validate approved state and claim execution
+    E->>SN: Locate Problem by correlation
+    alt Verified existing Problem
+        SN-->>E: Existing Problem identity
+    else No matching Problem and creation permitted
+        E->>SN: Create correlated Problem
+        alt Verified creation
+            SN-->>E: Problem identity
+        else Uncertain response
+            E->>SN: Reconcile using correlation and read-back
+            SN-->>E: Verified or unresolved outcome
+        end
+    end
+    alt Verified native identity
+        E->>DB: Persist Problem reference
+        loop Supporting incidents
+            E->>SN: Verify or establish association
+            SN-->>E: Link result
+            E->>DB: Persist link progress
+        end
+    else Unresolved or conflicting outcome
+        E->>DB: Preserve state for reconciliation or review
+    end
+```
+
+The sequence is a conceptual recovery path. Invalid, conflicting or unverifiable
+evidence can stop execution earlier; uncertain links are not treated as successful.
+The implementation can require explicit reconciliation rather than creating a
+second Problem blindly.
+
+### Routing boundary
+
+Once the native Problem and required incident associations are verified, routing
+uses documented root-cause evidence and supporting severity. It validates the
+target and references, preserves existing independent ownership, and verifies
+remote changes. Individual assignment is conservative; ambiguous or unavailable
+member resolution need not prevent valid group-level routing.
+
+Execution and routing results are separate from the native resolution status.
+A completed candidate is not proof that a technical fix was deployed. See
+[Workflows](WORKFLOWS.md) for the PDI lifecycle demonstration.
+
+---
+
 ## Security and reliability
 
 | Boundary | Safeguard |
 | --- | --- |
-| Client → platform | Bearer token, verified identity and approval checks |
+| Client → platform | OAuth2 password-form token endpoint, JWT Bearer validation, verified identity and approval checks |
 | Platform → ServiceNow | Configured integration identity, validated reference values and instance authorization |
 | Submitter → reviewer | Separate permissions and prohibition of self-review |
 | Reviewer → execution | Exact digest, current evidence, immutable snapshot and legal execution state |
@@ -285,7 +525,66 @@ flowchart LR
 | AI → operational action | Schema/evidence validation; human approval for Problem creation |
 | Callbacks → platform | Configured webhook authentication |
 
+### Identity and write authorization
+
+```mermaid
+flowchart TD
+    Login["Obtain JWT at OAuth2 token endpoint"] --> JWT["Protected request: extract and validate Bearer JWT"]
+    JWT --> V{"Verified and approved identity?"}
+    V -->|"No"| Deny["Reject protected operation"]
+    V -->|"Yes"| Role{"Operation-specific policy"}
+    Role -->|"Authorized"| Service["Application service"]
+    Role -->|"Denied"| Deny
+    Service --> Adapter["Configured ServiceNow integration"]
+    Adapter --> SN["Authorized native operation"]
+
+    classDef entry fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef policy fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    classDef good fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef stop fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D,stroke-width:2px
+    class Login,JWT entry
+    class V,Role policy
+    class Service,Adapter,SN good
+    class Deny stop
+```
+
+This illustrates a protected ITSM write. The exact checks depend on the endpoint.
+Problem submission/review additionally uses explicit authorized platform users
+and instance scope, with separate submitter and reviewer permissions.
+
+The platform authentication mechanism uses FastAPI's declared
+`OAuth2PasswordBearer` scheme and signed JWT access/refresh tokens.
+It is separate from the configured ServiceNow integration identity and
+webhook authentication. It does not imply federated SSO.
+
+### Approval notification transaction boundary
+
+```mermaid
+flowchart LR
+    Webhook["Authenticated callback"] --> Tx["Locked approval transaction"]
+    Tx --> DB[("Commit decision and identity")]
+    DB --> Mail["Best-effort email service"]
+    Mail --> Resend["Resend"]
+    Mail -->|"Failure"| Log["Log; keep committed state"]
+    classDef step fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
+    classDef okay fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
+    classDef warn fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+    class Webhook,Tx,Mail step
+    class DB,Resend okay
+    class Log warn
+```
+
+[ApprovalService](../app/application/approval/service.py) reuses the existing
+[EmailService](../app/infrastructure/email/service.py) through a lazily invoked
+factory supplied by [dependency wiring](../app/api/dependencies/approval.py).
+The [approval repository](../app/infrastructure/database/repositories/user_approval.py)
+locks the approval row before pending-state validation. There is no
+distributed transaction with Resend; no persistent email delivery outbox or
+automatic retry is implemented for these decision messages.
+
 Password and OTP utilities are in [core/security](../app/core/security/). Logging configuration and error handlers are in [logging.py](../app/core/logging.py) and [handlers.py](../app/exceptions/handlers.py). Do not log tokens, email OTPs or credentials. Incident evidence sent to external models must be authorized.
+
+---
 
 ## Code map
 
@@ -301,6 +600,10 @@ A recommended reading order for understanding implementation:
 
 ---
 
-[![Previous](https://img.shields.io/badge/Previous-Setup_Guide-475569?style=for-the-badge)](SETUP_GUIDE.md)
-[![Home](https://img.shields.io/badge/README-475569?style=for-the-badge&logo=github)](../README.md)
-[![Next](https://img.shields.io/badge/Next-Workflows-2563EB?style=for-the-badge)](WORKFLOWS.md)
+<p align="center">
+  <a href="SETUP_GUIDE.md"><img src="https://img.shields.io/badge/Previous%3A%20Setup%20Guide-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAxMkg1IE0xMSA2bC02IDYgNiA2Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Previous: Setup Guide"></a>
+  &nbsp;
+  <a href="../README.md"><img src="https://img.shields.io/badge/Home-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDEwIDktNyA5IDcgTTUgOXYxMmgxNFY5IE0xMCAyMXYtN2g0djciLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Home"></a>
+  &nbsp;
+  <a href="WORKFLOWS.md"><img src="https://img.shields.io/badge/Next%3A%20Workflows-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDEyaDE1IE0xMyA2bDYgNi02IDYiLz48L3N2Zz4%3D&amp;logoColor=white" height="28" alt="Next: Workflows"></a>
+</p>
