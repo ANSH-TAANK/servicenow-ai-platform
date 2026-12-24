@@ -20,15 +20,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure.database.base import Base
 
-# ============================================================
 # Generic Type
-# ============================================================
 
 T = TypeVar("T", bound=Base)
 
-# ============================================================
 # Base Repository
-# ============================================================
 
 
 class BaseRepository(Generic[T]):
@@ -58,9 +54,7 @@ class BaseRepository(Generic[T]):
         self._db = db
         self._model = model
 
-    # ============================================================
     # Create
-    # ============================================================
 
     async def create(
         self,
@@ -89,9 +83,7 @@ class BaseRepository(Generic[T]):
             await self._db.rollback()
             raise
 
-    # ============================================================
     # Get All
-    # ============================================================
 
     async def get_all(
         self,
@@ -117,9 +109,7 @@ class BaseRepository(Generic[T]):
 
         return list(result.scalars().all())
 
-    # ============================================================
     # Count
-    # ============================================================
 
     async def count(self) -> int:
         """
@@ -135,9 +125,7 @@ class BaseRepository(Generic[T]):
 
         return result.scalar_one()
 
-    # ============================================================
     # Exists
-    # ============================================================
 
     async def exists(
         self,
@@ -161,9 +149,7 @@ class BaseRepository(Generic[T]):
 
         return result.scalar_one()
 
-    # ============================================================
     # Update
-    # ============================================================
 
     async def update(
         self,
@@ -189,9 +175,7 @@ class BaseRepository(Generic[T]):
             await self._db.rollback()
             raise
 
-    # ============================================================
     # Hard Delete
-    # ============================================================
 
     async def hard_delete(
         self,

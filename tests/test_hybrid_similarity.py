@@ -29,9 +29,7 @@ from app.application.problem.hybrid_similarity_config import (
     get_semantic_similarity_config,
 )
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -69,9 +67,7 @@ def complete_incident() -> dict:
     }
 
 
-# ============================================================
 # Semantic Score Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -163,9 +159,7 @@ def test_integer_semantic_score_is_accepted(engine):
     assert isinstance(result.semantic_score, float)
 
 
-# ============================================================
 # Lexical Similarity
-# ============================================================
 
 
 def test_identical_lexical_evidence(
@@ -390,9 +384,7 @@ def test_missing_lexical_weight_is_not_redistributed(engine):
     assert result.lexical_score < 1.0
 
 
-# ============================================================
 # Resolution Similarity
-# ============================================================
 
 
 def test_identical_resolution_notes(engine):
@@ -506,9 +498,7 @@ def test_work_notes_are_not_used_as_resolution(engine):
     assert result.resolution_available is False
 
 
-# ============================================================
 # Metadata Similarity
-# ============================================================
 
 
 def test_all_metadata_fields_match(
@@ -737,9 +727,7 @@ def test_unrelated_metadata_fields_are_ignored(engine):
     assert result.metadata_fields_matched == 0
 
 
-# ============================================================
 # Model-Specific Semantic Thresholds
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -820,9 +808,7 @@ def test_same_score_has_different_provider_qualification(
     assert ollama_result.hybrid_score == pytest.approx(gemini_result.hybrid_score)
 
 
-# ============================================================
 # Combined Hybrid Scoring
-# ============================================================
 
 
 def test_identical_complete_incidents(
@@ -1042,9 +1028,7 @@ def test_missing_metadata_does_not_prevent_qualification(
     assert result.qualifies is True
 
 
-# ============================================================
 # Custom Hybrid Configuration
-# ============================================================
 
 
 def test_custom_hybrid_weights(complete_incident):
@@ -1230,9 +1214,7 @@ def test_available_but_unrelated_text_cannot_qualify():
     assert result.qualifies is False
 
 
-# ============================================================
 # Result Consistency and Immutability
-# ============================================================
 
 
 def test_similarity_result_is_immutable(

@@ -16,9 +16,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# ============================================================
 # Base Configuration Model
-# ============================================================
 
 
 class ConfigModel(BaseModel):
@@ -31,9 +29,7 @@ class ConfigModel(BaseModel):
     model_config = {"frozen": True}
 
 
-# ============================================================
 # Application Configuration
-# ============================================================
 
 
 class ApplicationSettings(ConfigModel):
@@ -45,9 +41,7 @@ class ApplicationSettings(ConfigModel):
     debug: bool
 
 
-# ============================================================
 # AI Configuration
-# ============================================================
 
 
 class AISettings(ConfigModel):
@@ -63,21 +57,15 @@ class AISettings(ConfigModel):
 
     ollama_model: str
 
-    # ========================================================
     # Root Cause Analysis Configuration
-    # ========================================================
 
     gemini_rca_enabled: bool = False
 
-    # ========================================================
     # Causal Pattern Detection Configuration
-    # ========================================================
 
     problem_causal_detection_enabled: bool = False
 
-    # ========================================================
     # Semantic Embedding Configuration
-    # ========================================================
 
     embedding_enabled: bool = True
 
@@ -90,9 +78,7 @@ class AISettings(ConfigModel):
     embedding_timeout: int = Field(default=60, gt=0)
 
 
-# ============================================================
 # ServiceNow Configuration
-# ============================================================
 
 
 class ServiceNowSettings(ConfigModel):
@@ -104,9 +90,7 @@ class ServiceNowSettings(ConfigModel):
     table: str
 
 
-# ============================================================
 # API Configuration
-# ============================================================
 
 
 class APISettings(ConfigModel):
@@ -115,9 +99,7 @@ class APISettings(ConfigModel):
     prefix: str
 
 
-# ============================================================
 # Logging Configuration
-# ============================================================
 
 
 class LoggingSettings(ConfigModel):
@@ -126,9 +108,7 @@ class LoggingSettings(ConfigModel):
     level: str
 
 
-# ============================================================
 # HTTP Configuration
-# ============================================================
 
 
 class HTTPSettings(ConfigModel):
@@ -137,9 +117,7 @@ class HTTPSettings(ConfigModel):
     timeout: int
 
 
-# ============================================================
 # Database Configuration
-# ============================================================
 
 
 class DatabaseSettings(ConfigModel):
@@ -178,9 +156,7 @@ class DatabaseSettings(ConfigModel):
         )
 
 
-# ============================================================
 # Security Configuration
-# ============================================================
 
 
 class SecuritySettings(ConfigModel):
@@ -196,9 +172,7 @@ class SecuritySettings(ConfigModel):
 
     refresh_token_expire_days: int
 
-    # ========================================================
     # Problem Management Authorization
-    # ========================================================
 
     problem_authorized_instance_url: str = ""
 
@@ -207,9 +181,7 @@ class SecuritySettings(ConfigModel):
     problem_reviewer_user_ids: frozenset[UUID] = frozenset()
 
 
-# ============================================================
 # Email Configuration
-# ============================================================
 
 
 class EmailSettings(ConfigModel):
@@ -228,9 +200,7 @@ class EmailSettings(ConfigModel):
     test_recipient: str
 
 
-# ============================================================
 # Webhook Configuration
-# ============================================================
 
 
 class WebhookSettings(ConfigModel):
@@ -239,9 +209,7 @@ class WebhookSettings(ConfigModel):
     api_key: str
 
 
-# ============================================================
 # Root Settings
-# ============================================================
 
 
 class Settings(BaseSettings):

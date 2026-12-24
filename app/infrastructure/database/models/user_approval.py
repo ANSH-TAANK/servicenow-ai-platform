@@ -37,9 +37,7 @@ if TYPE_CHECKING:
     from app.infrastructure.database.models.user import User
 
 
-# ============================================================
 # User Approval Model
-# ============================================================
 
 
 class UserApproval(
@@ -53,9 +51,7 @@ class UserApproval(
 
     __tablename__ = TABLE_USER_APPROVALS
 
-    # ============================================================
     # User Relationship
-    # ============================================================
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey(
@@ -66,9 +62,7 @@ class UserApproval(
         index=True,
     )
 
-    # ============================================================
     # Business Approval
-    # ============================================================
 
     status: Mapped[ApprovalStatus] = mapped_column(
         Enum(
@@ -91,9 +85,7 @@ class UserApproval(
         nullable=False,
     )
 
-    # ============================================================
     # Approval Details
-    # ============================================================
 
     approved_by: Mapped[str | None] = mapped_column(
         String(APPROVED_BY_MAX_LENGTH),
@@ -115,9 +107,7 @@ class UserApproval(
         nullable=True,
     )
 
-    # ============================================================
     # ServiceNow Synchronization
-    # ============================================================
 
     servicenow_sync_status: Mapped[ServiceNowSyncStatus] = mapped_column(
         Enum(
@@ -152,9 +142,7 @@ class UserApproval(
         nullable=False,
     )
 
-    # ============================================================
     # Relationships
-    # ============================================================
 
     user: Mapped["User"] = relationship(
         back_populates="approvals",

@@ -17,9 +17,7 @@ from pydantic import BaseModel
 
 from app.domain.enums.identity import IdentityStatus
 
-# ============================================================
 # Verify Identity Response
-# ============================================================
 
 
 class VerifyIdentityResponse(BaseModel):

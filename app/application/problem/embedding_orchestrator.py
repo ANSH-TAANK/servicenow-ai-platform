@@ -22,9 +22,7 @@ from app.exceptions.ai import AIProviderUnavailableError
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Embedding Result
-# ============================================================
 
 
 @dataclass
@@ -51,9 +49,7 @@ class EmbeddingResult:
         return len(self.embeddings)
 
 
-# ============================================================
 # Embedding Orchestrator
-# ============================================================
 
 
 class EmbeddingOrchestrator:
@@ -80,9 +76,7 @@ class EmbeddingOrchestrator:
             self._batch_size,
         )
 
-    # ========================================================
     # Embedding Validation
-    # ========================================================
 
     @staticmethod
     def _validate_batch(
@@ -143,9 +137,7 @@ class EmbeddingOrchestrator:
 
         return expected_dimension
 
-    # ========================================================
     # Provider Batch Processing
-    # ========================================================
 
     def _generate_with_provider(
         self,
@@ -180,9 +172,7 @@ class EmbeddingOrchestrator:
 
         return all_embeddings
 
-    # ========================================================
     # Public Embedding Workflow
-    # ========================================================
 
     def embed(
         self,

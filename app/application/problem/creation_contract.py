@@ -24,9 +24,7 @@ from app.application.problem.rca_evidence import validate_rca_evidence
 from app.domain.problem.entities import Problem, RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
 
-# ============================================================
 # ServiceNow Field Constraints
-# ============================================================
 
 
 SHORT_DESCRIPTION_MAX_LENGTH = 160
@@ -37,9 +35,7 @@ HTML_FIELD_MAX_LENGTH = 65536
 SYS_ID_PATTERN = re.compile(r"[0-9a-f]{32}")
 
 
-# ============================================================
 # Immutable Problem Creation Snapshot
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,9 +67,7 @@ class ProblemCreationSnapshot:
     fix_recommendation: str | None = None
     duplicate_review: DuplicateReviewEvidence | None = None
 
-    # --------------------------------------------------------
     # Domain Entity Reconstruction
-    # --------------------------------------------------------
 
     def to_problem(self) -> Problem:
         """Reconstruct an independent domain Problem."""
@@ -102,17 +96,13 @@ class ProblemCreationSnapshot:
         )
 
 
-# ============================================================
 # Creation Contract Validator
-# ============================================================
 
 
 class ProblemCreationContract:
     """Build validated, immutable Problem creation snapshots."""
 
-    # --------------------------------------------------------
     # Text Validation
-    # --------------------------------------------------------
 
     @staticmethod
     def _validate_required_text(
@@ -150,9 +140,7 @@ class ProblemCreationContract:
             max_length=max_length,
         )
 
-    # --------------------------------------------------------
     # ServiceNow Identifier Validation
-    # --------------------------------------------------------
 
     @staticmethod
     def _validate_sys_id(
@@ -208,9 +196,7 @@ class ProblemCreationContract:
 
         return tuple(sorted(validated_ids))
 
-    # --------------------------------------------------------
     # Evidence Fingerprint
-    # --------------------------------------------------------
 
     @classmethod
     def build_evidence_fingerprint(
@@ -262,9 +248,7 @@ class ProblemCreationContract:
 
         return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
-    # --------------------------------------------------------
     # Creation Snapshot Construction
-    # --------------------------------------------------------
 
     @classmethod
     def build_snapshot(

@@ -14,9 +14,7 @@ from app.infrastructure.database.repositories.user import UserRepository
 from app.infrastructure.database.session import get_db
 from app.infrastructure.servicenow.user_service import ServiceNowUserService
 
-# ============================================================
 # ServiceNow User Service Dependency
-# ============================================================
 
 
 def get_servicenow_user_service() -> ServiceNowUserService:
@@ -31,9 +29,7 @@ def get_servicenow_user_service() -> ServiceNowUserService:
     )
 
 
-# ============================================================
 # Identity Service Dependency
-# ============================================================
 
 
 async def get_identity_service(

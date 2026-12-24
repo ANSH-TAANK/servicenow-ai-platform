@@ -22,9 +22,7 @@ from app.infrastructure.database.models.incident_resolution import (
 )
 from app.infrastructure.database.repositories.base import BaseRepository
 
-# ============================================================
 # Incident Resolution Event Repository
-# ============================================================
 
 
 class IncidentResolutionRepository(
@@ -44,9 +42,7 @@ class IncidentResolutionRepository(
             model=IncidentResolutionEvent,
         )
 
-    # ========================================================
     # Get By Event ID
-    # ========================================================
 
     async def get_by_event_id(
         self,
@@ -68,9 +64,7 @@ class IncidentResolutionRepository(
 
         return result.scalar_one_or_none()
 
-    # ========================================================
     # Atomic Event Registration
-    # ========================================================
 
     async def register_event(
         self,
@@ -113,9 +107,7 @@ class IncidentResolutionRepository(
 
         return result.scalar_one_or_none()
 
-    # ========================================================
     # Mark Email As Sent
-    # ========================================================
 
     async def mark_sent(
         self,
@@ -133,9 +125,7 @@ class IncidentResolutionRepository(
 
         return await self.update(event)
 
-    # ========================================================
     # Mark Processing As Failed
-    # ========================================================
 
     async def mark_failed(
         self,

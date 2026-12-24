@@ -12,9 +12,7 @@ This module DOES NOT:
 
 from app.core.webhook import WebhookSecurity
 
-# ============================================================
 # Webhook Security Dependency
-# ============================================================
 
 
 def get_webhook_security() -> WebhookSecurity:

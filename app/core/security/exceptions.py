@@ -11,9 +11,7 @@ This module DOES NOT:
 - Access the database.
 """
 
-# ============================================================
 # Base Security Exception
-# ============================================================
 
 
 class SecurityError(Exception):
@@ -22,9 +20,7 @@ class SecurityError(Exception):
     """
 
 
-# ============================================================
 # Invalid Token
-# ============================================================
 
 
 class InvalidTokenError(SecurityError):
@@ -33,9 +29,7 @@ class InvalidTokenError(SecurityError):
     """
 
 
-# ============================================================
 # Expired Token
-# ============================================================
 
 
 class ExpiredTokenError(SecurityError):
@@ -44,9 +38,7 @@ class ExpiredTokenError(SecurityError):
     """
 
 
-# ============================================================
 # Invalid Token Type
-# ============================================================
 
 
 class InvalidTokenTypeError(SecurityError):

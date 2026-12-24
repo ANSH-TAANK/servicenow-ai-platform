@@ -18,9 +18,7 @@ from app.api.dependencies.email import get_email_service
 from app.application.approval.service import ApprovalService
 from app.infrastructure.database.session import get_db
 
-# ============================================================
 # Approval Service Dependency
-# ============================================================
 
 
 async def get_approval_service(

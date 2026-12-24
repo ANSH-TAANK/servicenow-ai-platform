@@ -16,9 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from app.core.config import settings
 
-# ============================================================
 # Database URL Builder
-# ============================================================
 
 
 def build_database_url() -> str:
@@ -37,9 +35,7 @@ def build_database_url() -> str:
     )
 
 
-# ============================================================
 # Database Engine
-# ============================================================
 
 engine: AsyncEngine = create_async_engine(
     build_database_url(),

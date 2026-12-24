@@ -22,9 +22,7 @@ from app.infrastructure.servicenow.client import ServiceNowClient
 from app.infrastructure.servicenow.endpoints import INCIDENT, PROBLEM
 from app.infrastructure.servicenow.problem_service import ServiceNowProblemService
 
-# ============================================================
 # Test Data Factories
-# ============================================================
 
 
 def make_response(result: object) -> Mock:
@@ -71,9 +69,7 @@ def make_problem(problem_id: int) -> dict:
     }
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -93,9 +89,7 @@ def service(client: Mock) -> ServiceNowProblemService:
     return ServiceNowProblemService(client=client)
 
 
-# ============================================================
 # Test 1 - Incident Source Query
-# ============================================================
 
 
 def test_historical_queries_include_source_filter(
@@ -117,9 +111,7 @@ def test_historical_queries_include_source_filter(
         assert "u_created_from=fastapi_ai_platform" in (query.split("^"))
 
 
-# ============================================================
 # Test 2 - Current-State Query Guard
-# ============================================================
 
 
 def test_historical_queries_include_current_state_guard(
@@ -138,9 +130,7 @@ def test_historical_queries_include_current_state_guard(
         assert "stateIN6,7" in query.split("^")
 
 
-# ============================================================
 # Test 3 - Resolution Timestamp Query
-# ============================================================
 
 
 def test_resolved_query_contains_timestamp_conditions(
@@ -157,9 +147,7 @@ def test_resolved_query_contains_timestamp_conditions(
     assert "ORDERBYDESCresolved_at" in query.split("^")
 
 
-# ============================================================
 # Test 4 - Closure Timestamp Query
-# ============================================================
 
 
 def test_closed_query_contains_timestamp_conditions(
@@ -176,9 +164,7 @@ def test_closed_query_contains_timestamp_conditions(
     assert "ORDERBYDESCclosed_at" in query.split("^")
 
 
-# ============================================================
 # Test 5 - Historical Incident Pagination
-# ============================================================
 
 
 def test_historical_incident_pagination(
@@ -223,9 +209,7 @@ def test_historical_incident_pagination(
     assert third_request["sysparm_offset"] == "0"
 
 
-# ============================================================
 # Test 6 - Incident Deduplication
-# ============================================================
 
 
 def test_duplicate_incidents_are_removed(
@@ -253,9 +237,7 @@ def test_duplicate_incidents_are_removed(
     }
 
 
-# ============================================================
 # Test 7 - Incident Sorting
-# ============================================================
 
 
 def test_incidents_are_sorted_by_latest_update(
@@ -293,9 +275,7 @@ def test_incidents_are_sorted_by_latest_update(
     ]
 
 
-# ============================================================
 # Test 8 - Maximum Historical Record Limit
-# ============================================================
 
 
 def test_historical_incidents_respect_max_records(
@@ -350,9 +330,7 @@ def test_historical_incidents_respect_max_records(
         assert params["sysparm_limit"] == "2"
 
 
-# ============================================================
 # Test 9 - Empty Historical Response
-# ============================================================
 
 
 def test_empty_historical_incident_response(
@@ -366,9 +344,7 @@ def test_empty_historical_incident_response(
     assert client.get.call_count == 2
 
 
-# ============================================================
 # Test 10 - Invalid Historical Response
-# ============================================================
 
 
 def test_invalid_historical_incident_response(
@@ -386,9 +362,7 @@ def test_invalid_historical_incident_response(
         service.get_historical_incidents()
 
 
-# ============================================================
 # Test 11 - Invalid Lookback Period
-# ============================================================
 
 
 def test_invalid_lookback_period(
@@ -408,9 +382,7 @@ def test_invalid_lookback_period(
     client.get.assert_not_called()
 
 
-# ============================================================
 # Test 12 - Invalid Pagination Parameters
-# ============================================================
 
 
 def test_invalid_pagination_parameters(
@@ -449,9 +421,7 @@ def test_invalid_pagination_parameters(
     client.get.assert_not_called()
 
 
-# ============================================================
 # Test 13 - Existing Problem Retrieval
-# ============================================================
 
 
 def test_existing_problems_are_retrieved(
@@ -490,9 +460,7 @@ def test_existing_problems_are_retrieved(
     assert "fix_notes" in fields
 
 
-# ============================================================
 # Test 14 - Existing Problem Pagination
-# ============================================================
 
 
 def test_existing_problem_pagination(
@@ -532,9 +500,7 @@ def test_existing_problem_pagination(
     assert second_request["sysparm_offset"] == "2"
 
 
-# ============================================================
 # Test 15 - Invalid Existing Problem Response
-# ============================================================
 
 
 def test_invalid_existing_problem_response(

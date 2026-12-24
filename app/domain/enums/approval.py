@@ -13,9 +13,7 @@ This module DOES NOT:
 
 from enum import Enum
 
-# ============================================================
 # Approval Status
-# ============================================================
 
 
 class ApprovalStatus(str, Enum):
@@ -28,9 +26,7 @@ class ApprovalStatus(str, Enum):
     REJECTED = "rejected"
 
 
-# ============================================================
 # Approval Type
-# ============================================================
 
 
 class ApprovalType(str, Enum):
@@ -42,9 +38,7 @@ class ApprovalType(str, Enum):
     AUTO = "auto"
 
 
-# ============================================================
 # ServiceNow Sync Status
-# ============================================================
 
 
 class ServiceNowSyncStatus(str, Enum):

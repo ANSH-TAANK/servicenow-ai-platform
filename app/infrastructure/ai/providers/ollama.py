@@ -20,9 +20,7 @@ from app.infrastructure.ai.providers.utils import parse_ai_response
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Ollama Provider
-# ============================================================
 
 
 class OllamaProvider(AIProvider):
@@ -49,9 +47,7 @@ class OllamaProvider(AIProvider):
             self._model_name,
         )
 
-    # ============================================================
     # Prediction
-    # ============================================================
 
     def predict(
         self,

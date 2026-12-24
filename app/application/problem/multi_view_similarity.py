@@ -19,9 +19,7 @@ This module DOES NOT:
 from dataclasses import dataclass
 
 
-# ============================================================
 # Multi-view Similarity Configuration
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,9 +70,7 @@ class MultiViewSimilarityConfig:
             )
 
 
-# ============================================================
 # Multi-view Similarity Result
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,9 +149,7 @@ class MultiViewSimilarityResult:
         )
 
 
-# ============================================================
 # Multi-view Similarity Engine
-# ============================================================
 
 
 class MultiViewSimilarityEngine:
@@ -171,9 +165,7 @@ class MultiViewSimilarityEngine:
 
         self._config = config
 
-    # ========================================================
     # Similarity Score Validation
-    # ========================================================
 
     @staticmethod
     def _validate_score(
@@ -198,9 +190,7 @@ class MultiViewSimilarityEngine:
 
         return float(value)
 
-    # ========================================================
     # Similarity Evaluation
-    # ========================================================
 
     def calculate(
         self,

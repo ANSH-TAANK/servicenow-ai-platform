@@ -10,9 +10,7 @@ from typing import Any
 
 from app.core.constants import APPLICATION_ERROR
 
-# ============================================================
 # Base Application Exception
-# ============================================================
 
 
 class BaseApplicationException(Exception):

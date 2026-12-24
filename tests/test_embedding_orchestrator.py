@@ -22,9 +22,7 @@ from app.application.problem.embedding_orchestrator import (
 )
 from app.exceptions.ai import AIProviderUnavailableError, GeminiAPIError, OllamaAPIError
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 def make_provider(
@@ -76,9 +74,7 @@ def orchestrator(
     )
 
 
-# ============================================================
 # Embedding Result Tests
-# ============================================================
 
 
 def test_embedding_result_properties():
@@ -108,9 +104,7 @@ def test_empty_embedding_result():
     assert result.dimensions == 0
 
 
-# ============================================================
 # Configuration Tests
-# ============================================================
 
 
 @pytest.mark.parametrize("batch_size", [0, -1, -10])
@@ -131,9 +125,7 @@ def test_no_configured_providers():
         orchestrator.embed(["Incident text"])
 
 
-# ============================================================
 # Provider Priority Tests
-# ============================================================
 
 
 def test_primary_provider_success(
@@ -183,9 +175,7 @@ def test_single_provider_success(ollama_provider):
     assert result.count == 1
 
 
-# ============================================================
 # Batch Processing Tests
-# ============================================================
 
 
 def test_batch_processing(
@@ -254,9 +244,7 @@ def test_exact_batch_size(
     ollama_provider.embed.assert_called_once()
 
 
-# ============================================================
 # Input Validation Tests
-# ============================================================
 
 
 def test_empty_input(
@@ -294,9 +282,7 @@ def test_invalid_input(
     gemini_provider.embed.assert_not_called()
 
 
-# ============================================================
 # Automatic Failover Tests
-# ============================================================
 
 
 def test_primary_provider_failure(
@@ -389,9 +375,7 @@ def test_single_provider_failure(ollama_provider):
         orchestrator.embed(["Incident text"])
 
 
-# ============================================================
 # Embedding Validation Tests
-# ============================================================
 
 
 @pytest.mark.parametrize(

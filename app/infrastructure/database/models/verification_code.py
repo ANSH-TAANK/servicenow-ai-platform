@@ -33,9 +33,7 @@ if TYPE_CHECKING:
     from app.infrastructure.database.models.user import User
 
 
-# ============================================================
 # Verification Code Model
-# ============================================================
 
 
 class VerificationCode(
@@ -49,9 +47,7 @@ class VerificationCode(
 
     __tablename__ = TABLE_VERIFICATION_CODES
 
-    # ============================================================
     # Ownership
-    # ============================================================
 
     user_id: Mapped[UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -60,9 +56,7 @@ class VerificationCode(
         index=True,
     )
 
-    # ============================================================
     # Verification Details
-    # ============================================================
 
     purpose: Mapped[VerificationPurpose] = mapped_column(
         Enum(
@@ -99,9 +93,7 @@ class VerificationCode(
         nullable=True,
     )
 
-    # ============================================================
     # Security
-    # ============================================================
 
     failed_attempts: Mapped[int] = mapped_column(
         Integer,
@@ -122,9 +114,7 @@ class VerificationCode(
         nullable=True,
     )
 
-    # ============================================================
     # Relationships
-    # ============================================================
 
     user: Mapped["User"] = relationship(
         back_populates="verification_codes",

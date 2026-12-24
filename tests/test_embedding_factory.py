@@ -20,9 +20,7 @@ from app.core.config import settings
 from app.exceptions.ai import AIProviderUnavailableError
 from app.infrastructure.ai import embedding_factory
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -98,9 +96,7 @@ def mock_gemini(monkeypatch):
     return constructor
 
 
-# ============================================================
 # Global Configuration Tests
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -127,9 +123,7 @@ def test_embeddings_globally_disabled(
     mock_gemini.assert_not_called()
 
 
-# ============================================================
 # Provider Registration Tests
-# ============================================================
 
 
 def test_ollama_only_registration(
@@ -201,9 +195,7 @@ def test_registration_does_not_generate_embeddings(
     mock_gemini.return_value.embed.assert_not_called()
 
 
-# ============================================================
 # Provider Initialization Failure Tests
-# ============================================================
 
 
 def test_ollama_initialization_failure(
@@ -277,9 +269,7 @@ def test_ollama_failure_does_not_enable_gemini(
     mock_gemini.assert_not_called()
 
 
-# ============================================================
 # Orchestrator Factory Tests
-# ============================================================
 
 
 def test_orchestrator_creation(
@@ -413,9 +403,7 @@ def test_orchestrator_with_no_available_providers(
         orchestrator.embed(["Incident description"])
 
 
-# ============================================================
 # Factory and Orchestrator Integration Tests
-# ============================================================
 
 
 def test_factory_orchestrator_primary_provider(

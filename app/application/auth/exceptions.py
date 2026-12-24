@@ -36,9 +36,7 @@ from app.core.constants import (
 )
 from app.exceptions.base import BaseApplicationException
 
-# ============================================================
 # Base Authentication Exception
-# ============================================================
 
 
 class AuthenticationError(
@@ -64,9 +62,7 @@ class AuthenticationError(
         )
 
 
-# ============================================================
 # Email Already Exists
-# ============================================================
 
 
 class EmailAlreadyExistsError(
@@ -88,9 +84,7 @@ class EmailAlreadyExistsError(
         )
 
 
-# ============================================================
 # Username Already Exists
-# ============================================================
 
 
 class UsernameAlreadyExistsError(
@@ -117,9 +111,7 @@ class UsernameAlreadyExistsError(
         )
 
 
-# ============================================================
 # User Not Found
-# ============================================================
 
 
 class UserNotFoundError(AuthenticationError):
@@ -138,9 +130,7 @@ class UserNotFoundError(AuthenticationError):
         )
 
 
-# ============================================================
 # Invalid Credentials
-# ============================================================
 
 
 class InvalidCredentialsError(AuthenticationError):
@@ -159,9 +149,7 @@ class InvalidCredentialsError(AuthenticationError):
         )
 
 
-# ============================================================
 # Inactive User
-# ============================================================
 
 
 class UserInactiveError(AuthenticationError):
@@ -181,9 +169,7 @@ class UserInactiveError(AuthenticationError):
         )
 
 
-# ============================================================
 # Invalid Password
-# ============================================================
 
 
 class InvalidPasswordError(AuthenticationError):
@@ -203,9 +189,7 @@ class InvalidPasswordError(AuthenticationError):
         )
 
 
-# ============================================================
 # Invalid Username
-# ============================================================
 
 
 class InvalidUsernameError(AuthenticationError):
@@ -225,9 +209,7 @@ class InvalidUsernameError(AuthenticationError):
         )
 
 
-# ============================================================
 # Verification Code Not Found
-# ============================================================
 
 
 class VerificationCodeNotFoundError(
@@ -249,9 +231,7 @@ class VerificationCodeNotFoundError(
         )
 
 
-# ============================================================
 # Verification Code Expired
-# ============================================================
 
 
 class VerificationCodeExpiredError(
@@ -273,9 +253,7 @@ class VerificationCodeExpiredError(
         )
 
 
-# ============================================================
 # Verification Code Invalid
-# ============================================================
 
 
 class VerificationCodeInvalidError(
@@ -297,9 +275,7 @@ class VerificationCodeInvalidError(
         )
 
 
-# ============================================================
 # Verification Attempts Exceeded
-# ============================================================
 
 
 class VerificationAttemptsExceededError(
@@ -321,9 +297,7 @@ class VerificationAttemptsExceededError(
         )
 
 
-# ============================================================
 # Verification Resend Limit Exceeded
-# ============================================================
 
 
 class VerificationResendLimitExceededError(
@@ -346,9 +320,7 @@ class VerificationResendLimitExceededError(
         )
 
 
-# ============================================================
 # Verification Resend Too Soon
-# ============================================================
 
 
 class VerificationResendTooSoonError(
@@ -371,9 +343,7 @@ class VerificationResendTooSoonError(
         )
 
 
-# ============================================================
 # Verification Already Completed
-# ============================================================
 
 
 class VerificationAlreadyCompletedError(
@@ -411,9 +381,7 @@ class UserNotVerifiedError(AuthenticationError):
         )
 
 
-# ============================================================
 # User Already Linked To ServiceNow
-# ============================================================
 
 
 class UserAlreadyLinkedToServiceNowError(AuthenticationError):
@@ -433,9 +401,7 @@ class UserAlreadyLinkedToServiceNowError(AuthenticationError):
         )
 
 
-# ============================================================
 # Access Request Already Exists
-# ============================================================
 
 
 class AccessRequestAlreadyExistsError(AuthenticationError):

@@ -27,9 +27,7 @@ from pydantic import TypeAdapter, ValidationError
 from app.application.problem.creation_contract import ProblemCreationSnapshot
 from app.application.problem.duplicate_review import DuplicateReviewEvidence
 
-# ============================================================
 # Snapshot Serialization Configuration
-# ============================================================
 
 
 SNAPSHOT_SCHEMA_VERSION = 1
@@ -46,9 +44,7 @@ DUPLICATE_REVIEW_FIELDS = SNAPSHOT_FIELDS | {"duplicate_review"}
 SNAPSHOT_ADAPTER = TypeAdapter(ProblemCreationSnapshot)
 
 
-# ============================================================
 # Serialized Snapshot
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,17 +60,13 @@ class SerializedProblemSnapshot:
     snapshot_schema_version: int = SNAPSHOT_SCHEMA_VERSION
 
 
-# ============================================================
 # Problem Snapshot Codec
-# ============================================================
 
 
 class ProblemSnapshotCodec:
     """Serialize and restore trusted Problem creation snapshots."""
 
-    # ========================================================
     # Canonical JSON
-    # ========================================================
 
     @staticmethod
     def _canonical_json(
@@ -95,9 +87,7 @@ class ProblemSnapshotCodec:
 
             raise ValueError("Snapshot contains invalid JSON data.") from exc
 
-    # ========================================================
     # SHA-256 Validation
-    # ========================================================
 
     @staticmethod
     def _validate_digest(
@@ -110,9 +100,7 @@ class ProblemSnapshotCodec:
 
         return value
 
-    # ========================================================
     # Snapshot Digest
-    # ========================================================
 
     @classmethod
     def _build_digest(
@@ -134,9 +122,7 @@ class ProblemSnapshotCodec:
 
         return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
-    # ========================================================
     # Snapshot Serialization
-    # ========================================================
 
     @classmethod
     def serialize(
@@ -187,9 +173,7 @@ class ProblemSnapshotCodec:
             snapshot_schema_version=schema_version,
         )
 
-    # ========================================================
     # Snapshot Deserialization
-    # ========================================================
 
     @classmethod
     def deserialize(
@@ -207,9 +191,7 @@ class ProblemSnapshotCodec:
         replace current RCA or incident evidence validation.
         """
 
-        # ----------------------------------------------------
         # Schema Version Validation
-        # ----------------------------------------------------
 
         if (
             isinstance(snapshot_schema_version, bool)
@@ -220,9 +202,7 @@ class ProblemSnapshotCodec:
         ):
             raise ValueError("Unsupported snapshot schema version.")
 
-        # ----------------------------------------------------
         # Snapshot Structure Validation
-        # ----------------------------------------------------
 
         if not isinstance(snapshot, dict):
             raise ValueError("Persisted snapshot must be a dictionary.")
@@ -237,9 +217,7 @@ class ProblemSnapshotCodec:
                 "Persisted snapshot contains missing " "or unexpected fields."
             )
 
-        # ----------------------------------------------------
         # Digest Validation
-        # ----------------------------------------------------
 
         expected_digest = cls._validate_digest(
             value=snapshot_digest,
@@ -262,9 +240,7 @@ class ProblemSnapshotCodec:
         ):
             raise ValueError("Persisted snapshot failed integrity verification.")
 
-        # ----------------------------------------------------
         # Evidence Fingerprint Consistency
-        # ----------------------------------------------------
 
         stored_fingerprint = cls._validate_digest(
             value=snapshot.get("evidence_fingerprint"),
@@ -280,9 +256,7 @@ class ProblemSnapshotCodec:
                 "the persisted evidence fingerprint."
             )
 
-        # ----------------------------------------------------
         # Restore Immutable Snapshot
-        # ----------------------------------------------------
 
         try:
 
@@ -294,9 +268,7 @@ class ProblemSnapshotCodec:
                 "Persisted snapshot failed structure validation."
             ) from None
 
-        # ----------------------------------------------------
         # Round-Trip Integrity Verification
-        # ----------------------------------------------------
 
         # Reject representations that change meaning or type
         # through implicit validation or coercion.

@@ -23,9 +23,7 @@ from app.infrastructure.database.models.servicenow_connection import (
 )
 from app.infrastructure.database.repositories.base import BaseRepository
 
-# ============================================================
 # ServiceNow Connection Repository
-# ============================================================
 
 
 class ServiceNowConnectionRepository(
@@ -35,9 +33,7 @@ class ServiceNowConnectionRepository(
     Repository for ServiceNowConnection database operations.
     """
 
-    # ============================================================
     # Constructor
-    # ============================================================
 
     def __init__(
         self,
@@ -56,9 +52,7 @@ class ServiceNowConnectionRepository(
             model=ServiceNowConnection,
         )
 
-    # ============================================================
     # Get By ID
-    # ============================================================
 
     async def get_by_id(
         self,
@@ -78,9 +72,7 @@ class ServiceNowConnectionRepository(
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get By User ID
-    # ============================================================
 
     async def get_by_user_id(
         self,
@@ -100,9 +92,7 @@ class ServiceNowConnectionRepository(
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get By Instance URL
-    # ============================================================
 
     async def get_by_instance_url(
         self,
@@ -122,9 +112,7 @@ class ServiceNowConnectionRepository(
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get Active Connection
-    # ============================================================
 
     async def get_active_connection(
         self,

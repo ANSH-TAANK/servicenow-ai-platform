@@ -13,9 +13,7 @@ from app.infrastructure.ai.models import AIProviderRequest, AIProviderResponse
 logger = get_logger(__name__)
 
 
-# ============================================================
 # AI Orchestrator
-# ============================================================
 
 
 class AIOrchestrator(AIProvider):
@@ -31,9 +29,7 @@ class AIOrchestrator(AIProvider):
 
         self._providers = providers
 
-    # ========================================================
     # Prediction
-    # ========================================================
 
     def predict(
         self,

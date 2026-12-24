@@ -46,9 +46,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# ============================================================
 # Duplicate Detection Decision
-# ============================================================
 
 
 class DuplicateDecision(str, Enum):
@@ -59,9 +57,7 @@ class DuplicateDecision(str, Enum):
     REQUIRES_REVIEW = "requires_review"
 
 
-# ============================================================
 # Duplicate Detection Result
-# ============================================================
 
 
 @dataclass
@@ -92,9 +88,7 @@ class DuplicateDetectionResult:
     duplicate_review: DuplicateReviewEvidence | None = None
 
 
-# ============================================================
 # Infrastructure Comparison Result
-# ============================================================
 
 
 @dataclass
@@ -134,9 +128,7 @@ class _InfrastructureComparison:
         return self.has_infrastructure_match or self.has_infrastructure_conflict
 
 
-# ============================================================
 # Deterministic Comparison Evidence
-# ============================================================
 
 
 @dataclass
@@ -171,9 +163,7 @@ class _DeterministicComparison:
         return self.linked_incident_count > 0
 
 
-# ============================================================
 # HTML Text Extraction
-# ============================================================
 
 
 class _HTMLTextExtractor(HTMLParser):
@@ -242,17 +232,13 @@ class _HTMLTextExtractor(HTMLParser):
         return "".join(self._parts)
 
 
-# ============================================================
 # Problem Duplicate Detector
-# ============================================================
 
 
 class ProblemDuplicateDetector:
     """Evaluate potential duplicate ServiceNow Problems."""
 
-    # ========================================================
     # Optional Semantic Comparison Configuration
-    # ========================================================
 
     # Provisional review thresholds, NOT duplicate acceptance thresholds.
     # Keep these independent of incident-clustering configuration.
@@ -275,9 +261,7 @@ class ProblemDuplicateDetector:
         self._embedding_orchestrator = embedding_orchestrator
         self._relevance_provider = relevance_provider
 
-    # ========================================================
     # Problem Lifecycle Configuration
-    # ========================================================
 
     _ACTIVE_STATES = frozenset(
         {
@@ -295,9 +279,7 @@ class ProblemDuplicateDetector:
         }
     )
 
-    # ========================================================
     # Deterministic Comparison Configuration
-    # ========================================================
 
     _GENERIC_CAUSAL_TEXTS = frozenset(
         {
@@ -325,9 +307,7 @@ class ProblemDuplicateDetector:
         }
     )
 
-    # ========================================================
     # Text Normalization
-    # ========================================================
 
     @staticmethod
     def _clean_text(value: object) -> str:
@@ -366,9 +346,7 @@ class ProblemDuplicateDetector:
 
         return " ".join(text.split())
 
-    # ========================================================
     # ServiceNow Reference Normalization
-    # ========================================================
 
     @staticmethod
     def _get_reference_value(value: object) -> str | None:
@@ -434,9 +412,7 @@ class ProblemDuplicateDetector:
             and first_value != second_value
         )
 
-    # ========================================================
     # Problem Lifecycle Evaluation
-    # ========================================================
 
     @classmethod
     def _get_problem_state(
@@ -496,9 +472,7 @@ class ProblemDuplicateDetector:
 
         return cls._get_problem_state(value) is None
 
-    # ========================================================
     # Existing Incident-to-Problem Associations
-    # ========================================================
 
     @classmethod
     def _get_linked_problem_ids(
@@ -615,9 +589,7 @@ class ProblemDuplicateDetector:
 
         return linked_problem_ids - available_problem_ids
 
-    # ========================================================
     # Deterministic Text Comparison
-    # ========================================================
 
     @classmethod
     def _has_meaningful_causal_text(
@@ -696,9 +668,7 @@ class ProblemDuplicateDetector:
 
         return len(intersection) / len(union)
 
-    # ========================================================
     # Infrastructure and Classification Comparison
-    # ========================================================
 
     @classmethod
     def _compare_infrastructure(
@@ -744,9 +714,7 @@ class ProblemDuplicateDetector:
             ),
         )
 
-    # ========================================================
     # Deterministic Evidence Collection
-    # ========================================================
 
     @classmethod
     def _build_deterministic_comparison(
@@ -824,9 +792,7 @@ class ProblemDuplicateDetector:
             problem_state=cls._get_problem_state(existing_problem.get("state")),
         )
 
-    # ========================================================
     # Individual Problem Decision Evaluation
-    # ========================================================
 
     @classmethod
     def _build_detection_result(
@@ -889,9 +855,7 @@ class ProblemDuplicateDetector:
 
         reasons: list[str] = []
 
-        # ----------------------------------------------------
         # 1. Collect positive evidence
-        # ----------------------------------------------------
 
         if comparison.symptom_exact_match:
             reasons.append("Exact normalized symptom match.")
@@ -914,9 +878,7 @@ class ProblemDuplicateDetector:
                 "incidents already reference this Problem."
             )
 
-        # ----------------------------------------------------
         # 2. Determine whether the Problem is relevant
-        # ----------------------------------------------------
 
         relevant = (
             comparison.symptom_exact_match
@@ -967,9 +929,7 @@ class ProblemDuplicateDetector:
                 reasons=reasons,
             )
 
-        # ----------------------------------------------------
         # 3. Evaluate conflicting evidence
-        # ----------------------------------------------------
 
         if infrastructure.configuration_item_conflict:
             reasons.append("Conflicting configuration items.")
@@ -996,9 +956,7 @@ class ProblemDuplicateDetector:
                 reasons=reasons,
             )
 
-        # ----------------------------------------------------
         # 4. Evaluate Problem lifecycle
-        # ----------------------------------------------------
 
         if comparison.problem_state is None:
 
@@ -1025,9 +983,7 @@ class ProblemDuplicateDetector:
                 reasons=reasons,
             )
 
-        # ----------------------------------------------------
         # 5. Evaluate causal evidence
-        # ----------------------------------------------------
 
         if not comparison.has_comparable_causal_evidence:
 
@@ -1042,9 +998,7 @@ class ProblemDuplicateDetector:
                 reasons=reasons,
             )
 
-        # ----------------------------------------------------
         # 6. Evaluate strong duplicate evidence
-        # ----------------------------------------------------
 
         strong_duplicate = (
             comparison.symptom_exact_match
@@ -1070,9 +1024,7 @@ class ProblemDuplicateDetector:
                 reasons=reasons,
             )
 
-        # ----------------------------------------------------
         # 7. Conservative fallback
-        # ----------------------------------------------------
 
         reasons.append(
             "Related Problem detected, but available evidence "
@@ -1086,9 +1038,7 @@ class ProblemDuplicateDetector:
             reasons=reasons,
         )
 
-    # ========================================================
     # Existing Association Safeguards
-    # ========================================================
 
     @classmethod
     def _has_invalid_problem_reference(
@@ -1166,9 +1116,7 @@ class ProblemDuplicateDetector:
         This method never modifies existing associations.
         """
 
-        # ----------------------------------------------------
         # 1. Reject malformed Problem references
-        # ----------------------------------------------------
 
         if cls._has_invalid_problem_reference(supporting_incidents):
 
@@ -1179,18 +1127,14 @@ class ProblemDuplicateDetector:
                 ],
             )
 
-        # ----------------------------------------------------
         # 2. Retrieve existing Problem associations
-        # ----------------------------------------------------
 
         linked_problem_ids = cls._get_linked_problem_ids(supporting_incidents)
 
         if not linked_problem_ids:
             return None
 
-        # ----------------------------------------------------
         # 3. Detect multiple Problem associations
-        # ----------------------------------------------------
 
         if cls._has_multiple_problem_associations(supporting_incidents):
 
@@ -1206,9 +1150,7 @@ class ProblemDuplicateDetector:
                 ],
             )
 
-        # ----------------------------------------------------
         # 4. Detect unavailable linked Problems
-        # ----------------------------------------------------
 
         missing_problem_ids = cls._get_missing_linked_problem_ids(
             supporting_incidents,
@@ -1227,9 +1169,7 @@ class ProblemDuplicateDetector:
                 ],
             )
 
-        # ----------------------------------------------------
         # 5. Retrieve the linked Problem
-        # ----------------------------------------------------
 
         linked_problems = cls._find_linked_problems(
             supporting_incidents,
@@ -1255,9 +1195,7 @@ class ProblemDuplicateDetector:
 
         problem_state = cls._get_problem_state(linked_problem.get("state"))
 
-        # ----------------------------------------------------
         # 6. Evaluate linked Problem lifecycle
-        # ----------------------------------------------------
 
         if problem_state is None:
 
@@ -1284,15 +1222,11 @@ class ProblemDuplicateDetector:
                 ],
             )
 
-        # ----------------------------------------------------
         # 7. Allow normal evaluation
-        # ----------------------------------------------------
 
         return None
 
-    # ========================================================
     # Final Duplicate Decision Aggregation
-    # ========================================================
 
     @classmethod
     def _validate_candidate_analysis(
@@ -1359,9 +1293,7 @@ class ProblemDuplicateDetector:
             if result.decision == DuplicateDecision.REQUIRES_REVIEW
         ]
 
-        # ----------------------------------------------------
         # 1. Multiple strong duplicate matches
-        # ----------------------------------------------------
 
         if len(duplicates) > 1:
 
@@ -1374,9 +1306,7 @@ class ProblemDuplicateDetector:
                 ],
             )
 
-        # ----------------------------------------------------
         # 2. Evaluate a single strong duplicate
-        # ----------------------------------------------------
 
         if len(duplicates) == 1:
 
@@ -1412,9 +1342,7 @@ class ProblemDuplicateDetector:
 
             return duplicate
 
-        # ----------------------------------------------------
         # 3. Evaluate uncertain matches
-        # ----------------------------------------------------
 
         if review_results:
 
@@ -1430,9 +1358,7 @@ class ProblemDuplicateDetector:
                 ],
             )
 
-        # ----------------------------------------------------
         # 4. Protect existing incident associations
-        # ----------------------------------------------------
 
         if linked_problem_ids:
 
@@ -1450,9 +1376,7 @@ class ProblemDuplicateDetector:
                 ],
             )
 
-        # ----------------------------------------------------
         # 5. No duplicate detected
-        # ----------------------------------------------------
 
         return DuplicateDetectionResult(
             decision=DuplicateDecision.DISTINCT,
@@ -1463,9 +1387,7 @@ class ProblemDuplicateDetector:
             ],
         )
 
-    # ========================================================
     # Semantic Duplicate Evidence
-    # ========================================================
 
     @classmethod
     def _semantic_symptom_text(cls, value: object) -> str:
@@ -1662,9 +1584,7 @@ class ProblemDuplicateDetector:
 
         return enriched
 
-    # ========================================================
     # Optional Automatic Relevance Review
-    # ========================================================
 
     def _review_is_eligible(
         self,
@@ -1979,9 +1899,7 @@ class ProblemDuplicateDetector:
             reasons=reasons,
         )
 
-    # ========================================================
     # Public Duplicate Detection Interface
-    # ========================================================
 
     def detect_duplicate(
         self,

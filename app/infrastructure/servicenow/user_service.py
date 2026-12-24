@@ -20,9 +20,7 @@ logger = get_logger(__name__)
 _SAFE_EMAIL = re.compile(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+", re.ASCII)
 _SYS_ID = re.compile(r"[0-9a-fA-F]{32}", re.ASCII)
 
-# ============================================================
 # ServiceNow User Fields
-# ============================================================
 
 USER_FIELDS = ",".join(
     (
@@ -35,9 +33,7 @@ USER_FIELDS = ",".join(
     )
 )
 
-# ============================================================
 # ServiceNow User Service
-# ============================================================
 
 
 class ServiceNowUserService:
@@ -56,9 +52,7 @@ class ServiceNowUserService:
 
         self._client = client
 
-    # ============================================================
     # Find User by Email
-    # ============================================================
 
     def find_by_email(
         self,
@@ -114,9 +108,7 @@ class ServiceNowUserService:
 
         return self._map_user(record)
 
-    # ============================================================
     # Map ServiceNow User
-    # ============================================================
 
     def _map_user(
         self,

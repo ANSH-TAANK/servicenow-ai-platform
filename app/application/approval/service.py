@@ -44,9 +44,7 @@ from app.infrastructure.email.service import EmailService
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Approval Service
-# ============================================================
 
 
 class ApprovalService:
@@ -54,9 +52,7 @@ class ApprovalService:
     Handles user approval business logic.
     """
 
-    # ========================================================
     # Constructor
-    # ========================================================
 
     def __init__(
         self,
@@ -79,9 +75,7 @@ class ApprovalService:
             db,
         )
 
-    # ========================================================
     # Public Methods
-    # ========================================================
 
     async def create_manual_approval(
         self,
@@ -326,9 +320,7 @@ class ApprovalService:
                 type(exc).__name__,
             )
 
-    # ========================================================
     # Callback Validation
-    # ========================================================
 
     def _validate_callback(
         self,
@@ -364,9 +356,7 @@ class ApprovalService:
 
         return approval
 
-    # ========================================================
     # Process Approved Callback
-    # ========================================================
 
     async def _process_approved_callback(
         self,
@@ -392,9 +382,7 @@ class ApprovalService:
         approval.rejected_at = None
         approval.rejection_reason = None
 
-        # ----------------------------------------------------
         # Link FastAPI User to ServiceNow User
-        # ----------------------------------------------------
 
         user = await self._users.get_by_id(
             approval.user_id,
@@ -427,9 +415,7 @@ class ApprovalService:
             approval,
         )
 
-    # ========================================================
     # Process Rejected Callback
-    # ========================================================
 
     async def _process_rejected_callback(
         self,

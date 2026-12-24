@@ -15,9 +15,7 @@ import pytest
 
 from app.application.problem.pattern_detector import IncidentPatternDetector
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -25,9 +23,7 @@ def detector() -> IncidentPatternDetector:
     return IncidentPatternDetector()
 
 
-# ============================================================
 # Test Data Factory
-# ============================================================
 
 
 def make_incident(
@@ -61,9 +57,7 @@ def make_incident(
     }
 
 
-# ============================================================
 # Text Similarity Tests
-# ============================================================
 
 
 def test_identical_text_similarity(detector):
@@ -96,9 +90,7 @@ def test_unrelated_text_similarity(detector):
     assert score == pytest.approx(0.0)
 
 
-# ============================================================
 # Recurring Pattern Tests
-# ============================================================
 
 
 def test_five_related_incidents(detector):
@@ -150,9 +142,7 @@ def test_five_unrelated_incidents(detector):
     assert patterns == []
 
 
-# ============================================================
 # False Positive Prevention
-# ============================================================
 
 
 def test_same_metadata_unrelated_text(detector):
@@ -222,9 +212,7 @@ def test_missing_metadata(detector):
     assert score == pytest.approx(1.0)
 
 
-# ============================================================
 # Validation Tests
-# ============================================================
 
 
 def test_invalid_minimum_threshold(detector):
@@ -236,9 +224,7 @@ def test_invalid_minimum_threshold(detector):
         )
 
 
-# ============================================================
 # ServiceNow Reference Tests
-# ============================================================
 
 
 def test_servicenow_reference_formats(detector):
@@ -259,9 +245,7 @@ def test_servicenow_reference_formats(detector):
     )
 
 
-# ============================================================
 # Clustering Safeguard Tests
-# ============================================================
 
 
 def test_prevent_similarity_chaining(
@@ -292,9 +276,7 @@ def test_prevent_similarity_chaining(
     assert patterns == []
 
 
-# ============================================================
 # Multiple Pattern Tests
-# ============================================================
 
 
 def test_two_independent_patterns(detector):

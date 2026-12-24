@@ -19,15 +19,11 @@ from pwdlib import PasswordHash
 
 from app.core.constants import OTP_LENGTH
 
-# ============================================================
 # OTP Hasher
-# ============================================================
 
 otp_hasher = PasswordHash.recommended()
 
-# ============================================================
 # OTP Generation
-# ============================================================
 
 
 def generate_verification_code() -> str:
@@ -43,9 +39,7 @@ def generate_verification_code() -> str:
     return f"{randbelow(maximum):0{OTP_LENGTH}d}"
 
 
-# ============================================================
 # OTP Hashing
-# ============================================================
 
 
 def hash_verification_code(
@@ -67,9 +61,7 @@ def hash_verification_code(
     )
 
 
-# ============================================================
 # OTP Verification
-# ============================================================
 
 
 def verify_verification_code(

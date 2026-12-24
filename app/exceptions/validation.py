@@ -7,9 +7,7 @@ Purpose:
 
 from app.exceptions.base import BaseApplicationException
 
-# ============================================================
 # Base Validation Exception
-# ============================================================
 
 
 class ValidationError(BaseApplicationException):
@@ -31,9 +29,7 @@ class ValidationError(BaseApplicationException):
         )
 
 
-# ============================================================
 # Request Validation Exception
-# ============================================================
 
 
 class RequestValidationError(ValidationError):
@@ -52,9 +48,7 @@ class RequestValidationError(ValidationError):
         )
 
 
-# ============================================================
 # Business Validation Exception
-# ============================================================
 
 
 class BusinessValidationError(ValidationError):

@@ -17,9 +17,7 @@ import pytest
 
 from app.application.problem.semantic_similarity import cosine_similarity
 
-# ============================================================
 # Basic Mathematical Tests
-# ============================================================
 
 
 def test_identical_vectors():
@@ -118,9 +116,7 @@ def test_single_dimension_vectors():
     assert result == pytest.approx(1.0)
 
 
-# ============================================================
 # High-Dimensional Embedding Tests
-# ============================================================
 
 
 def test_768_dimension_identical_vectors():
@@ -165,9 +161,7 @@ def test_768_dimension_opposite_vectors():
     assert result == pytest.approx(-1.0)
 
 
-# ============================================================
 # Numerical Stability Tests
-# ============================================================
 
 
 def test_very_large_vector_values():
@@ -225,9 +219,7 @@ def test_similarity_score_boundaries(
     assert -1.0 <= result <= 1.0
 
 
-# ============================================================
 # Invalid Vector Tests
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -345,9 +337,7 @@ def test_invalid_second_vector():
         )
 
 
-# ============================================================
 # Input Integrity Test
-# ============================================================
 
 
 def test_input_vectors_are_not_modified():

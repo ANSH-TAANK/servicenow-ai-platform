@@ -24,9 +24,7 @@ from app.infrastructure.ai.providers import (
     gemini_causal_grouping,
 )
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def make_api_error(
@@ -115,9 +113,7 @@ def make_evidence(incidents):
     )
 
 
-# ============================================================
 # Shared Gemini Client Tests
-# ============================================================
 
 
 def test_client_disables_nested_sdk_retries():
@@ -395,9 +391,7 @@ def test_non_api_error_is_not_retried():
     client.models.generate_content.assert_called_once()
 
 
-# ============================================================
 # Provider Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -482,9 +476,7 @@ def grouping_transport(
     )
 
 
-# ============================================================
 # Evidence Extraction Provider Tests
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -611,9 +603,7 @@ def test_failed_later_batch_returns_no_partial_result(
     assert extraction_transport.generate.call_count == 2
 
 
-# ============================================================
 # Grouping Provider Tests
-# ============================================================
 
 
 def test_grouping_prompt_uses_normalized_metadata(
@@ -780,9 +770,7 @@ def test_empty_grouping_response_rejected(
     grouping_transport.generate.assert_called_once()
 
 
-# ============================================================
 # Provider Configuration Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(

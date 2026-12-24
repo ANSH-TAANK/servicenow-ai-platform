@@ -18,9 +18,7 @@ import re
 class IncidentTextBuilder:
     """Prepare incident text for semantic embedding generation."""
 
-    # --------------------------------------------------------
     # Supported Incident Fields
-    # --------------------------------------------------------
 
     TEXT_FIELDS = (
         ("short_description", "Short description"),
@@ -28,9 +26,7 @@ class IncidentTextBuilder:
         ("close_notes", "Resolution notes"),
     )
 
-    # --------------------------------------------------------
     # Text Normalization
-    # --------------------------------------------------------
 
     @staticmethod
     def _normalize_text(value: object) -> str:
@@ -48,9 +44,7 @@ class IncidentTextBuilder:
 
         return value.strip()
 
-    # --------------------------------------------------------
     # Individual Incident Text
-    # --------------------------------------------------------
 
     def build(self, incident: dict) -> str:
         """Build semantic text from available incident fields."""
@@ -68,9 +62,7 @@ class IncidentTextBuilder:
 
         return "\n\n".join(sections)
 
-    # --------------------------------------------------------
     # Batch Incident Text Preparation
-    # --------------------------------------------------------
 
     def build_batch(
         self,

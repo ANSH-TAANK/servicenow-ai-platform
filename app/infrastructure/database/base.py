@@ -13,9 +13,7 @@ This module DOES NOT:
 
 from sqlalchemy.orm import DeclarativeBase
 
-# ============================================================
 # Declarative Base
-# ============================================================
 
 
 class Base(DeclarativeBase):

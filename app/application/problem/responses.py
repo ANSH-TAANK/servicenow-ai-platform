@@ -13,9 +13,7 @@ from dataclasses import dataclass, field
 from app.application.problem.creation_contract import ProblemCreationSnapshot
 from app.domain.problem.entities import Problem, RCAAnalysis
 
-# ============================================================
 # Problem Analysis Response
-# ============================================================
 
 
 @dataclass

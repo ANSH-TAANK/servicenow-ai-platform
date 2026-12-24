@@ -15,9 +15,7 @@ from app.api.v1.endpoints.incident import router as incident_router
 from app.api.v1.endpoints.problem import router as problem_router
 from app.api.v1.endpoints.resolution import router as resolution_router
 
-# ============================================================
 # Version 1 Router
-# ============================================================
 
 router = APIRouter(
     prefix="/api/v1",

@@ -18,9 +18,7 @@ from app.core.config import settings
 from app.exceptions.ai import OllamaAPIError
 from app.infrastructure.ai.providers.ollama_embedding import OllamaEmbeddingProvider
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -57,9 +55,7 @@ def mock_http_client():
         yield mock_client_class, client, response
 
 
-# ============================================================
 # Provider Configuration Tests
-# ============================================================
 
 
 def test_provider_name(provider):
@@ -70,9 +66,7 @@ def test_model_name(provider):
     assert provider.model_name == settings.ai.ollama_embedding_model
 
 
-# ============================================================
 # Embedding Generation Tests
-# ============================================================
 
 
 def test_successful_batch_embedding(
@@ -137,9 +131,7 @@ def test_empty_input_returns_empty_list(
     mock_client_class.assert_not_called()
 
 
-# ============================================================
 # Input Validation Tests
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -163,9 +155,7 @@ def test_empty_text_is_rejected(
     mock_client_class.assert_not_called()
 
 
-# ============================================================
 # Response Validation Tests
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -348,9 +338,7 @@ def test_integer_values_are_converted_to_float(
     assert all(isinstance(value, float) for value in embeddings[0])
 
 
-# ============================================================
 # HTTP Failure Handling Tests
-# ============================================================
 
 
 def test_ollama_connection_failure(

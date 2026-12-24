@@ -22,9 +22,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     """Upgrade schema."""
 
-    # ============================================================
     # Add ServiceNow synchronization columns
-    # ============================================================
 
     op.add_column(
         "user_approvals",
@@ -80,9 +78,7 @@ def upgrade() -> None:
         ),
     )
 
-    # ============================================================
     # Indexes & Constraints
-    # ============================================================
 
     op.create_index(
         op.f("ix_user_approvals_servicenow_sync_status"),
@@ -97,9 +93,7 @@ def upgrade() -> None:
         ["servicenow_sys_id"],
     )
 
-    # ============================================================
     # Remove temporary defaults
-    # ============================================================
 
     op.alter_column(
         "user_approvals",

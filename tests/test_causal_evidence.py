@@ -19,9 +19,7 @@ from app.infrastructure.ai.causal_evidence_prompts import (
     prepare_causal_evidence_incidents,
 )
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def make_incident(index=1, **overrides):
@@ -67,9 +65,7 @@ def parse_results(incidents, results):
     )
 
 
-# ============================================================
 # Valid Causal Evidence
-# ============================================================
 
 
 def test_valid_explicit_cause():
@@ -220,9 +216,7 @@ def test_result_and_quotes_are_immutable():
         )
 
 
-# ============================================================
 # Incident Identity Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -326,9 +320,7 @@ def test_missing_extracted_incidents_rejected():
         )
 
 
-# ============================================================
 # JSON and Response Structure Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -413,9 +405,7 @@ def test_invalid_status_rejected(status):
         )
 
 
-# ============================================================
 # Causal Evidence Consistency
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -512,9 +502,7 @@ def test_resolution_consistency_required(overrides):
         )
 
 
-# ============================================================
 # Quote Provenance Validation
-# ============================================================
 
 
 def test_exact_partial_quote_accepted():
@@ -760,9 +748,7 @@ def test_evidence_quote_length_boundary(
             )
 
 
-# ============================================================
 # Prompt Input Preparation
-# ============================================================
 
 
 def test_prompt_only_includes_required_fields():

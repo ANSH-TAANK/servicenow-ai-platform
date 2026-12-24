@@ -18,18 +18,14 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Mapping
 
-# ============================================================
 # Semantic Configuration Exceptions
-# ============================================================
 
 
 class UnsupportedSemanticModelError(ValueError):
     """Raised when an embedding model has no similarity configuration."""
 
 
-# ============================================================
 # Semantic Similarity Configuration
-# ============================================================
 
 
 @dataclass(frozen=True)
@@ -63,9 +59,7 @@ class SemanticSimilarityConfig:
             )
 
 
-# ============================================================
 # Hybrid Similarity Configuration
-# ============================================================
 
 
 @dataclass(frozen=True)
@@ -111,9 +105,7 @@ class HybridSimilarityConfig:
             raise ValueError("Hybrid similarity threshold must be between 0 and 1.")
 
 
-# ============================================================
 # Model-Specific Semantic Configuration Registry
-# ============================================================
 
 
 SEMANTIC_CONFIGURATIONS: Mapping[
@@ -143,9 +135,7 @@ SEMANTIC_CONFIGURATIONS: Mapping[
 )
 
 
-# ============================================================
 # Configuration Resolution
-# ============================================================
 
 
 def get_semantic_similarity_config(

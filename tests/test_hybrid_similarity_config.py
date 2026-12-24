@@ -24,9 +24,7 @@ from app.application.problem.hybrid_similarity_config import (
     get_semantic_similarity_config,
 )
 
-# ============================================================
 # Semantic Similarity Configuration
-# ============================================================
 
 
 def test_valid_semantic_configuration():
@@ -151,9 +149,7 @@ def test_semantic_configuration_is_immutable():
         setattr(config, "candidate_threshold", 0.90)
 
 
-# ============================================================
 # Hybrid Similarity Configuration
-# ============================================================
 
 
 def test_default_hybrid_configuration():
@@ -316,9 +312,7 @@ def test_hybrid_configuration_is_immutable():
         setattr(config, "semantic_weight", 0.90)
 
 
-# ============================================================
 # Model-Specific Configuration Resolution
-# ============================================================
 
 
 def test_ollama_configuration_resolution():
@@ -412,9 +406,7 @@ def test_provider_specific_thresholds_are_different():
     assert ollama.strong_similarity_threshold != gemini.strong_similarity_threshold
 
 
-# ============================================================
 # Unsupported Semantic Model Handling
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -473,9 +465,7 @@ def test_invalid_weights_raise_generic_value_error():
     )
 
 
-# ============================================================
 # Configuration Registry
-# ============================================================
 
 
 def test_registry_contains_supported_models():

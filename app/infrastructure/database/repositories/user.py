@@ -20,9 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.infrastructure.database.models.user import User
 from app.infrastructure.database.repositories.base import BaseRepository
 
-# ============================================================
 # User Repository
-# ============================================================
 
 
 class UserRepository(BaseRepository[User]):
@@ -33,9 +31,7 @@ class UserRepository(BaseRepository[User]):
     User-specific query methods.
     """
 
-    # ============================================================
     # Constructor
-    # ============================================================
 
     def __init__(
         self,
@@ -54,9 +50,7 @@ class UserRepository(BaseRepository[User]):
             model=User,
         )
 
-    # ============================================================
     # Get By ID
-    # ============================================================
 
     async def get_by_id(
         self,
@@ -81,9 +75,7 @@ class UserRepository(BaseRepository[User]):
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get By Email
-    # ============================================================
 
     async def get_by_email(
         self,
@@ -108,9 +100,7 @@ class UserRepository(BaseRepository[User]):
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get By Username
-    # ============================================================
 
     async def get_by_username(
         self,
@@ -135,9 +125,7 @@ class UserRepository(BaseRepository[User]):
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get By ServiceNow sys_id
-    # ============================================================
 
     async def get_by_servicenow_sys_id(
         self,

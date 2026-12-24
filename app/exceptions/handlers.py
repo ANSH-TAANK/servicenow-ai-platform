@@ -15,9 +15,7 @@ from app.exceptions.base import BaseApplicationException
 
 logger = get_logger(__name__)
 
-# ============================================================
 # Register Exception Handlers
-# ============================================================
 
 
 def register_exception_handlers(app: FastAPI) -> None:

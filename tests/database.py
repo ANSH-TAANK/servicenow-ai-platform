@@ -11,9 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.infrastructure.database.engine import engine
 
-# ============================================================
 # Test Session Factory
-# ============================================================
 
 TestSessionFactory = async_sessionmaker(
     bind=engine,

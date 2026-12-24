@@ -20,9 +20,7 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 
-# ============================================================
 # Causal Evidence Status
-# ============================================================
 
 
 class CausalEvidenceStatus(str, Enum):
@@ -32,9 +30,7 @@ class CausalEvidenceStatus(str, Enum):
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
 
 
-# ============================================================
 # Source Evidence
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,9 +41,7 @@ class CausalEvidenceQuote:
     quote: str
 
 
-# ============================================================
 # Incident Causal Evidence
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,9 +67,7 @@ class IncidentCausalEvidence:
         return self.status == CausalEvidenceStatus.EXPLICIT_CAUSE
 
 
-# ============================================================
 # Causal Evidence Contract
-# ============================================================
 
 
 class CausalEvidenceContract:
@@ -121,9 +113,7 @@ class CausalEvidenceContract:
         }
     )
 
-    # ========================================================
     # JSON Validation
-    # ========================================================
 
     @staticmethod
     def _reject_duplicate_keys(
@@ -141,9 +131,7 @@ class CausalEvidenceContract:
 
         return result
 
-    # ========================================================
     # Incident Identifier Validation
-    # ========================================================
 
     @staticmethod
     def _validate_sys_id(
@@ -162,9 +150,7 @@ class CausalEvidenceContract:
 
         return value
 
-    # ========================================================
     # Optional Text Validation
-    # ========================================================
 
     @staticmethod
     def _optional_text(
@@ -190,9 +176,7 @@ class CausalEvidenceContract:
 
         return value
 
-    # ========================================================
     # Evidence Quote Validation
-    # ========================================================
 
     @classmethod
     def _validate_quotes(
@@ -255,9 +239,7 @@ class CausalEvidenceContract:
 
         return tuple(quotes)
 
-    # ========================================================
     # Individual Extraction Validation
-    # ========================================================
 
     @classmethod
     def _validate_extraction(
@@ -313,9 +295,7 @@ class CausalEvidenceContract:
             allowed_fields=cls.ALLOWED_RESOLUTION_FIELDS,
         )
 
-        # ----------------------------------------------------
         # Explicit causal evidence
-        # ----------------------------------------------------
 
         if status == CausalEvidenceStatus.EXPLICIT_CAUSE:
 
@@ -325,9 +305,7 @@ class CausalEvidenceContract:
                     "signature and supporting evidence."
                 )
 
-        # ----------------------------------------------------
         # Insufficient causal evidence
-        # ----------------------------------------------------
 
         else:
 
@@ -340,9 +318,7 @@ class CausalEvidenceContract:
                     "Insufficient evidence must not contain " "an asserted cause."
                 )
 
-        # ----------------------------------------------------
         # Resolution evidence consistency
-        # ----------------------------------------------------
 
         if resolution_action is not None and not resolution_evidence:
             raise ValueError("Resolution action requires " "supporting evidence.")
@@ -360,9 +336,7 @@ class CausalEvidenceContract:
             resolution_evidence=resolution_evidence,
         )
 
-    # ========================================================
     # Public Batch Response Validation
-    # ========================================================
 
     @classmethod
     def parse_response(

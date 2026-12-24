@@ -13,16 +13,12 @@ from app.infrastructure.servicenow.classification import (
 )
 from app.infrastructure.servicenow.models import IncidentCreateRequest
 
-# ============================================================
 # Classification Resolver
-# ============================================================
 
 classification_resolver = ServiceNowClassificationResolver()
 
 
-# ============================================================
 # Incident Mapper
-# ============================================================
 
 
 def map_prediction_to_servicenow_request(
@@ -38,18 +34,14 @@ def map_prediction_to_servicenow_request(
 
     incident = prediction.prediction
 
-    # --------------------------------------------------------
     # Resolve Category and Subcategory
-    # --------------------------------------------------------
 
     classification = classification_resolver.resolve(
         category=incident.category,
         subcategory=incident.subcategory,
     )
 
-    # --------------------------------------------------------
     # Build ServiceNow Request
-    # --------------------------------------------------------
 
     return IncidentCreateRequest(
         short_description=incident.short_description,

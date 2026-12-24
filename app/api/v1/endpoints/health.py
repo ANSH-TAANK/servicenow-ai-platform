@@ -10,16 +10,12 @@ from fastapi import APIRouter
 from app.core.config import settings
 from app.schemas.health import HealthResponse
 
-# ============================================================
 # Health Router
-# ============================================================
 
 router = APIRouter()
 
 
-# ============================================================
 # Health Check
-# ============================================================
 
 
 @router.get(

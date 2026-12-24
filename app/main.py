@@ -22,9 +22,7 @@ from app.exceptions.handlers import register_exception_handlers
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Application Factory
-# ============================================================
 
 
 def create_app() -> FastAPI:
@@ -39,79 +37,98 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.application.name,
         summary=(
-            "Enterprise AI-powered ServiceNow platform for "
-            "intelligent incident management and secure enterprise integration."
+            "AI-powered ServiceNow ITSM, Problem Management, "
+            "Root Cause Analysis and secure enterprise workflows."
         ),
         description="""
-## ServiceNow AI Platform
+## Enterprise ServiceNow AI Platform
 
-Enterprise backend platform combining **AI-powered incident processing**,
-**ServiceNow integration**, and **secure enterprise identity management**.
+An AI-powered IT Service Management backend integrating intelligent
+incident processing, evidence-driven Problem Management, enterprise
+identity and secure workflow automation with ServiceNow.
 
-### Version 1 — AI & ServiceNow Foundation
+### Intelligent Incident Management
 
-Version 1 established the core platform with:
+- AI-powered incident classification and standardization.
+- Google Gemini, Ollama and Rule Engine fallback.
+- Intelligent routing across 12 assignment groups.
+- Priority-based SLA integration.
+- Automated incident creation and resolution notifications.
 
-- AI-powered incident processing
-- Intelligent incident classification
-- Google Gemini integration
-- Ollama integration
-- Rule Engine fallback
-- Automatic AI provider failover
-- ServiceNow REST API integration
-- Incident creation
-- Clean Architecture
-- SOLID principles
-- Dependency Injection
-- Async backend architecture
-- PostgreSQL persistence
+### AI-Powered Problem Management and RCA
 
-### Version 2 — Authentication & Enterprise Identity
+- Historical incident analysis and recurring pattern detection.
+- Hybrid lexical and semantic similarity analysis.
+- Configurable causal evidence extraction.
+- Evidence-driven root cause analysis and remediation recommendations.
+- Lifecycle-aware duplicate Problem detection.
+- Human-in-the-loop candidate review and approval.
+- Native ServiceNow Problem creation and incident association.
+- Execution checkpoints, reconciliation and partial failure recovery.
 
-Version 2 builds on the Version 1 foundation with:
+### Enterprise Identity and Access Management
 
-- User registration and authentication
-- JWT-based access control
-- Secure password hashing
-- Email verification
-- Resend email integration
-- ServiceNow `sys_user` verification
-- Automatic enterprise approval
-- Manual approval workflow
-- ServiceNow user provisioning
-- Webhook-based identity linking
-- Protected incident creation
-- Enterprise identity mapping
-- Incident confirmation emails
+- User registration and email verification.
+- OAuth2 password-form authentication and JWT tokens.
+- ServiceNow identity verification and account mapping.
+- Automatic and manual enterprise access approval.
+- Secure callback-based user provisioning.
+- Authorization controls and separation of duties.
 
-### Version 3 — AI Copilot
+### Authentication and Security
 
-The next stage extends the existing AI foundation toward:
+- Persistent PostgreSQL-backed authentication sessions.
+- Refresh token rotation and replay detection.
+- Session revocation and authenticated logout.
+- Persistent rate limiting and OTP abuse protection.
+- Encoded-query injection protection.
+- Authenticated account ownership validation.
+- Centralized HTML escaping for transactional emails.
 
-- AI Copilot
-- Context-aware ServiceNow assistance
-- Knowledge Base integration
-- Retrieval-Augmented Generation (RAG)
-- Agentic AI workflows
-- Human-in-the-loop automation
-- Multi-agent orchestration
+### Transactional Email Notifications
+
+- Account email verification.
+- Enterprise access approved.
+- Enterprise access rejected.
+- Incident creation confirmation.
+- Incident resolution notification.
+
+### Getting Started
+
+1. Register a platform account.
+2. Verify your email address.
+3. Use the **Authorize** button to authenticate.
+4. Request enterprise access if required.
+5. Explore protected Incident and Problem Management APIs.
+
+Use the latest refresh token when renewing a session.
+Logout revokes the current session.
+Rate-limited requests return HTTP 429 with retry information.
+
+ServiceNow callbacks require a reachable HTTPS endpoint.
+For local development, an ngrok tunnel can be used.
 
 ### Technology Stack
 
-**FastAPI · Python · PostgreSQL · SQLAlchemy · Alembic · ServiceNow ·
-Google Gemini · Ollama · JWT · Resend**
+**Python | FastAPI | PostgreSQL | SQLAlchemy | Alembic |
+ServiceNow | Google Gemini | Ollama | JWT | Resend**
 
-### Current Release
+### API Information
 
-**Platform Version:** v0.2.0
+- **API version:** v1
+- **Default base path:** `/api/v1`
+- **Regression validation:** 1,619 tests and 147 subtests passed
+- **License:** MIT
 
-**Platform Milestone:** Version 2
+### Project Documentation
 
-**API Version:** v1
+- [GitHub Repository](https://github.com/ANSH-TAANK/servicenow-ai-platform)
+- [Setup Guide](https://github.com/ANSH-TAANK/servicenow-ai-platform/blob/main/docs/SETUP_GUIDE.md)
+- [API Reference](https://github.com/ANSH-TAANK/servicenow-ai-platform/blob/main/docs/API_REFERENCE.md)
+- [Architecture](https://github.com/ANSH-TAANK/servicenow-ai-platform/blob/main/docs/ARCHITECTURE.md)
+- [Latest Release](https://github.com/ANSH-TAANK/servicenow-ai-platform/releases/latest)
 
-**Base Path:** `/api/v1`
-
-Use the endpoint groups below to explore the available APIs.
+AI-generated RCA requires qualified human review.
 """,
         version=settings.application.version,
         contact={
@@ -126,21 +143,15 @@ Use the endpoint groups below to explore the available APIs.
         lifespan=lifespan,
     )
 
-    # --------------------------------------------------------
     # Exception Handlers
-    # --------------------------------------------------------
 
     register_exception_handlers(app)
 
-    # --------------------------------------------------------
     # API Routes
-    # --------------------------------------------------------
 
     app.include_router(api_router)
 
-    # --------------------------------------------------------
     # Root Endpoint
-    # --------------------------------------------------------
 
     @app.get(
         "/",
@@ -156,9 +167,7 @@ Use the endpoint groups below to explore the available APIs.
             status_code=307,
         )
 
-    # --------------------------------------------------------
     # Health Endpoint
-    # --------------------------------------------------------
 
     @app.get(
         "/health",
@@ -181,8 +190,6 @@ Use the endpoint groups below to explore the available APIs.
     return app
 
 
-# ============================================================
 # Application Instance
-# ============================================================
 
 app = create_app()

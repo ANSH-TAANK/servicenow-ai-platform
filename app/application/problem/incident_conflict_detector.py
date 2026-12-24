@@ -20,9 +20,7 @@ from dataclasses import dataclass
 
 from app.application.problem.pattern_detector import IncidentPatternDetector
 
-# ============================================================
 # Conflict Evidence
-# ============================================================
 
 
 @dataclass(frozen=True)
@@ -34,9 +32,7 @@ class ConflictEvidence:
     weight: float
 
 
-# ============================================================
 # Conflict Detection Result
-# ============================================================
 
 
 @dataclass(frozen=True)
@@ -55,9 +51,7 @@ class IncidentConflictResult:
     has_blocking_conflict: bool
 
 
-# ============================================================
 # Incident Conflict Detector
-# ============================================================
 
 
 class IncidentConflictDetector:
@@ -101,9 +95,7 @@ class IncidentConflictDetector:
 
         self._minimum_resolution_tokens = minimum_resolution_tokens
 
-    # --------------------------------------------------------
     # Text Handling
-    # --------------------------------------------------------
 
     @staticmethod
     def _get_text(value: object) -> str:
@@ -113,9 +105,7 @@ class IncidentConflictDetector:
 
         return value.strip()
 
-    # --------------------------------------------------------
     # Metadata Conflict Detection
-    # --------------------------------------------------------
 
     def _detect_metadata_conflicts(
         self,
@@ -154,9 +144,7 @@ class IncidentConflictDetector:
 
         return conflicts, compared
 
-    # --------------------------------------------------------
     # Resolution Conflict Detection
-    # --------------------------------------------------------
 
     def _detect_resolution_conflict(
         self,
@@ -203,9 +191,7 @@ class IncidentConflictDetector:
 
         return None, similarity
 
-    # --------------------------------------------------------
     # Combined Conflict Detection
-    # --------------------------------------------------------
 
     def detect(
         self,

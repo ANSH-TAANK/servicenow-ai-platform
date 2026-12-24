@@ -8,9 +8,7 @@ from alembic import context
 from app.core.config import settings
 from app.infrastructure.database.base import Base
 
-# ============================================================
 # Alembic Configuration
-# ============================================================
 
 config = context.config
 
@@ -20,23 +18,17 @@ config.set_main_option(
     settings.database.url,
 )
 
-# ============================================================
 # Logging
-# ============================================================
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# ============================================================
 # SQLAlchemy Metadata
-# ============================================================
 
 target_metadata = Base.metadata
 
 
-# ============================================================
 # Offline Migrations
-# ============================================================
 
 
 def run_migrations_offline() -> None:
@@ -57,9 +49,7 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-# ============================================================
 # Online Migrations
-# ============================================================
 
 
 def run_migrations_online() -> None:
@@ -85,9 +75,7 @@ def run_migrations_online() -> None:
             context.run_migrations()
 
 
-# ============================================================
 # Entry Point
-# ============================================================
 
 if context.is_offline_mode():
     run_migrations_offline()

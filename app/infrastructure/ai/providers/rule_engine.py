@@ -45,9 +45,7 @@ class RuleEngineProvider(AIProvider):
     This provider does not call external AI services.
     """
 
-    # ========================================================
     # Approved ServiceNow Groups
-    # ========================================================
 
     GROUPS = (
         "IT Service Desk",
@@ -64,9 +62,7 @@ class RuleEngineProvider(AIProvider):
         "Finance Operations",
     )
 
-    # ========================================================
     # Routing Rules
-    # ========================================================
 
     RULES = (
         # ---------------- HR & PAYROLL ----------------
@@ -551,9 +547,7 @@ class RuleEngineProvider(AIProvider):
         ),
     )
 
-    # ========================================================
     # Helpers
-    # ========================================================
 
     def _build_response(
         self,
@@ -633,9 +627,7 @@ class RuleEngineProvider(AIProvider):
 
         return 0.60
 
-    # ========================================================
     # Public API
-    # ========================================================
 
     def predict(
         self,

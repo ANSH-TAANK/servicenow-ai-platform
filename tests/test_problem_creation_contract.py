@@ -19,9 +19,7 @@ from app.application.problem.creation_contract import ProblemCreationContract
 from app.domain.problem.entities import Problem, RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -65,9 +63,7 @@ def analysis(incidents: list[dict]) -> RCAAnalysis:
     )
 
 
-# ============================================================
 # Successful Snapshot Construction
-# ============================================================
 
 
 def test_valid_snapshot(
@@ -166,9 +162,7 @@ def test_optional_fields_can_be_omitted(
     assert snapshot.fix_recommendation is None
 
 
-# ============================================================
 # Problem Field Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -234,9 +228,7 @@ def test_field_length_boundaries(
     assert len(snapshot.category) == 40
 
 
-# ============================================================
 # RCA Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -275,9 +267,7 @@ def test_invalid_rca(
         )
 
 
-# ============================================================
 # Minimum Incident Threshold
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -303,9 +293,7 @@ def test_invalid_or_unmet_threshold(
         )
 
 
-# ============================================================
 # Incident Evidence Integrity
-# ============================================================
 
 
 def test_duplicate_candidate_incident_ids(
@@ -394,9 +382,7 @@ def test_exact_evidence_match_is_required(
         )
 
 
-# ============================================================
 # Evidence Fingerprint
-# ============================================================
 
 
 def test_fingerprint_is_order_independent(
@@ -461,9 +447,7 @@ def test_fingerprint_rejects_non_json_evidence(
         ProblemCreationContract.build_evidence_fingerprint(incidents)
 
 
-# ============================================================
 # Domain Reconstruction
-# ============================================================
 
 
 def test_domain_reconstruction(

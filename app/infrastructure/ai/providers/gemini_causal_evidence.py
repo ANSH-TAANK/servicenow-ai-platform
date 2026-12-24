@@ -32,9 +32,7 @@ from app.infrastructure.ai.gemini_causal_client import (
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Gemini Causal Evidence Provider
-# ============================================================
 
 
 class GeminiCausalEvidenceProvider:
@@ -79,9 +77,7 @@ class GeminiCausalEvidenceProvider:
             self._batch_size,
         )
 
-    # ========================================================
     # Provider Metadata
-    # ========================================================
 
     @property
     def provider_name(self) -> str:
@@ -93,9 +89,7 @@ class GeminiCausalEvidenceProvider:
 
         return self._model
 
-    # ========================================================
     # Causal Evidence Extraction
-    # ========================================================
 
     def extract(
         self,

@@ -23,17 +23,13 @@ logger = get_logger(__name__)
 class OllamaRCAProvider:
     """Ollama provider for root cause analysis."""
 
-    # --------------------------------------------------------
     # Provider Configuration
-    # --------------------------------------------------------
 
     REQUEST_TIMEOUT = 180.0
 
     GENERATION_TEMPERATURE = 0.0
 
-    # --------------------------------------------------------
     # Initialization
-    # --------------------------------------------------------
 
     def __init__(self) -> None:
 
@@ -51,9 +47,7 @@ class OllamaRCAProvider:
             self._model_name,
         )
 
-    # --------------------------------------------------------
     # Root Cause Analysis
-    # --------------------------------------------------------
 
     def analyze(
         self,
@@ -101,17 +95,13 @@ class OllamaRCAProvider:
 
             raise OllamaAPIError() from exc
 
-        # ----------------------------------------------------
         # Collect valid supporting incident identifiers
-        # ----------------------------------------------------
 
         valid_incident_sys_ids = {
             incident["sys_id"] for incident in incidents if incident.get("sys_id")
         }
 
-        # ----------------------------------------------------
         # Validate and return structured RCA output
-        # ----------------------------------------------------
 
         return parse_rca_response(
             response_text=response_text,

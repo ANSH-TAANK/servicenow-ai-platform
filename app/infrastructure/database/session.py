@@ -18,9 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.infrastructure.database.engine import engine
 
-# ============================================================
 # Session Factory
-# ============================================================
 
 SessionFactory = async_sessionmaker(
     bind=engine,
@@ -29,9 +27,7 @@ SessionFactory = async_sessionmaker(
     expire_on_commit=False,
 )
 
-# ============================================================
 # Database Session Dependency
-# ============================================================
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:

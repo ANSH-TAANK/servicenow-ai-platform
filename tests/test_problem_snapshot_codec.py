@@ -13,9 +13,7 @@ import pytest
 from app.application.problem.creation_contract import ProblemCreationSnapshot
 from app.application.problem.snapshot_codec import ProblemSnapshotCodec
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -53,9 +51,7 @@ def restore(serialized, **overrides):
     )
 
 
-# ============================================================
 # Serialization
-# ============================================================
 
 
 def test_serialization(serialized):
@@ -122,9 +118,7 @@ def test_key_order_does_not_change_integrity(
     )
 
 
-# ============================================================
 # Integrity Verification
-# ============================================================
 
 
 @pytest.mark.parametrize(

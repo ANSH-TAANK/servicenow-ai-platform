@@ -29,9 +29,7 @@ from app.application.incident.resolution_service import IncidentResolutionServic
 logger = logging.getLogger(__name__)
 
 
-# ============================================================
 # Router Configuration
-# ============================================================
 
 
 router = APIRouter(
@@ -40,9 +38,7 @@ router = APIRouter(
 )
 
 
-# ============================================================
 # Incident Resolution Callback
-# ============================================================
 
 
 @router.post(

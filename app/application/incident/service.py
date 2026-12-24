@@ -23,9 +23,7 @@ from app.infrastructure.servicenow.client import ServiceNowClient
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Incident Service
-# ============================================================
 
 
 class IncidentService:
@@ -49,9 +47,7 @@ class IncidentService:
         self._email_service = email_service
         self._assignment_service = assignment_service
 
-    # ========================================================
     # Create Incident
-    # ========================================================
 
     async def create_incident(
         self,
@@ -81,9 +77,7 @@ class IncidentService:
             "Starting incident creation workflow.",
         )
 
-        # ----------------------------------------------------
         # Validate Request
-        # ----------------------------------------------------
 
         validate_create_incident_request(
             request,
@@ -93,17 +87,13 @@ class IncidentService:
             "Incident request validated.",
         )
 
-        # ----------------------------------------------------
         # Build AI Request
-        # ----------------------------------------------------
 
         ai_request = AIProviderRequest(
             issue=request.issue,
         )
 
-        # ----------------------------------------------------
         # AI Prediction
-        # ----------------------------------------------------
 
         ai_response = self._provider.predict(
             ai_request,
@@ -114,9 +104,7 @@ class IncidentService:
             ai_response.provider.value,
         )
 
-        # ----------------------------------------------------
         # Generate Standardized Short Description
-        # ----------------------------------------------------
 
         ai_response.prediction.short_description = generate_short_description(
             category=ai_response.prediction.category,
@@ -129,18 +117,14 @@ class IncidentService:
             "Standardized short description generated.",
         )
 
-        # ----------------------------------------------------
         # Map Prediction to ServiceNow Request
-        # ----------------------------------------------------
 
         servicenow_request = map_prediction_to_servicenow_request(
             prediction=ai_response,
             caller_id=user_servicenow_sys_id,
         )
 
-        # ----------------------------------------------------
         # Resolve ServiceNow Assignment Group
-        # ----------------------------------------------------
 
         resolved_group = self._assignment_service.resolve(
             suggested_group=ai_response.prediction.assignment_group,
@@ -157,9 +141,7 @@ class IncidentService:
             resolved_group.name,
         )
 
-        # ----------------------------------------------------
         # Resolve Assigned To
-        # ----------------------------------------------------
 
         # Default to unassigned.
         # Never trust an AI-generated user name or sys_id.
@@ -197,9 +179,7 @@ class IncidentService:
             "Prediction mapped to ServiceNow request.",
         )
 
-        # ----------------------------------------------------
         # Create ServiceNow Incident
-        # ----------------------------------------------------
 
         incident = self._servicenow.create_incident(
             servicenow_request,
@@ -210,9 +190,7 @@ class IncidentService:
             incident.number,
         )
 
-        # ----------------------------------------------------
         # Build Application Response
-        # ----------------------------------------------------
 
         response = CreateIncidentResponse(
             success=True,
@@ -233,9 +211,7 @@ class IncidentService:
             ),
         )
 
-        # ----------------------------------------------------
         # Send Incident Confirmation Email
-        # ----------------------------------------------------
 
         try:
             await self._send_incident_confirmation_email(
@@ -254,15 +230,11 @@ class IncidentService:
             # Email failure must not turn a successful
             # incident creation into an API failure.
 
-        # ----------------------------------------------------
         # Return Existing Response
-        # ----------------------------------------------------
 
         return response
 
-    # ========================================================
     # Incident Confirmation Email
-    # ========================================================
 
     async def _send_incident_confirmation_email(
         self,

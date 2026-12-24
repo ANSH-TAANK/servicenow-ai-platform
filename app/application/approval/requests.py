@@ -20,9 +20,7 @@ from uuid import UUID
 # Third-Party Imports
 from pydantic import BaseModel, ConfigDict, Field
 
-# ============================================================
 # Approval Callback Request
-# ============================================================
 
 
 class ApprovalCallbackRequest(BaseModel):

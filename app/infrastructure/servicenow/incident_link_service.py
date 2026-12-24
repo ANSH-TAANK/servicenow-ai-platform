@@ -38,9 +38,7 @@ class ServiceNowIncidentLinkService:
             client=client,
         )
 
-    # ========================================================
     # Identifier Validation
-    # ========================================================
 
     @staticmethod
     def _validate_sys_id(value: str) -> None:
@@ -48,9 +46,7 @@ class ServiceNowIncidentLinkService:
         if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{32}", value) is None:
             raise ValueError("Invalid ServiceNow identifier.")
 
-    # ========================================================
     # Problem Reference Normalization
-    # ========================================================
 
     @classmethod
     def get_problem_reference(
@@ -79,9 +75,7 @@ class ServiceNowIncidentLinkService:
 
         return reference
 
-    # ========================================================
     # Incident Evidence Checkpoint
-    # ========================================================
 
     @staticmethod
     def build_checkpoint(
@@ -112,9 +106,7 @@ class ServiceNowIncidentLinkService:
             "sys_updated_on": updated_on,
         }
 
-    # ========================================================
     # Retrieve Exact Incident
-    # ========================================================
 
     def _get_incident(
         self,
@@ -133,9 +125,7 @@ class ServiceNowIncidentLinkService:
 
         return records[0]
 
-    # ========================================================
     # Link Incident to Existing Problem
-    # ========================================================
 
     def link_incident(
         self,

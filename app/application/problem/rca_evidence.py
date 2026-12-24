@@ -24,9 +24,7 @@ from app.infrastructure.ai.rca_models import RCAProviderOutput
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Validated RCA Evidence
-# ============================================================
 
 
 @dataclass
@@ -37,9 +35,7 @@ class ValidatedRCAEvidence:
     retained_incidents: list[dict]
 
 
-# ============================================================
 # Shared RCA Evidence Validator
-# ============================================================
 
 
 def validate_rca_evidence(
@@ -55,9 +51,7 @@ def validate_rca_evidence(
     Human review is still required before Problem creation.
     """
 
-    # --------------------------------------------------------
     # Minimum incident threshold
-    # --------------------------------------------------------
 
     if (
         isinstance(minimum_incidents, bool)
@@ -68,9 +62,7 @@ def validate_rca_evidence(
             "Minimum incident threshold must be " "an integer of at least 5."
         )
 
-    # --------------------------------------------------------
     # Structured RCA validation
-    # --------------------------------------------------------
 
     try:
         validated_output = RCAProviderOutput(
@@ -88,9 +80,7 @@ def validate_rca_evidence(
         logger.warning("RCA candidate rejected: invalid structured output.")
         return None
 
-    # --------------------------------------------------------
     # RCA status and outcome
-    # --------------------------------------------------------
 
     if validated_output.status != RCAStatus.COMPLETED:
         logger.info("RCA candidate rejected: analysis is not completed.")
@@ -102,9 +92,7 @@ def validate_rca_evidence(
         )
         return None
 
-    # --------------------------------------------------------
     # Original incident lookup
-    # --------------------------------------------------------
 
     incident_lookup: dict[str, dict] = {}
 
@@ -127,9 +115,7 @@ def validate_rca_evidence(
 
         incident_lookup[incident_id] = incident
 
-    # --------------------------------------------------------
     # Evidence identifier validation
-    # --------------------------------------------------------
 
     evidence_ids = validated_output.evidence_incident_sys_ids
 
@@ -141,9 +127,7 @@ def validate_rca_evidence(
         )
         return None
 
-    # --------------------------------------------------------
     # Supporting incident threshold
-    # --------------------------------------------------------
 
     if len(evidence_ids) < minimum_incidents:
 
@@ -156,9 +140,7 @@ def validate_rca_evidence(
 
         return None
 
-    # --------------------------------------------------------
     # Retain validated supporting incidents
-    # --------------------------------------------------------
 
     evidence_id_set = set(evidence_ids)
 

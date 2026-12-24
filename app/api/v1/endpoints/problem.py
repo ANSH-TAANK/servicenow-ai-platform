@@ -56,9 +56,7 @@ router = APIRouter(
 T = TypeVar("T")
 
 
-# ============================================================
 # Analysis Request Schema
-# ============================================================
 
 
 class ProblemAnalysisRequestSchema(BaseModel):
@@ -71,9 +69,7 @@ class ProblemAnalysisRequestSchema(BaseModel):
     batch_size: int = Field(default=100, ge=1, le=1000)
 
 
-# ============================================================
 # RCA Response Schema
-# ============================================================
 
 
 class RCAAnalysisResponseSchema(BaseModel):
@@ -96,9 +92,7 @@ class RCAAnalysisResponseSchema(BaseModel):
     evidence_incident_sys_ids: list[str]
 
 
-# ============================================================
 # Analysis Candidate Response Schema
-# ============================================================
 
 
 class ProblemCandidateResponseSchema(BaseModel):
@@ -117,9 +111,7 @@ class ProblemCandidateResponseSchema(BaseModel):
     supporting_incident_sys_ids: list[str]
 
 
-# ============================================================
 # Analysis Response Schema
-# ============================================================
 
 
 class ProblemAnalysisResponseSchema(BaseModel):
@@ -140,9 +132,7 @@ class ProblemAnalysisResponseSchema(BaseModel):
     message: str | None = None
 
 
-# ============================================================
 # Candidate Submission Request
-# ============================================================
 
 
 class ProblemCandidateSubmissionRequestSchema(
@@ -155,9 +145,7 @@ class ProblemCandidateSubmissionRequestSchema(
     )
 
 
-# ============================================================
 # Creation Snapshot Response
-# ============================================================
 
 
 class DuplicateReviewMatchResponseSchema(BaseModel):
@@ -213,9 +201,7 @@ class ProblemCreationSnapshotResponseSchema(BaseModel):
     duplicate_review: DuplicateReviewEvidenceResponseSchema | None = None
 
 
-# ============================================================
 # Persisted Candidate Response
-# ============================================================
 
 
 class ProblemCandidateViewResponseSchema(BaseModel):
@@ -252,9 +238,7 @@ class ProblemCandidateViewResponseSchema(BaseModel):
     servicenow_number: str | None = None
 
 
-# ============================================================
 # Candidate Submission Response
-# ============================================================
 
 
 class ProblemCandidateSubmissionResponseSchema(BaseModel):
@@ -279,9 +263,7 @@ class ProblemCandidateSubmissionResponseSchema(BaseModel):
     snapshot_failures: int
 
 
-# ============================================================
 # Review Decision Request
-# ============================================================
 
 
 class ProblemReviewRequestSchema(BaseModel):
@@ -317,9 +299,7 @@ class ProblemReviewRequestSchema(BaseModel):
     )
 
 
-# ============================================================
 # Candidate Execution Request
-# ============================================================
 
 
 class ProblemExecutionRequestSchema(BaseModel):
@@ -359,9 +339,7 @@ class ProblemRoutingResponseSchema(BaseModel):
     error: str | None = None
 
 
-# ============================================================
 # Candidate Execution Response
-# ============================================================
 
 
 class ProblemExecutionResponseSchema(BaseModel):
@@ -392,9 +370,7 @@ class ProblemExecutionResponseSchema(BaseModel):
     routing: ProblemRoutingResponseSchema | None = None
 
 
-# ============================================================
 # Analysis Request Mapping
-# ============================================================
 
 
 def _build_analysis_request(
@@ -410,9 +386,7 @@ def _build_analysis_request(
     )
 
 
-# ============================================================
 # Candidate Operation Error Mapping
-# ============================================================
 
 
 async def _run_candidate_operation(
@@ -461,9 +435,7 @@ async def _run_candidate_operation(
         ) from exc
 
 
-# ============================================================
 # Historical Incident Analysis
-# ============================================================
 
 
 @router.post(
@@ -546,9 +518,7 @@ def analyze_problems(
     )
 
 
-# ============================================================
 # Submit Problem Candidates
-# ============================================================
 
 
 @router.post(
@@ -590,9 +560,7 @@ async def submit_problem_candidates(
     )
 
 
-# ============================================================
 # List Pending Review Candidates
-# ============================================================
 
 
 @router.get(
@@ -636,9 +604,7 @@ async def list_pending_problem_candidates(
     ]
 
 
-# ============================================================
 # Retrieve Problem Candidate
-# ============================================================
 
 
 @router.get(
@@ -670,9 +636,7 @@ async def get_problem_candidate(
     )
 
 
-# ============================================================
 # Approve Problem Candidate
-# ============================================================
 
 
 @router.post(
@@ -717,9 +681,7 @@ async def approve_problem_candidate(
     )
 
 
-# ============================================================
 # Reject Problem Candidate
-# ============================================================
 
 
 @router.post(
@@ -755,9 +717,7 @@ async def reject_problem_candidate(
     )
 
 
-# ============================================================
 # Execute Approved Problem Candidate
-# ============================================================
 
 
 @router.post(
@@ -792,9 +752,7 @@ async def execute_problem_candidate(
     )
 
 
-# ============================================================
 # Reconcile Uncertain Problem Creation
-# ============================================================
 
 
 @router.post(

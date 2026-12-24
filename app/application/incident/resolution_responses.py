@@ -8,9 +8,7 @@ Purpose:
 
 from pydantic import BaseModel
 
-# ============================================================
 # Incident Resolution Callback Response
-# ============================================================
 
 
 class IncidentResolutionCallbackResponse(BaseModel):

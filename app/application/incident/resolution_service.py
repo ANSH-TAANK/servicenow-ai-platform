@@ -29,9 +29,7 @@ from app.infrastructure.email.service import EmailService
 logger = logging.getLogger(__name__)
 
 
-# ============================================================
 # Incident Resolution Application Service
-# ============================================================
 
 
 class IncidentResolutionService:
@@ -50,9 +48,7 @@ class IncidentResolutionService:
 
         self._events = IncidentResolutionRepository(db)
 
-    # ========================================================
     # Process Resolution Callback
-    # ========================================================
 
     async def process_callback(
         self,
@@ -64,9 +60,7 @@ class IncidentResolutionService:
             request.incident_number,
         )
 
-        # ----------------------------------------------------
         # 1. Identify Original Caller
-        # ----------------------------------------------------
 
         caller = await self._users.get_by_servicenow_sys_id(
             request.caller_sys_id.lower(),
@@ -98,9 +92,7 @@ class IncidentResolutionService:
         caller_email = caller.email
         caller_name = caller.full_name
 
-        # ----------------------------------------------------
         # 2. Atomically Register Resolution Event
-        # ----------------------------------------------------
 
         event = await self._events.register_event(
             event_id=request.event_id,
@@ -109,9 +101,7 @@ class IncidentResolutionService:
             caller_sys_id=request.caller_sys_id.lower(),
         )
 
-        # ----------------------------------------------------
         # 3. Handle Duplicate Callback
-        # ----------------------------------------------------
 
         if event is None:
 
@@ -158,9 +148,7 @@ class IncidentResolutionService:
 
         await self._db.commit()
 
-        # ----------------------------------------------------
         # 4. Prepare Resolution Email
-        # ----------------------------------------------------
 
         message = EmailMessage(
             to_email=caller_email,
@@ -179,9 +167,7 @@ class IncidentResolutionService:
             },
         )
 
-        # ----------------------------------------------------
         # 5. Send Resolution Email
-        # ----------------------------------------------------
 
         try:
 
@@ -214,9 +200,7 @@ class IncidentResolutionService:
                 email_sent=False,
             )
 
-        # ----------------------------------------------------
         # 6. Record Successful Email Submission
-        # ----------------------------------------------------
 
         await self._events.mark_sent(
             event,
@@ -230,9 +214,7 @@ class IncidentResolutionService:
             request.incident_number,
         )
 
-        # ----------------------------------------------------
         # 7. Return Callback Response
-        # ----------------------------------------------------
 
         return IncidentResolutionCallbackResponse(
             success=True,

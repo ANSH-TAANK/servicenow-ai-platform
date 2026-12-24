@@ -17,9 +17,7 @@ This module DOES NOT:
 from app.domain.problem.entities import Problem, RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
 
-# ============================================================
 # Problem Validator
-# ============================================================
 
 
 class ProblemValidator:
@@ -48,9 +46,7 @@ class ProblemValidator:
             raise ValueError("Supporting incident identifiers must be unique.")
 
 
-# ============================================================
 # RCA Validator
-# ============================================================
 
 
 class RCAValidator:

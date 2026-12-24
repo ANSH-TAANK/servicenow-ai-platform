@@ -27,9 +27,7 @@ from app.infrastructure.ai.providers.ollama_causal import OllamaCausalProvider
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Resilient Causal Pattern Detector
-# ============================================================
 
 
 class CausalPatternDetectorWithFallback:
@@ -53,9 +51,7 @@ class CausalPatternDetectorWithFallback:
         self._primary = primary
         self._fallback = fallback
 
-    # ========================================================
     # Pattern Detection
-    # ========================================================
 
     def detect_patterns(
         self,
@@ -94,9 +90,7 @@ class CausalPatternDetectorWithFallback:
         )
 
 
-# ============================================================
 # Causal Pattern Detector Factory
-# ============================================================
 
 
 def get_causal_pattern_detector(

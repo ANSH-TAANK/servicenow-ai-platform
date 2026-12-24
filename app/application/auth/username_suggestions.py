@@ -18,9 +18,7 @@ from datetime import datetime
 
 from app.core.constants import USERNAME_MAX_LENGTH
 
-# ============================================================
 # Username Suggestion Generator
-# ============================================================
 
 
 class UsernameSuggestionGenerator:
@@ -95,9 +93,7 @@ class UsernameSuggestionGenerator:
             candidates,
         )[:limit]
 
-    # ============================================================
     # Candidate Builders
-    # ============================================================
 
     def _add_numeric_candidates(
         self,
@@ -204,9 +200,7 @@ class UsernameSuggestionGenerator:
                 ),
             )
 
-    # ============================================================
     # Helpers
-    # ============================================================
 
     def _sanitize(
         self,

@@ -13,9 +13,7 @@ from app.application.problem.multi_view_similarity import (
     MultiViewSimilarityEngine,
 )
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -38,9 +36,7 @@ def engine(
     )
 
 
-# ============================================================
 # Configuration Validation
-# ============================================================
 
 
 def test_valid_configuration(config):
@@ -115,9 +111,7 @@ def test_configuration_is_immutable(config):
         setattr(config, "context_threshold", 0.50)
 
 
-# ============================================================
 # Complete Evidence
-# ============================================================
 
 
 def test_both_views_qualify(engine):
@@ -188,9 +182,7 @@ def test_effective_regular_context_threshold(engine):
     assert result.effective_context_threshold == 0.75
 
 
-# ============================================================
 # Missing Resolution Evidence
-# ============================================================
 
 
 def test_missing_resolution_with_strong_context(engine):
@@ -256,9 +248,7 @@ def test_missing_resolution_is_not_zero_similarity(engine):
     assert zero.resolution_available is True
 
 
-# ============================================================
 # Ranking Score
-# ============================================================
 
 
 def test_ranking_uses_weaker_similarity_signal(engine):
@@ -291,9 +281,7 @@ def test_ranking_with_missing_resolution(engine):
     assert result.ranking_score == 0.95
 
 
-# ============================================================
 # Score Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(

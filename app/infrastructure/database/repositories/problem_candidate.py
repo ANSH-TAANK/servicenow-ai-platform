@@ -35,9 +35,7 @@ from app.domain.problem.enums import ProblemExecutionStatus, ProblemReviewStatus
 from app.infrastructure.database.models.problem_candidate import ProblemCandidate
 from app.infrastructure.database.repositories.base import BaseRepository
 
-# ============================================================
 # Candidate Registration Result
-# ============================================================
 
 
 @dataclass(frozen=True)
@@ -48,9 +46,7 @@ class CandidateRegistrationResult:
     created: bool
 
 
-# ============================================================
 # Problem Candidate Repository
-# ============================================================
 
 
 class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
@@ -66,9 +62,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
             model=ProblemCandidate,
         )
 
-    # ========================================================
     # Candidate Retrieval
-    # ========================================================
 
     async def get_by_id(
         self,
@@ -138,9 +132,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one_or_none()
 
-    # ========================================================
     # Concurrency-Safe Candidate Registration
-    # ========================================================
 
     async def register_snapshot(
         self,
@@ -214,9 +206,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
             created=False,
         )
 
-    # ========================================================
     # Pending Review Queue
-    # ========================================================
 
     async def list_pending_review(
         self,
@@ -255,9 +245,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return list(result.scalars().all())
 
-    # ========================================================
     # Transactional Candidate Locking
-    # ========================================================
 
     async def get_for_update(
         self,
@@ -288,9 +276,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one_or_none()
 
-    # ========================================================
     # Atomic Review Decision
-    # ========================================================
 
     async def record_review(
         self,
@@ -343,9 +329,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one_or_none()
 
-    # ========================================================
     # Stale Candidate Protection
-    # ========================================================
 
     async def mark_stale(
         self,
@@ -390,9 +374,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one_or_none()
 
-    # ========================================================
     # Atomic Execution Claim
-    # ========================================================
 
     async def claim_for_execution(
         self,
@@ -436,10 +418,8 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one_or_none()
 
-        # ========================================================
 
     # Instance-Level Execution Lock
-    # ========================================================
 
     async def try_acquire_execution_lock(
         self,
@@ -470,9 +450,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one() is True
 
-    # ========================================================
     # Unresolved Creation Protection
-    # ========================================================
 
     async def has_unresolved_creation(
         self,
@@ -503,9 +481,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one_or_none() is not None
 
-    # ========================================================
     # Record Verified ServiceNow Problem Creation
-    # ========================================================
 
     async def record_created_problem(
         self,
@@ -573,9 +549,7 @@ class ProblemCandidateRepository(BaseRepository[ProblemCandidate]):
 
         return result.scalar_one_or_none()
 
-    # ========================================================
     # Mark Uncertain Problem Creation
-    # ========================================================
 
     async def mark_creation_reconciliation_required(
         self,

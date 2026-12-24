@@ -25,9 +25,7 @@ from app.domain.problem.entities import RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
 from app.exceptions.ai import AIResponseParsingError
 
-# ============================================================
 # RCA Provider Output
-# ============================================================
 
 
 class RCAProviderOutput(BaseModel):
@@ -54,9 +52,7 @@ class RCAProviderOutput(BaseModel):
         default_factory=list,
     )
 
-    # --------------------------------------------------------
     # Text Field Validation
-    # --------------------------------------------------------
 
     @field_validator(
         "root_cause",
@@ -78,9 +74,7 @@ class RCAProviderOutput(BaseModel):
 
         return normalized or None
 
-    # --------------------------------------------------------
     # Root Cause Placeholder Validation
-    # --------------------------------------------------------
 
     @field_validator("root_cause", mode="after")
     @classmethod
@@ -119,9 +113,7 @@ class RCAProviderOutput(BaseModel):
 
         return value
 
-    # --------------------------------------------------------
     # Confidence Validation
-    # --------------------------------------------------------
 
     @field_validator("confidence", mode="before")
     @classmethod
@@ -135,9 +127,7 @@ class RCAProviderOutput(BaseModel):
 
         return value
 
-    # --------------------------------------------------------
     # Evidence ID Validation
-    # --------------------------------------------------------
 
     @field_validator(
         "evidence_incident_sys_ids",
@@ -169,9 +159,7 @@ class RCAProviderOutput(BaseModel):
 
         return evidence_ids
 
-    # --------------------------------------------------------
     # Status and Outcome Validation
-    # --------------------------------------------------------
 
     @model_validator(mode="after")
     def validate_outcome(self):
@@ -256,9 +244,7 @@ class RCAProviderOutput(BaseModel):
         return self
 
 
-# ============================================================
 # RCA Response Parser
-# ============================================================
 
 
 def parse_rca_response(

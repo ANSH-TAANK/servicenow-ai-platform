@@ -68,18 +68,14 @@ from app.infrastructure.servicenow.problem_write_service import (
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Execution Exceptions
-# ============================================================
 
 
 class ProblemEvidenceChangedError(RuntimeError):
     """The reviewed candidate evidence is no longer current."""
 
 
-# ============================================================
 # Execution Response
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,9 +103,7 @@ class ProblemExecutionResult:
     routing: ProblemRoutingResult | None = None
 
 
-# ============================================================
 # Problem Candidate Execution Service
-# ============================================================
 
 
 class ProblemCandidateExecutionService:
@@ -149,9 +143,7 @@ class ProblemCandidateExecutionService:
 
         self._routing_service = routing_service
 
-    # ========================================================
     # Snapshot Validation
-    # ========================================================
 
     @staticmethod
     def _restore_snapshot(
@@ -210,9 +202,7 @@ class ProblemCandidateExecutionService:
 
         return snapshot
 
-    # ========================================================
     # Execution Response Mapping
-    # ========================================================
 
     @staticmethod
     def _to_result(
@@ -232,9 +222,7 @@ class ProblemCandidateExecutionService:
             execution_error=candidate.execution_error,
         )
 
-    # ========================================================
     # Expected Digest Validation
-    # ========================================================
 
     @staticmethod
     def _validate_expected_digest(
@@ -252,9 +240,7 @@ class ProblemCandidateExecutionService:
 
             raise ValueError("Invalid expected snapshot digest.")
 
-    # ========================================================
     # Supporting Incident Revalidation
-    # ========================================================
 
     def _validate_current_evidence(
         self,
@@ -271,9 +257,7 @@ class ProblemCandidateExecutionService:
             snapshot.supporting_incident_sys_ids,
         )
 
-        # ----------------------------------------------------
         # 1. Verify current incident evidence fingerprint
-        # ----------------------------------------------------
 
         fingerprint = ProblemCreationContract.build_evidence_fingerprint(
             incidents,
@@ -286,9 +270,7 @@ class ProblemCandidateExecutionService:
 
             raise ProblemEvidenceChangedError("Supporting incident evidence changed.")
 
-        # ----------------------------------------------------
         # 2. Verify incident eligibility and associations
-        # ----------------------------------------------------
 
         for incident in incidents:
 
@@ -328,9 +310,7 @@ class ProblemCandidateExecutionService:
                     "with a Problem or has an invalid reference."
                 )
 
-        # ----------------------------------------------------
         # 3. Revalidate the existing approved snapshot
-        # ----------------------------------------------------
 
         rebuilt_snapshot = ProblemCreationContract.build_snapshot(
             candidate=snapshot.to_problem(),
@@ -347,17 +327,13 @@ class ProblemCandidateExecutionService:
                 "the validated incident evidence."
             )
 
-        # ----------------------------------------------------
         # 4. Retrieve current existing Problems
-        # ----------------------------------------------------
 
         existing_problems = (
             self._servicenow_service.get_existing_problems_for_execution()
         )
 
-        # ----------------------------------------------------
         # 5. Revalidate previously reviewed duplicate evidence
-        # ----------------------------------------------------
 
         duplicate_review = snapshot.duplicate_review
 
@@ -378,9 +354,7 @@ class ProblemCandidateExecutionService:
 
             return
 
-        # ----------------------------------------------------
         # 6. Fresh screening for ordinary distinct candidates
-        # ----------------------------------------------------
 
         if self._duplicate_detector is None:
 
@@ -419,9 +393,7 @@ class ProblemCandidateExecutionService:
                 "The candidate requires renewed duplicate review."
             )
 
-    # ========================================================
     # Execution Authorization and Lock
-    # ========================================================
 
     async def _lock_candidate(
         self,
@@ -462,9 +434,7 @@ class ProblemCandidateExecutionService:
 
         return instance_url, candidate
 
-    # ========================================================
     # Persist Uncertain Creation
-    # ========================================================
 
     async def _record_uncertain_creation(
         self,
@@ -504,9 +474,7 @@ class ProblemCandidateExecutionService:
 
             raise
 
-    # ========================================================
     # Execute Approved Candidate
-    # ========================================================
 
     async def _execute_creation(
         self,
@@ -524,9 +492,7 @@ class ProblemCandidateExecutionService:
             expected_snapshot_digest,
         )
 
-        # ----------------------------------------------------
         # Phase 1: Lock, validate and commit execution claim
-        # ----------------------------------------------------
 
         try:
 
@@ -650,9 +616,7 @@ class ProblemCandidateExecutionService:
 
             raise
 
-        # ----------------------------------------------------
         # Phase 2: Perform controlled remote creation
-        # ----------------------------------------------------
 
         try:
 
@@ -725,9 +689,7 @@ class ProblemCandidateExecutionService:
                 snapshot=snapshot,
             )
 
-    # ========================================================
     # Read-Only Remote Creation Reconciliation
-    # ========================================================
 
     async def reconcile_candidate(
         self,
@@ -830,10 +792,8 @@ class ProblemCandidateExecutionService:
 
             raise
 
-        # ========================================================
 
     # Link Supporting Incidents
-    # ========================================================
 
     async def link_candidate(
         self,
@@ -860,9 +820,7 @@ class ProblemCandidateExecutionService:
 
         try:
 
-            # ------------------------------------------------
             # Phase 1: Lock and prepare linking
-            # ------------------------------------------------
 
             _, candidate = await self._lock_candidate(
                 reviewer_id=reviewer_id,
@@ -922,9 +880,7 @@ class ProblemCandidateExecutionService:
                     "Invalid incident linking checkpoints."
                 )
 
-            # ------------------------------------------------
             # Phase 2: Prepare original evidence checkpoints
-            # ------------------------------------------------
 
             if not checkpoints:
 
@@ -1012,9 +968,7 @@ class ProblemCandidateExecutionService:
             # Persist original evidence before remote updates.
             await self._db.commit()
 
-            # ------------------------------------------------
             # Phase 3: Reacquire execution lock
-            # ------------------------------------------------
 
             _, candidate = await self._lock_candidate(
                 reviewer_id=reviewer_id,
@@ -1059,9 +1013,7 @@ class ProblemCandidateExecutionService:
                     "Incident linking checkpoints changed."
                 )
 
-            # ------------------------------------------------
             # Phase 4: Link and verify every incident
-            # ------------------------------------------------
 
             linked_incident_ids: list[str] = []
 
@@ -1101,9 +1053,7 @@ class ProblemCandidateExecutionService:
                         "Incident association could not be verified."
                     )
 
-            # ------------------------------------------------
             # Phase 5: Persist execution outcome
-            # ------------------------------------------------
 
             candidate.linked_incident_sys_ids = sorted(
                 linked_incident_ids,
@@ -1144,9 +1094,7 @@ class ProblemCandidateExecutionService:
 
             raise
 
-    # ========================================================
     # Route Completed Problem
-    # ========================================================
 
     async def route_candidate(
         self,
@@ -1240,9 +1188,7 @@ class ProblemCandidateExecutionService:
 
             await self._db.rollback()
 
-    # ========================================================
     # End-to-End Candidate Execution
-    # ========================================================
 
     async def execute_candidate(
         self,

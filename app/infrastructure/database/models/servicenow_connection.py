@@ -38,9 +38,7 @@ from app.infrastructure.database.mixins import (
 if TYPE_CHECKING:
     from app.infrastructure.database.models.user import User
 
-# ============================================================
 # ServiceNow Connection Model
-# ============================================================
 
 
 class ServiceNowConnection(
@@ -56,9 +54,7 @@ class ServiceNowConnection(
 
     __tablename__ = TABLE_SERVICENOW_CONNECTIONS
 
-    # ============================================================
     # User Relationship
-    # ============================================================
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey(
@@ -69,9 +65,7 @@ class ServiceNowConnection(
         nullable=False,
     )
 
-    # ============================================================
     # Instance Information
-    # ============================================================
 
     instance_url: Mapped[str] = mapped_column(
         String(INSTANCE_URL_MAX_LENGTH),
@@ -89,9 +83,7 @@ class ServiceNowConnection(
         nullable=False,
     )
 
-    # ============================================================
     # Credentials
-    # ============================================================
 
     credential_ciphertext: Mapped[str] = mapped_column(
         String(ENCRYPTED_CREDENTIAL_MAX_LENGTH),
@@ -104,9 +96,7 @@ class ServiceNowConnection(
         nullable=False,
     )
 
-    # ============================================================
     # Connection Status
-    # ============================================================
 
     status: Mapped[ConnectionStatus] = mapped_column(
         Enum(
@@ -119,9 +109,7 @@ class ServiceNowConnection(
         index=True,
     )
 
-    # ============================================================
     # Activity
-    # ============================================================
 
     last_connected_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
@@ -133,9 +121,7 @@ class ServiceNowConnection(
         nullable=True,
     )
 
-    # ============================================================
     # Relationships
-    # ============================================================
 
     user: Mapped["User"] = relationship(
         back_populates="servicenow_connection",

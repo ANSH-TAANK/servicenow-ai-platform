@@ -29,9 +29,7 @@ from app.infrastructure.servicenow.models import (
 logger = get_logger(__name__)
 
 
-# ============================================================
 # ServiceNow Client
-# ============================================================
 
 
 class ServiceNowClient:
@@ -60,9 +58,7 @@ class ServiceNowClient:
 
         logger.info("ServiceNow client initialized.")
 
-    # ============================================================
     # Generic Request
-    # ============================================================
 
     def _request(
         self,
@@ -115,9 +111,7 @@ class ServiceNowClient:
 
         return response
 
-    # ============================================================
     # HTTP GET
-    # ============================================================
 
     def get(
         self,
@@ -135,9 +129,7 @@ class ServiceNowClient:
             params=params,
         )
 
-    # ============================================================
     # HTTP POST
-    # ============================================================
 
     def post(
         self,
@@ -155,9 +147,7 @@ class ServiceNowClient:
             json=json,
         )
 
-    # ============================================================
     # HTTP PATCH
-    # ============================================================
 
     def patch(
         self,
@@ -175,9 +165,7 @@ class ServiceNowClient:
             json=json,
         )
 
-    # ============================================================
     # HTTP DELETE
-    # ============================================================
 
     def delete(
         self,
@@ -192,9 +180,7 @@ class ServiceNowClient:
             endpoint=endpoint,
         )
 
-    # ============================================================
     # Incident Operations
-    # ============================================================
 
     def create_incident(
         self,

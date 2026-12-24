@@ -28,9 +28,7 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Retry Configuration
-# ============================================================
 
 
 MAX_ATTEMPTS = 3
@@ -54,9 +52,7 @@ RETRYABLE_STATUS_CODES = frozenset(
 )
 
 
-# ============================================================
 # Gemini Client Construction
-# ============================================================
 
 
 def create_causal_gemini_client(
@@ -81,9 +77,7 @@ def create_causal_gemini_client(
     )
 
 
-# ============================================================
 # Structured Retry Delay
-# ============================================================
 
 
 def _extract_structured_retry_delay(
@@ -147,9 +141,7 @@ def _extract_structured_retry_delay(
     return max(delays) if delays else None
 
 
-# ============================================================
 # HTTP Retry-After Header
-# ============================================================
 
 
 def _extract_header_retry_delay(
@@ -212,9 +204,7 @@ def _extract_header_retry_delay(
         return None
 
 
-# ============================================================
 # Retry Delay Selection
-# ============================================================
 
 
 def _calculate_retry_delay(
@@ -255,9 +245,7 @@ def _calculate_retry_delay(
     return backoff
 
 
-# ============================================================
 # Public Gemini Generation Operation
-# ============================================================
 
 
 def generate_causal_content(

@@ -22,9 +22,7 @@ from app.domain.verification.enums import VerificationPurpose
 from app.infrastructure.database.models.verification_code import VerificationCode
 from app.infrastructure.database.repositories.base import BaseRepository
 
-# ============================================================
 # Verification Code Repository
-# ============================================================
 
 
 class VerificationCodeRepository(
@@ -47,9 +45,7 @@ class VerificationCodeRepository(
             model=VerificationCode,
         )
 
-    # ============================================================
     # Get By ID
-    # ============================================================
 
     async def get_by_id(
         self,
@@ -69,9 +65,7 @@ class VerificationCodeRepository(
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get Latest By User And Purpose
-    # ============================================================
 
     async def get_latest_by_user_and_purpose(
         self,
@@ -103,9 +97,7 @@ class VerificationCodeRepository(
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Delete Expired
-    # ============================================================
 
     async def delete_expired(
         self,
@@ -125,9 +117,7 @@ class VerificationCodeRepository(
 
         await self._db.flush()
 
-    # ============================================================
     # Delete By User
-    # ============================================================
 
     async def delete_by_user(
         self,

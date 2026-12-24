@@ -72,9 +72,7 @@ class HybridIncidentPatternDetector:
             else IncidentConflictDetector()
         )
 
-    # --------------------------------------------------------
     # Incident Preparation
-    # --------------------------------------------------------
 
     def _prepare_incidents(
         self,
@@ -117,9 +115,7 @@ class HybridIncidentPatternDetector:
             for sys_id in sorted(unique_incidents)
         ]
 
-    # --------------------------------------------------------
     # Pairwise Incident Evaluation
-    # --------------------------------------------------------
 
     def _evaluate_pair(
         self,
@@ -155,9 +151,7 @@ class HybridIncidentPatternDetector:
 
         return True, similarity_result.hybrid_score
 
-    # --------------------------------------------------------
     # Conservative Incident Clustering
-    # --------------------------------------------------------
 
     def _build_clusters(
         self,
@@ -228,9 +222,7 @@ class HybridIncidentPatternDetector:
 
         return clusters
 
-    # --------------------------------------------------------
     # Hybrid Pattern Detection
-    # --------------------------------------------------------
 
     def detect_patterns(
         self,

@@ -8,9 +8,7 @@ Purpose:
 
 import logging
 
-# ============================================================
 # Configure Logging
-# ============================================================
 
 
 def configure_logging() -> None:
@@ -24,9 +22,7 @@ def configure_logging() -> None:
     )
 
 
-# ============================================================
 # Logger Factory
-# ============================================================
 
 
 def get_logger(name: str) -> logging.Logger:
@@ -43,8 +39,6 @@ def get_logger(name: str) -> logging.Logger:
     return logging.getLogger(name)
 
 
-# ============================================================
 # Initialize Logging
-# ============================================================
 
 configure_logging()

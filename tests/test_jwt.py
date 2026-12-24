@@ -28,9 +28,7 @@ from app.core.security import (
 )
 from app.core.security.exceptions import InvalidTokenError
 
-# ============================================================
 # JWT Security Tests
-# ============================================================
 
 
 class TestJWTSecurity:
@@ -38,9 +36,7 @@ class TestJWTSecurity:
     Unit tests for JWT utilities.
     """
 
-    # ============================================================
     # Access Token
-    # ============================================================
 
     def test_create_access_token(self) -> None:
         """
@@ -60,9 +56,7 @@ class TestJWTSecurity:
         assert JWT_IAT in payload
         assert JWT_EXP in payload
 
-    # ============================================================
     # Refresh Token
-    # ============================================================
 
     def test_create_refresh_token(self) -> None:
         """
@@ -82,9 +76,7 @@ class TestJWTSecurity:
         assert JWT_IAT in payload
         assert JWT_EXP in payload
 
-    # ============================================================
     # Invalid Access Token
-    # ============================================================
 
     def test_invalid_access_token(self) -> None:
         """
@@ -99,9 +91,7 @@ class TestJWTSecurity:
         with pytest.raises(InvalidTokenError):
             decode_access_token(token)
 
-    # ============================================================
     # Invalid Refresh Token
-    # ============================================================
 
     def test_invalid_refresh_token(self) -> None:
         """

@@ -14,9 +14,7 @@ from app.schemas.incident import (
     IncidentSchema,
 )
 
-# ============================================================
 # API Request Mapper
-# ============================================================
 
 
 def map_api_request_to_application(
@@ -32,9 +30,7 @@ def map_api_request_to_application(
     )
 
 
-# ============================================================
 # API Response Mapper
-# ============================================================
 
 
 def map_application_response_to_api(

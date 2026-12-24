@@ -28,9 +28,7 @@ INSTANCE_URL = "https://example.service-now.com"
 OTHER_INSTANCE_URL = "https://different.service-now.com"
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -102,9 +100,7 @@ def context(monkeypatch):
     )
 
 
-# ============================================================
 # Configuration Tests
-# ============================================================
 
 
 def test_empty_allowlist():
@@ -132,9 +128,7 @@ def test_invalid_uuid_allowlist():
         )
 
 
-# ============================================================
 # Instance URL Normalization
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -168,9 +162,7 @@ def test_invalid_instance_url(value):
         normalize_instance_url(value)
 
 
-# ============================================================
 # Instance Authorization
-# ============================================================
 
 
 def test_configured_instance_property(context):
@@ -277,9 +269,7 @@ async def test_reader_requires_authorized_instance(context):
         )
 
 
-# ============================================================
 # Permission Tests
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -336,9 +326,7 @@ async def test_missing_user(context):
         )
 
 
-# ============================================================
 # Platform User Eligibility
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -380,9 +368,7 @@ async def test_platform_approval_required(context):
         )
 
 
-# ============================================================
 # Candidate Reader Authorization
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -411,9 +397,7 @@ async def test_unauthorized_reader(context):
         )
 
 
-# ============================================================
 # Separation of Duties
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -436,9 +420,7 @@ async def test_self_review_rejected(context):
         )
 
 
-# ============================================================
 # Deny-by-default Authorization
-# ============================================================
 
 
 @pytest.mark.asyncio

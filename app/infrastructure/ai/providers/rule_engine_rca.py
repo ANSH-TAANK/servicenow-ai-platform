@@ -40,9 +40,7 @@ class RuleEngineRCAProvider:
 
         seen_incident_ids: set[str] = set()
 
-        # ----------------------------------------------------
         # Collect valid and unique historical evidence
-        # ----------------------------------------------------
 
         for incident in incidents:
 
@@ -86,9 +84,7 @@ class RuleEngineRCAProvider:
 
             resolution_groups[normalized].append(incident)
 
-        # ----------------------------------------------------
         # Identify repeated historical resolutions
-        # ----------------------------------------------------
 
         repeated_groups = [
             group
@@ -96,9 +92,7 @@ class RuleEngineRCAProvider:
             if len(group) >= self.MIN_SUPPORTING_INCIDENTS
         ]
 
-        # ----------------------------------------------------
         # Insufficient evidence
-        # ----------------------------------------------------
 
         if not repeated_groups:
 
@@ -111,9 +105,7 @@ class RuleEngineRCAProvider:
                 evidence_incident_sys_ids=[],
             )
 
-        # ----------------------------------------------------
         # Select the most frequently repeated resolution
-        # ----------------------------------------------------
 
         best_group = max(
             repeated_groups,
@@ -129,9 +121,7 @@ class RuleEngineRCAProvider:
             len(evidence_ids),
         )
 
-        # ----------------------------------------------------
         # Return conservative workaround evidence
-        # ----------------------------------------------------
 
         return RCAAnalysis(
             status=RCAStatus.COMPLETED,
@@ -149,9 +139,7 @@ class RuleEngineRCAProvider:
             evidence_incident_sys_ids=evidence_ids,
         )
 
-    # --------------------------------------------------------
     # Text Normalization
-    # --------------------------------------------------------
 
     @staticmethod
     def _normalize(text: str) -> str:

@@ -17,9 +17,7 @@ import pytest
 
 from app.application.problem.incident_text_builder import IncidentTextBuilder
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -45,9 +43,7 @@ def complete_incident() -> dict:
     }
 
 
-# ============================================================
 # Incident Text Construction
-# ============================================================
 
 
 def test_build_complete_incident(
@@ -128,9 +124,7 @@ def test_field_order_is_consistent(builder):
     assert builder.build(incident) == expected
 
 
-# ============================================================
 # Whitespace Normalization
-# ============================================================
 
 
 def test_removes_leading_and_trailing_whitespace(builder):
@@ -179,9 +173,7 @@ def test_preserves_original_case(builder):
     )
 
 
-# ============================================================
 # Missing and Invalid Evidence
-# ============================================================
 
 
 def test_empty_incident_returns_empty_text(builder):
@@ -253,9 +245,7 @@ def test_valid_text_preserved_with_invalid_fields(builder):
     assert builder.build(incident) == ("Short description: Database timeout")
 
 
-# ============================================================
 # Unrelated Field Exclusion
-# ============================================================
 
 
 def test_metadata_is_excluded(
@@ -303,9 +293,7 @@ def test_build_does_not_modify_original_incident(
     assert complete_incident == original
 
 
-# ============================================================
 # Batch Text Construction
-# ============================================================
 
 
 def test_build_batch_preserves_incident_order(builder):

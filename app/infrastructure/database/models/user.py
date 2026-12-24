@@ -42,9 +42,7 @@ if TYPE_CHECKING:
     from app.infrastructure.database.models.user_approval import UserApproval
     from app.infrastructure.database.models.verification_code import VerificationCode
 
-# ============================================================
 # User Model
-# ============================================================
 
 
 class User(
@@ -60,9 +58,7 @@ class User(
 
     __tablename__ = TABLE_USERS
 
-    # ============================================================
     # ServiceNow Mapping
-    # ============================================================
 
     servicenow_sys_id: Mapped[str | None] = mapped_column(
         String(SERVICENOW_SYS_ID_LENGTH),
@@ -77,9 +73,7 @@ class User(
         index=True,
     )
 
-    # ============================================================
     # Identity
-    # ============================================================
 
     username: Mapped[str] = mapped_column(
         String(USERNAME_MAX_LENGTH),
@@ -100,9 +94,7 @@ class User(
         index=True,
     )
 
-    # ============================================================
     # Authentication
-    # ============================================================
 
     password_hash: Mapped[str] = mapped_column(
         String(PASSWORD_HASH_MAX_LENGTH),
@@ -115,9 +107,7 @@ class User(
         nullable=False,
     )
 
-    # ============================================================
     # ServiceNow Status
-    # ============================================================
 
     is_servicenow_user: Mapped[bool] = mapped_column(
         Boolean,
@@ -125,9 +115,7 @@ class User(
         nullable=False,
     )
 
-    # ============================================================
     # Activity
-    # ============================================================
 
     last_login_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
@@ -139,9 +127,7 @@ class User(
         nullable=True,
     )
 
-    # ============================================================
     # Relationships
-    # ============================================================
 
     servicenow_connection: Mapped["ServiceNowConnection"] = relationship(
         back_populates="user",

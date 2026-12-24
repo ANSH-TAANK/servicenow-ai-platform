@@ -61,9 +61,7 @@ from app.infrastructure.servicenow.problem_write_service import (
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Problem Analysis Authorization
-# ============================================================
 
 
 async def require_problem_analysis_access(
@@ -95,9 +93,7 @@ async def require_problem_analysis_access(
         await db.rollback()
 
 
-# ============================================================
 # Shared Embedding Dependency
-# ============================================================
 
 
 def _get_problem_embedding_orchestrator() -> EmbeddingOrchestrator | None:
@@ -115,9 +111,7 @@ def _get_problem_embedding_orchestrator() -> EmbeddingOrchestrator | None:
     )
 
 
-# ============================================================
 # Pattern Detector Dependencies
-# ============================================================
 
 
 def get_problem_pattern_detector(
@@ -129,9 +123,7 @@ def get_problem_pattern_detector(
     or the existing resilient incident pattern detector.
     """
 
-    # ========================================================
     # Experimental Causal Pattern Detection
-    # ========================================================
 
     if settings.ai.problem_causal_detection_enabled:
 
@@ -141,9 +133,7 @@ def get_problem_pattern_detector(
             enable_ollama_fallback=False,
         )
 
-    # ========================================================
     # Existing Hybrid Pattern Detection
-    # ========================================================
 
     hybrid_detector: HybridIncidentPatternDetector | None = None
 
@@ -173,9 +163,7 @@ def get_problem_pattern_detector(
     )
 
 
-# ============================================================
 # Duplicate Detector Dependencies
-# ============================================================
 
 
 def get_problem_duplicate_detector(
@@ -218,9 +206,7 @@ def get_problem_duplicate_detector(
     )
 
 
-# ============================================================
 # Problem Management Dependencies
-# ============================================================
 
 
 def get_problem_management_service() -> ProblemManagementService:
@@ -262,9 +248,7 @@ def get_problem_management_service() -> ProblemManagementService:
     )
 
 
-# ============================================================
 # Candidate Submission Dependency
-# ============================================================
 
 
 async def get_problem_candidate_submission_service(
@@ -284,9 +268,7 @@ async def get_problem_candidate_submission_service(
     )
 
 
-# ============================================================
 # Candidate Review Dependency
-# ============================================================
 
 
 async def get_problem_candidate_approval_service(
@@ -303,14 +285,10 @@ async def get_problem_candidate_approval_service(
     )
 
 
-# ============================================================
 # Candidate Execution Dependency
-# ============================================================
 
 
-# ============================================================
 # Candidate Execution Dependency
-# ============================================================
 
 
 async def get_problem_candidate_execution_service(
@@ -349,9 +327,7 @@ async def get_problem_candidate_execution_service(
     )
 
 
-# ============================================================
 # Candidate Reconciliation Dependency
-# ============================================================
 
 
 async def get_problem_candidate_reconciliation_service(

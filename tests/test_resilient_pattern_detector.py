@@ -38,9 +38,7 @@ from app.application.problem.resilient_pattern_detector import (
 )
 from app.exceptions.ai import AIProviderUnavailableError
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def make_incident(index: int, **overrides) -> dict:
@@ -65,9 +63,7 @@ def make_incident(index: int, **overrides) -> dict:
     return incident
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -108,9 +104,7 @@ def recurring_patterns(
     return [five_related_incidents]
 
 
-# ============================================================
 # Constructor and Dependency Injection
-# ============================================================
 
 
 def test_default_constructor():
@@ -181,9 +175,7 @@ def test_default_detectors_are_independent():
     assert first._deterministic_detector is not second._deterministic_detector
 
 
-# ============================================================
 # Minimum Incident Threshold Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -290,9 +282,7 @@ def test_valid_custom_threshold_is_forwarded(
     deterministic_detector.detect_patterns.assert_not_called()
 
 
-# ============================================================
 # Successful Hybrid Detection
-# ============================================================
 
 
 def test_successful_hybrid_detection_returns_patterns(
@@ -394,9 +384,7 @@ def test_multiple_hybrid_patterns_are_preserved(
     deterministic_detector.detect_patterns.assert_not_called()
 
 
-# ============================================================
 # Hybrid Detector Not Configured
-# ============================================================
 
 
 def test_missing_hybrid_detector_uses_deterministic(
@@ -464,9 +452,7 @@ def test_custom_threshold_forwarded_without_hybrid(
     )
 
 
-# ============================================================
 # Embedding Provider Failure
-# ============================================================
 
 
 def test_provider_unavailable_triggers_fallback(
@@ -560,9 +546,7 @@ def test_provider_failure_returns_original_fallback_result(
     assert result is recurring_patterns
 
 
-# ============================================================
 # Unsupported Semantic Model
-# ============================================================
 
 
 def test_unsupported_semantic_model_triggers_fallback(
@@ -641,9 +625,7 @@ def test_unsupported_model_error_is_value_error_subclass():
     )
 
 
-# ============================================================
 # Unexpected Exception Propagation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -699,9 +681,7 @@ def test_generic_value_error_is_not_unsupported_model(
     deterministic_detector.detect_patterns.assert_not_called()
 
 
-# ============================================================
 # Deterministic Fallback Failure
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -766,9 +746,7 @@ def test_direct_deterministic_failure_propagates(
     deterministic_detector.detect_patterns.assert_called_once()
 
 
-# ============================================================
 # Actual Deterministic Detector Integration
-# ============================================================
 
 
 def test_default_detector_identifies_real_deterministic_pattern(
@@ -863,9 +841,7 @@ def test_actual_deterministic_fallback_after_unsupported_model(
     assert len(result[0]) == 5
 
 
-# ============================================================
 # Actual Hybrid Detector Integration
-# ============================================================
 
 
 def test_actual_hybrid_detection_succeeds(
@@ -1039,9 +1015,7 @@ def test_actual_hybrid_skips_embeddings_for_insufficient_incidents(
     deterministic_detector.detect_patterns.assert_not_called()
 
 
-# ============================================================
 # Recovery and Repeatability
-# ============================================================
 
 
 def test_hybrid_is_retried_on_next_detection(
@@ -1121,9 +1095,7 @@ def test_successful_hybrid_then_provider_failure(
     deterministic_detector.detect_patterns.assert_called_once()
 
 
-# ============================================================
 # Incident Preservation and Immutability
-# ============================================================
 
 
 def test_hybrid_receives_original_incident_list(
@@ -1210,9 +1182,7 @@ def test_actual_fallback_preserves_supporting_incident_ids(
     assert actual_ids == expected_ids
 
 
-# ============================================================
 # Logging
-# ============================================================
 
 
 def test_provider_failure_logs_fallback_warning(

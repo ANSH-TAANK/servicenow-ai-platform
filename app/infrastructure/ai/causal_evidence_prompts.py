@@ -17,9 +17,7 @@ This module DOES NOT:
 import json
 import re
 
-# ============================================================
 # Extraction Instructions
-# ============================================================
 
 
 CAUSAL_EVIDENCE_INSTRUCTIONS = """
@@ -146,9 +144,7 @@ Return no more than three quotes in each evidence list.
 """
 
 
-# ============================================================
 # Incident Input Preparation
-# ============================================================
 
 
 def prepare_causal_evidence_incidents(
@@ -206,9 +202,7 @@ def prepare_causal_evidence_incidents(
     return prepared
 
 
-# ============================================================
 # Prompt Construction
-# ============================================================
 
 
 def build_causal_evidence_prompt(

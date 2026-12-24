@@ -43,9 +43,7 @@ from app.infrastructure.database.repositories.problem_candidate import (
 INSTANCE_URL = "https://example.service-now.com"
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -164,9 +162,7 @@ def context(monkeypatch):
     )
 
 
-# ============================================================
 # Submission Helper
-# ============================================================
 
 
 async def submit(context):
@@ -176,9 +172,7 @@ async def submit(context):
     )
 
 
-# ============================================================
 # Review Helper
-# ============================================================
 
 
 async def approve(context, **overrides):
@@ -211,9 +205,7 @@ def reviewed_candidate(
     )
 
 
-# ============================================================
 # Candidate Submission
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -423,9 +415,7 @@ async def test_registration_failure_rolls_back(context):
     assert context.db.rollback.await_count == 2
 
 
-# ============================================================
 # Candidate Retrieval
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -506,9 +496,7 @@ async def test_corrupted_candidate_cannot_be_read(context):
         )
 
 
-# ============================================================
 # Pending Review Queue
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -544,9 +532,7 @@ async def test_unauthorized_pending_queue_access(context):
     context.repository.list_pending_review.assert_not_awaited()
 
 
-# ============================================================
 # Candidate Approval
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -615,9 +601,7 @@ async def test_reject_candidate(context):
     context.db.commit.assert_awaited_once()
 
 
-# ============================================================
 # Review Authorization
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -656,9 +640,7 @@ async def test_self_approval_rejected(context):
     context.db.commit.assert_not_awaited()
 
 
-# ============================================================
 # Review Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -746,9 +728,7 @@ async def test_tampered_snapshot_cannot_be_approved(context):
     context.repository.record_review.assert_not_awaited()
 
 
-# ============================================================
 # Lifecycle Conflicts
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -815,9 +795,7 @@ async def test_concurrent_review_conflict(context):
     context.db.rollback.assert_awaited_once()
 
 
-# ============================================================
 # Transaction Handling
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -849,9 +827,7 @@ async def test_commit_failure_rolls_back(context):
     context.db.rollback.assert_awaited_once()
 
 
-# ============================================================
 # Optional Analysis Service
-# ============================================================
 
 
 @pytest.mark.asyncio

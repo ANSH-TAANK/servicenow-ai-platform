@@ -32,9 +32,7 @@ from app.application.problem.multi_view_similarity import (
 from app.application.problem.semantic_similarity import cosine_similarity
 from app.infrastructure.ai.embedding_factory import get_embedding_providers
 
-# ============================================================
 # Reuse Existing Calibration Infrastructure
-# ============================================================
 
 
 context = runpy.run_path(
@@ -50,9 +48,7 @@ calculate_metrics = context["calculate_metrics"]
 evaluate_clusters = context["evaluate_clusters"]
 
 
-# ============================================================
 # Calibration Configuration
-# ============================================================
 
 
 MINIMUM_INCIDENTS = 5
@@ -66,9 +62,7 @@ RESOLUTION_THRESHOLDS = [value / 100 for value in range(40, 96, 5)]
 MISSING_RESOLUTION_THRESHOLDS = [value / 100 for value in range(45, 101, 5)]
 
 
-# ============================================================
 # Cached Pair Evidence
-# ============================================================
 
 
 @dataclass(frozen=True)
@@ -87,9 +81,7 @@ class PairEvidence:
     related: bool
 
 
-# ============================================================
 # Pairwise Score Preparation
-# ============================================================
 
 
 def build_pair_evidence(
@@ -146,9 +138,7 @@ def build_pair_evidence(
     return pairs
 
 
-# ============================================================
 # Cached Calibration Detector
-# ============================================================
 
 
 class CachedCalibrationDetector(MultiViewIncidentPatternDetector):
@@ -197,9 +187,7 @@ class CachedCalibrationDetector(MultiViewIncidentPatternDetector):
         return self._decisions[key]
 
 
-# ============================================================
 # Acceptance Criteria
-# ============================================================
 
 
 def meets_acceptance(
@@ -219,9 +207,7 @@ def meets_acceptance(
     )
 
 
-# ============================================================
 # Evaluate One Configuration
-# ============================================================
 
 
 def evaluate_configuration(
@@ -305,9 +291,7 @@ def evaluate_configuration(
     }
 
 
-# ============================================================
 # Configuration Ranking
-# ============================================================
 
 
 def rank_configuration(result):
@@ -336,9 +320,7 @@ def rank_configuration(result):
     )
 
 
-# ============================================================
 # Training Grid Search
-# ============================================================
 
 
 def calibrate_training_dataset(
@@ -403,9 +385,7 @@ def calibrate_training_dataset(
     return best
 
 
-# ============================================================
 # Diagnostic Score Distributions
-# ============================================================
 
 
 def print_score_distributions(pairs):
@@ -458,9 +438,7 @@ def print_score_distributions(pairs):
         )
 
 
-# ============================================================
 # Result Reporting
-# ============================================================
 
 
 def print_result(
@@ -541,9 +519,7 @@ def print_result(
     )
 
 
-# ============================================================
 # Sparse Metadata Stress Dataset
-# ============================================================
 
 
 def build_sparse_batch(
@@ -583,9 +559,7 @@ def build_sparse_batch(
     )
 
 
-# ============================================================
 # Verify Cached Calibration Matches Actual Detector
-# ============================================================
 
 
 def verify_detector_equivalence(
@@ -622,9 +596,7 @@ def verify_detector_equivalence(
     print("Actual detector equivalence: VERIFIED")
 
 
-# ============================================================
 # Main Calibration Workflow
-# ============================================================
 
 
 def main():
@@ -663,9 +635,7 @@ def main():
             model_configs={},
         )
 
-        # ----------------------------------------------------
         # Training
-        # ----------------------------------------------------
 
         try:
 
@@ -718,9 +688,7 @@ def main():
 
         selected_config = training_result["config"]
 
-        # ----------------------------------------------------
         # Holdout evaluation
-        # ----------------------------------------------------
 
         holdout_pairs = build_pair_evidence(
             holdout_batch,
@@ -751,9 +719,7 @@ def main():
             holdout_result,
         )
 
-        # ----------------------------------------------------
         # Sparse metadata stress evaluation
-        # ----------------------------------------------------
 
         sparse_batch = build_sparse_batch(holdout_batch)
 

@@ -38,9 +38,7 @@ REQUEST_BODY = {
 }
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -94,9 +92,7 @@ def build_result(
     )
 
 
-# ============================================================
 # Successful Execution Operations
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -144,9 +140,7 @@ def test_successful_operation(
     )
 
 
-# ============================================================
 # Request Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -184,9 +178,7 @@ def test_invalid_request_rejected(
     execution_service.reconcile_candidate.assert_not_awaited()
 
 
-# ============================================================
 # Application Error Mapping
-# ============================================================
 
 
 @pytest.mark.parametrize(

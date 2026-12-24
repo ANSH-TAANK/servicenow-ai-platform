@@ -37,9 +37,7 @@ from app.infrastructure.database.repositories.problem_candidate import (
     ProblemCandidateRepository,
 )
 
-# ============================================================
 # Application Exceptions
-# ============================================================
 
 
 class ProblemCandidateNotFoundError(LookupError):
@@ -54,9 +52,7 @@ class ProblemCandidateIntegrityError(ProblemCandidateConflictError):
     """The stored candidate snapshot failed integrity verification."""
 
 
-# ============================================================
 # Candidate Response Contract
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,9 +86,7 @@ class ProblemCandidateView:
     servicenow_number: str | None = None
 
 
-# ============================================================
 # Submission Response Contract
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,9 +108,7 @@ class ProblemCandidateSubmissionResult:
     snapshot_failures: int
 
 
-# ============================================================
 # Candidate Approval Service
-# ============================================================
 
 
 class ProblemCandidateApprovalService:
@@ -131,9 +123,7 @@ class ProblemCandidateApprovalService:
     ServiceNow execution remains a separate responsibility.
     """
 
-    # ========================================================
     # Constructor
-    # ========================================================
 
     def __init__(
         self,
@@ -160,9 +150,7 @@ class ProblemCandidateApprovalService:
 
         self._access_policy = ProblemAccessPolicy(db)
 
-    # ========================================================
     # Snapshot Verification
-    # ========================================================
 
     @staticmethod
     def _restore_snapshot(
@@ -185,9 +173,7 @@ class ProblemCandidateApprovalService:
                 "Stored Problem candidate snapshot is invalid."
             ) from exc
 
-    # ========================================================
     # Candidate Mapping
-    # ========================================================
 
     @classmethod
     def _to_view(
@@ -217,9 +203,7 @@ class ProblemCandidateApprovalService:
             servicenow_number=candidate.servicenow_number,
         )
 
-    # ========================================================
     # Candidate Submission
-    # ========================================================
 
     async def submit_analysis(
         self,
@@ -234,16 +218,12 @@ class ProblemCandidateApprovalService:
         No ServiceNow records are modified.
         """
 
-        # ----------------------------------------------------
         # Validate execution mode
-        # ----------------------------------------------------
 
         if request.dry_run is not True:
             raise ValueError("Problem candidate submission requires dry-run analysis.")
 
-        # ----------------------------------------------------
         # Require the historical analysis service
-        # ----------------------------------------------------
 
         analysis_service = self._analysis_service
 
@@ -251,9 +231,7 @@ class ProblemCandidateApprovalService:
             raise RuntimeError("Problem analysis service is not configured.")
 
         try:
-            # ------------------------------------------------
             # 1. Authorize submission
-            # ------------------------------------------------
 
             await self._access_policy.require_submitter(
                 user_id,
@@ -264,9 +242,7 @@ class ProblemCandidateApprovalService:
 
             await self._db.rollback()
 
-            # ------------------------------------------------
             # 2. Run analysis outside the event loop
-            # ------------------------------------------------
 
             result = await asyncio.to_thread(
                 analysis_service.run_analysis,
@@ -274,9 +250,7 @@ class ProblemCandidateApprovalService:
                 collect_creation_snapshots=True,
             )
 
-            # ------------------------------------------------
             # 3. Recheck authorization
-            # ------------------------------------------------
 
             await self._access_policy.require_submitter(
                 user_id,
@@ -284,9 +258,7 @@ class ProblemCandidateApprovalService:
 
             instance_url = self._access_policy.instance_url
 
-            # ------------------------------------------------
             # 4. Initialize submission results
-            # ------------------------------------------------
 
             candidates: list[ProblemCandidateView] = []
 
@@ -298,9 +270,7 @@ class ProblemCandidateApprovalService:
 
             skipped_count = 0
 
-            # ------------------------------------------------
             # 5. Register validated snapshots
-            # ------------------------------------------------
 
             for snapshot in result.creation_snapshots:
 
@@ -342,9 +312,7 @@ class ProblemCandidateApprovalService:
                 else:
                     already_registered_count += 1
 
-            # ------------------------------------------------
             # 6. Commit candidate registration
-            # ------------------------------------------------
 
             response = ProblemCandidateSubmissionResult(
                 incidents_analyzed=result.incidents_analyzed,
@@ -364,9 +332,7 @@ class ProblemCandidateApprovalService:
             await self._db.rollback()
             raise
 
-    # ========================================================
     # Retrieve Candidate
-    # ========================================================
 
     async def get_candidate(
         self,
@@ -403,9 +369,7 @@ class ProblemCandidateApprovalService:
         finally:
             await self._db.rollback()
 
-    # ========================================================
     # Pending Review Queue
-    # ========================================================
 
     async def list_pending_review(
         self,
@@ -434,9 +398,7 @@ class ProblemCandidateApprovalService:
         finally:
             await self._db.rollback()
 
-    # ========================================================
     # Record Review Decision
-    # ========================================================
 
     async def _record_review(
         self,
@@ -453,9 +415,7 @@ class ProblemCandidateApprovalService:
         the exact candidate snapshot reviewed.
         """
 
-        # ----------------------------------------------------
         # Validate the requested review decision
-        # ----------------------------------------------------
 
         if decision not in (
             ProblemReviewStatus.APPROVED,
@@ -463,9 +423,7 @@ class ProblemCandidateApprovalService:
         ):
             raise ValueError("Invalid Problem review decision.")
 
-        # ----------------------------------------------------
         # Validate review notes
-        # ----------------------------------------------------
 
         if not isinstance(review_notes, str):
             raise ValueError("Review notes must be a string.")
@@ -478,9 +436,7 @@ class ProblemCandidateApprovalService:
         if len(normalized_notes) > 500:
             raise ValueError("Review notes cannot exceed 500 characters.")
 
-        # ----------------------------------------------------
         # Validate the expected snapshot digest
-        # ----------------------------------------------------
 
         if (
             not isinstance(expected_snapshot_digest, str)
@@ -493,9 +449,7 @@ class ProblemCandidateApprovalService:
             raise ValueError("Invalid expected snapshot digest.")
 
         try:
-            # ------------------------------------------------
             # 1. Authorize reviewer before candidate lookup
-            # ------------------------------------------------
 
             await self._access_policy.require_reviewer(
                 reviewer_id,
@@ -503,9 +457,7 @@ class ProblemCandidateApprovalService:
 
             instance_url = self._access_policy.instance_url
 
-            # ------------------------------------------------
             # 2. Lock candidate for review
-            # ------------------------------------------------
 
             candidate = await self._repository.get_for_update(
                 candidate_id,
@@ -515,18 +467,14 @@ class ProblemCandidateApprovalService:
             if candidate is None:
                 raise ProblemCandidateNotFoundError("Problem candidate not found.")
 
-            # ------------------------------------------------
             # 3. Prevent self-review
-            # ------------------------------------------------
 
             await self._access_policy.require_review_decision(
                 reviewer_id=reviewer_id,
                 submitted_by_id=candidate.submitted_by_id,
             )
 
-            # ------------------------------------------------
             # 4. Validate lifecycle
-            # ------------------------------------------------
 
             if candidate.review_status is not ProblemReviewStatus.PENDING:
                 raise ProblemCandidateConflictError(
@@ -538,9 +486,7 @@ class ProblemCandidateApprovalService:
                     "Problem candidate execution has already changed."
                 )
 
-            # ------------------------------------------------
             # 5. Verify the exact reviewed snapshot
-            # ------------------------------------------------
 
             snapshot = self._restore_snapshot(candidate)
 
@@ -552,7 +498,6 @@ class ProblemCandidateApprovalService:
                     "The reviewed snapshot does not match " "the stored candidate."
                 )
 
-            # ------------------------------------------------
             # 6. Require explicit confirmation of residual duplicate evidence.
             # An approved v2 snapshot is an audited acknowledgement of the
             # exact dossier bound to the reviewed digest.
@@ -567,7 +512,6 @@ class ProblemCandidateApprovalService:
                 )
 
             # 7. Persist review decision
-            # ------------------------------------------------
 
             updated_candidate = await self._repository.record_review(
                 candidate_id=candidate_id,
@@ -584,9 +528,7 @@ class ProblemCandidateApprovalService:
 
             response = self._to_view(updated_candidate)
 
-            # ------------------------------------------------
             # 8. Commit review decision
-            # ------------------------------------------------
 
             await self._db.commit()
 
@@ -596,9 +538,7 @@ class ProblemCandidateApprovalService:
             await self._db.rollback()
             raise
 
-    # ========================================================
     # Approve Candidate
-    # ========================================================
 
     async def approve_candidate(
         self,
@@ -624,9 +564,7 @@ class ProblemCandidateApprovalService:
             duplicate_review_confirmed=duplicate_review_confirmed,
         )
 
-    # ========================================================
     # Reject Candidate
-    # ========================================================
 
     async def reject_candidate(
         self,

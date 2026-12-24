@@ -8,9 +8,7 @@ Purpose:
 
 from enum import Enum
 
-# ============================================================
 # AI Provider
-# ============================================================
 
 
 class AIProviderType(str, Enum):
@@ -25,9 +23,7 @@ class AIProviderType(str, Enum):
     RULE_ENGINE = "rule_engine"
 
 
-# ============================================================
 # Impact
-# ============================================================
 
 
 class ImpactLevel(str, Enum):
@@ -46,9 +42,7 @@ class ImpactLevel(str, Enum):
     LOW = "3"
 
 
-# ============================================================
 # Urgency
-# ============================================================
 
 
 class UrgencyLevel(str, Enum):

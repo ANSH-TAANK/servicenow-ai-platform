@@ -15,9 +15,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-# ============================================================
 # Verify ServiceNow Identity
-# ============================================================
 
 
 class VerifyIdentityRequest(BaseModel):
@@ -29,9 +27,7 @@ class VerifyIdentityRequest(BaseModel):
     user_id: UUID
 
 
-# ============================================================
 # Synchronize ServiceNow Identity
-# ============================================================
 
 
 class SynchronizeIdentityRequest(BaseModel):
@@ -43,9 +39,7 @@ class SynchronizeIdentityRequest(BaseModel):
     user_id: UUID
 
 
-# ============================================================
 # Request ServiceNow Provisioning
-# ============================================================
 
 
 class ProvisionIdentityRequest(BaseModel):

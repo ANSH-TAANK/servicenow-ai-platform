@@ -16,9 +16,7 @@ from app.application.problem.causal_pattern_detector import (
     CausalIncidentPatternDetector,
 )
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def make_context(
@@ -84,9 +82,7 @@ def grouping_response(ids, groups):
     )
 
 
-# ============================================================
 # Threshold and Input Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -167,9 +163,7 @@ def test_incident_limit_is_enforced():
     context.evidence_provider.extract.assert_not_called()
 
 
-# ============================================================
 # Evidence Identity Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -249,9 +243,7 @@ def test_only_explicit_evidence_is_grouped():
     assert {item.incident_sys_id for item in kwargs["evidence"]} == set(eligible_ids)
 
 
-# ============================================================
 # Primary Grouping
-# ============================================================
 
 
 def test_valid_primary_group():
@@ -329,9 +321,7 @@ def test_custom_minimum_threshold():
     assert len(patterns[0]) == 6
 
 
-# ============================================================
 # Bounded Recovery Grouping
-# ============================================================
 
 
 def test_recovery_reconsiders_smaller_groups():
@@ -477,9 +467,7 @@ def test_recovery_cannot_reuse_accepted_incident():
         context.detector.detect_patterns(context.incidents)
 
 
-# ============================================================
 # Grouping Response Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -603,9 +591,7 @@ def test_invalid_group_cause_signature(signature):
         context.detector.detect_patterns(context.incidents)
 
 
-# ============================================================
 # Provider Failure Handling
-# ============================================================
 
 
 def test_extraction_failure_propagates():
@@ -655,9 +641,7 @@ def test_invalid_recovery_does_not_return_partial_result():
         context.detector.detect_patterns(context.incidents)
 
 
-# ============================================================
 # Deterministic Output Ordering
-# ============================================================
 
 
 def test_output_membership_is_sorted():

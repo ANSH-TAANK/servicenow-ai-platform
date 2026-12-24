@@ -48,9 +48,7 @@ from app.domain.problem.enums import ProblemExecutionStatus, ProblemReviewStatus
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.mixins import TimestampMixin, UUIDMixin
 
-# ============================================================
 # Problem Candidate Model
-# ============================================================
 
 
 class ProblemCandidate(
@@ -62,9 +60,7 @@ class ProblemCandidate(
 
     __tablename__ = TABLE_PROBLEM_CANDIDATES
 
-    # ========================================================
     # Database Constraints
-    # ========================================================
 
     __table_args__ = (
         UniqueConstraint(
@@ -101,9 +97,7 @@ class ProblemCandidate(
         ),
     )
 
-    # ========================================================
     # ServiceNow Instance Identity
-    # ========================================================
 
     instance_url: Mapped[str] = mapped_column(
         String(INSTANCE_URL_MAX_LENGTH),
@@ -111,9 +105,7 @@ class ProblemCandidate(
         index=True,
     )
 
-    # ========================================================
     # Candidate Ownership
-    # ========================================================
 
     submitted_by_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey(
@@ -124,9 +116,7 @@ class ProblemCandidate(
         index=True,
     )
 
-    # ========================================================
     # Validated Candidate Snapshot
-    # ========================================================
 
     snapshot: Mapped[dict[str, Any]] = mapped_column(
         JSONB,
@@ -149,9 +139,7 @@ class ProblemCandidate(
         nullable=False,
     )
 
-    # ========================================================
     # Human Review
-    # ========================================================
 
     review_status: Mapped[ProblemReviewStatus] = mapped_column(
         Enum(
@@ -186,9 +174,7 @@ class ProblemCandidate(
         nullable=True,
     )
 
-    # ========================================================
     # Creation Idempotency
-    # ========================================================
 
     idempotency_key: Mapped[uuid.UUID] = mapped_column(
         Uuid(as_uuid=True),
@@ -197,9 +183,7 @@ class ProblemCandidate(
         nullable=False,
     )
 
-    # ========================================================
     # Execution Tracking
-    # ========================================================
 
     execution_status: Mapped[ProblemExecutionStatus] = mapped_column(
         Enum(
@@ -230,9 +214,7 @@ class ProblemCandidate(
         nullable=True,
     )
 
-    # ========================================================
     # Created ServiceNow Problem Reference
-    # ========================================================
 
     servicenow_sys_id: Mapped[str | None] = mapped_column(
         String(SERVICENOW_SYS_ID_LENGTH),
@@ -244,9 +226,7 @@ class ProblemCandidate(
         nullable=True,
     )
 
-    # ========================================================
     # Incident Linking Progress
-    # ========================================================
 
     linked_incident_sys_ids: Mapped[list[str]] = mapped_column(
         JSONB,

@@ -7,9 +7,7 @@ Purpose:
 
 from enum import Enum
 
-# ============================================================
 # Identity Status
-# ============================================================
 
 
 class IdentityStatus(str, Enum):

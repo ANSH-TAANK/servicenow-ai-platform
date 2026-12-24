@@ -26,9 +26,7 @@ from app.infrastructure.ai.providers.gemini_embedding import (
 )
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -92,9 +90,7 @@ def mock_genai_client():
         yield mock_client_class, client, response
 
 
-# ============================================================
 # Configuration Tests
-# ============================================================
 
 
 def test_provider_name(provider):
@@ -143,9 +139,7 @@ def test_invalid_provider_configuration(
     mock_client_class.assert_not_called()
 
 
-# ============================================================
 # Embedding Generation Tests
-# ============================================================
 
 
 def test_successful_batch_embedding(
@@ -223,9 +217,7 @@ def test_empty_input_returns_empty_list(
     mock_client_class.assert_not_called()
 
 
-# ============================================================
 # Input Validation Tests
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -249,9 +241,7 @@ def test_empty_text_is_rejected(
     mock_client_class.assert_not_called()
 
 
-# ============================================================
 # Response Validation Tests
-# ============================================================
 
 
 def test_missing_embeddings(
@@ -405,9 +395,7 @@ def test_integer_values_are_converted_to_float(
     )
 
 
-# ============================================================
 # API Failure Handling Tests
-# ============================================================
 
 
 def test_gemini_api_failure(

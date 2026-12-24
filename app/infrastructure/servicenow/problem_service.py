@@ -27,9 +27,7 @@ class ServiceNowProblemService:
     def __init__(self, client: ServiceNowClient) -> None:
         self._client = client
 
-    # ------------------------------------------------------------------
     # Historical Incident Retrieval
-    # ------------------------------------------------------------------
 
     def _fetch_incidents(
         self,
@@ -159,9 +157,7 @@ class ServiceNowProblemService:
 
         return incidents[:max_records]
 
-    # ------------------------------------------------------------------
     # Existing Problem Retrieval
-    # ------------------------------------------------------------------
 
     def get_existing_problems(
         self,
@@ -216,9 +212,7 @@ class ServiceNowProblemService:
 
         return problems
 
-    # ------------------------------------------------------------------
     # Exact evidence retrieval for approved-candidate execution
-    # ------------------------------------------------------------------
 
     def get_supporting_incidents(
         self,

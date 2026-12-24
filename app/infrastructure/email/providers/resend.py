@@ -41,9 +41,7 @@ class ResendEmailProvider(EmailProvider):
         Send an email using Resend.
         """
 
-        # --------------------------------------------------------
         # Send Email
-        # --------------------------------------------------------
 
         try:
             response = await asyncio.to_thread(

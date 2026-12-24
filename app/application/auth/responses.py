@@ -15,9 +15,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
-# ============================================================
 # Base Response Model
-# ============================================================
 
 
 class ResponseModel(BaseModel):
@@ -33,9 +31,7 @@ class ResponseModel(BaseModel):
     )
 
 
-# ============================================================
 # User Response
-# ============================================================
 
 
 class UserResponse(ResponseModel):
@@ -54,9 +50,7 @@ class UserResponse(ResponseModel):
     is_active: bool
 
 
-# ============================================================
 # Username Availability Response
-# ============================================================
 
 
 class UsernameAvailabilityResponse(ResponseModel):
@@ -72,9 +66,7 @@ class UsernameAvailabilityResponse(ResponseModel):
     suggestions: list[str]
 
 
-# ============================================================
 # Login Response
-# ============================================================
 
 
 class LoginResponse(ResponseModel):
@@ -89,9 +81,7 @@ class LoginResponse(ResponseModel):
     token_type: str
 
 
-# ============================================================
 # Refresh Token Response
-# ============================================================
 
 
 class RefreshTokenResponse(ResponseModel):
@@ -106,9 +96,7 @@ class RefreshTokenResponse(ResponseModel):
     token_type: str
 
 
-# ============================================================
 # Message Response
-# ============================================================
 
 
 class MessageResponse(ResponseModel):

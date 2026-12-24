@@ -14,9 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure.database.session import SessionFactory
 
-# ============================================================
 # Database Session Fixture
-# ============================================================
 
 
 @pytest_asyncio.fixture

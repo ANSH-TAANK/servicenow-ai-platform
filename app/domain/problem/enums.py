@@ -16,9 +16,7 @@ This module DOES NOT:
 
 from enum import Enum
 
-# ============================================================
 # Problem State
-# ============================================================
 
 
 class ProblemState(str, Enum):
@@ -37,9 +35,7 @@ class ProblemState(str, Enum):
     CLOSED = "107"
 
 
-# ============================================================
 # Root Cause Analysis Status
-# ============================================================
 
 
 class RCAStatus(str, Enum):
@@ -53,9 +49,7 @@ class RCAStatus(str, Enum):
     INCONCLUSIVE = "inconclusive"
 
 
-# ============================================================
 # Root Cause Analysis Outcome
-# ============================================================
 
 
 class AnalysisOutcome(str, Enum):
@@ -69,9 +63,7 @@ class AnalysisOutcome(str, Enum):
     NO_RECURRING_PATTERN = "no_recurring_pattern"
 
 
-# ============================================================
 # Problem Candidate Review Status
-# ============================================================
 
 
 class ProblemReviewStatus(str, Enum):
@@ -83,9 +75,7 @@ class ProblemReviewStatus(str, Enum):
     STALE = "stale"
 
 
-# ============================================================
 # Problem Creation Execution Status
-# ============================================================
 
 
 class ProblemExecutionStatus(str, Enum):

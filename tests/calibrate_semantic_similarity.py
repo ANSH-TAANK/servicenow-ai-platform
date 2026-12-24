@@ -18,9 +18,7 @@ from app.application.problem.embedding_orchestrator import EmbeddingOrchestrator
 from app.application.problem.semantic_similarity import cosine_similarity
 from app.infrastructure.ai.embedding_factory import get_embedding_providers
 
-# ============================================================
 # Synthetic Incident Dataset
-# ============================================================
 
 
 INCIDENT_GROUPS = {
@@ -62,9 +60,7 @@ INCIDENT_GROUPS = {
 }
 
 
-# ============================================================
 # Candidate Thresholds
-# ============================================================
 
 
 THRESHOLDS = [
@@ -82,9 +78,7 @@ THRESHOLDS = [
 ]
 
 
-# ============================================================
 # Dataset Preparation
-# ============================================================
 
 
 def build_dataset() -> list[dict]:
@@ -105,9 +99,7 @@ def build_dataset() -> list[dict]:
     return incidents
 
 
-# ============================================================
 # Pairwise Similarity Calculation
-# ============================================================
 
 
 def calculate_pairwise_scores(
@@ -144,9 +136,7 @@ def calculate_pairwise_scores(
     return pairs
 
 
-# ============================================================
 # Threshold Evaluation
-# ============================================================
 
 
 def evaluate_threshold(
@@ -200,9 +190,7 @@ def evaluate_threshold(
     }
 
 
-# ============================================================
 # Similarity Distribution
-# ============================================================
 
 
 def print_similarity_distribution(
@@ -230,9 +218,7 @@ def print_similarity_distribution(
     print(f"Average: {mean(unrelated_scores):.4f}")
 
 
-# ============================================================
 # Threshold Results
-# ============================================================
 
 
 def print_threshold_results(
@@ -298,9 +284,7 @@ def print_threshold_results(
     return best_result
 
 
-# ============================================================
 # Difficult Incident Comparisons
-# ============================================================
 
 
 def print_difficult_pairs(
@@ -339,9 +323,7 @@ def print_difficult_pairs(
         print(f"B: {pair['incident_b']}")
 
 
-# ============================================================
 # Main Calibration Workflow
-# ============================================================
 
 
 def main() -> None:

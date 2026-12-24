@@ -25,9 +25,7 @@ from app.infrastructure.servicenow.problem_write_service import (
     ServiceNowProblemWriteService,
 )
 
-# ============================================================
 # Test Configuration
-# ============================================================
 
 REVIEWER_ID = uuid4()
 CANDIDATE_ID = uuid4()
@@ -38,9 +36,7 @@ PROBLEM_ID = "b" * 32
 INCIDENT_IDS = tuple(f"{index:032x}" for index in range(1, 6))
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -163,9 +159,7 @@ async def run_linking(setup):
     )
 
 
-# ============================================================
 # Successful Linking and Checkpoint Persistence
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -194,9 +188,7 @@ async def test_complete_linking(setup):
     assert setup.db.commit.await_count == 2
 
 
-# ============================================================
 # Partial Failure and Recovery
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -235,9 +227,7 @@ async def test_partial_failure_and_resume(setup):
     setup.reader.get_supporting_incidents.assert_called_once()
 
 
-# ============================================================
 # Evidence Protection
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -252,9 +242,7 @@ async def test_changed_initial_evidence_blocks_linking(setup):
     setup.linker.link_incident.assert_not_called()
 
 
-# ============================================================
 # Checkpoint Persistence Failure
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -269,9 +257,7 @@ async def test_checkpoint_commit_failure_blocks_linking(setup):
     setup.linker.link_incident.assert_not_called()
 
 
-# ============================================================
 # Completed Candidate Idempotency
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -292,9 +278,7 @@ async def test_completed_candidate_is_not_linked_again(setup):
     setup.linker.link_incident.assert_not_called()
 
 
-# ============================================================
 # Automatic Combined Execution
-# ============================================================
 
 
 @pytest.mark.asyncio

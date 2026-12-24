@@ -7,9 +7,7 @@ Purpose:
 
 from app.exceptions.base import BaseApplicationException
 
-# ============================================================
 # Base AI Exception
-# ============================================================
 
 
 class AIError(BaseApplicationException):
@@ -32,9 +30,7 @@ class AIError(BaseApplicationException):
         )
 
 
-# ============================================================
 # AI Provider Error
-# ============================================================
 
 
 class AIProviderError(AIError):
@@ -53,9 +49,7 @@ class AIProviderError(AIError):
         )
 
 
-# ============================================================
 # Gemini API Error
-# ============================================================
 
 
 class GeminiAPIError(AIProviderError):
@@ -74,9 +68,7 @@ class GeminiAPIError(AIProviderError):
         self.status_code = 502
 
 
-# ============================================================
 # Ollama API Error
-# ============================================================
 
 
 class OllamaAPIError(AIProviderError):
@@ -95,9 +87,7 @@ class OllamaAPIError(AIProviderError):
         self.status_code = 502
 
 
-# ============================================================
 # AI Response Parsing Error
-# ============================================================
 
 
 class AIResponseParsingError(AIProviderError):
@@ -115,9 +105,7 @@ class AIResponseParsingError(AIProviderError):
         self.error_code = "AI_RESPONSE_PARSING_ERROR"
 
 
-# ============================================================
 # AI Validation Error
-# ============================================================
 
 
 class AIValidationError(AIProviderError):
@@ -135,9 +123,7 @@ class AIValidationError(AIProviderError):
         self.error_code = "AI_VALIDATION_ERROR"
 
 
-# ============================================================
 # AI Provider Unavailable
-# ============================================================
 
 
 class AIProviderUnavailableError(AIProviderError):
@@ -155,9 +141,7 @@ class AIProviderUnavailableError(AIProviderError):
         self.error_code = "AI_PROVIDER_UNAVAILABLE"
 
 
-# ============================================================
 # AI Provider Configuration Error
-# ============================================================
 
 
 class AIProviderConfigurationError(AIProviderError):

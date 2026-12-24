@@ -36,9 +36,7 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Prepared Incident Embeddings
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,9 +52,7 @@ class MultiViewIncidentEmbedding:
     resolution_embedding: list[float] | None
 
 
-# ============================================================
 # Prepared Embedding Batch
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,9 +70,7 @@ class MultiViewEmbeddingBatch:
     incidents: tuple[MultiViewIncidentEmbedding, ...]
 
 
-# ============================================================
 # Multi-view Incident Pattern Detector
-# ============================================================
 
 
 class MultiViewIncidentPatternDetector:
@@ -123,9 +117,7 @@ class MultiViewIncidentPatternDetector:
             else IncidentConflictDetector()
         )
 
-    # ========================================================
     # Model Configuration
-    # ========================================================
 
     @staticmethod
     def _normalize_model_key(
@@ -167,9 +159,7 @@ class MultiViewIncidentPatternDetector:
 
         return config
 
-    # ========================================================
     # Minimum Incident Validation
-    # ========================================================
 
     @staticmethod
     def _validate_minimum_incidents(
@@ -185,9 +175,7 @@ class MultiViewIncidentPatternDetector:
                 "Minimum incident threshold must be " "an integer of at least 5."
             )
 
-    # ========================================================
     # Incident Preparation
-    # ========================================================
 
     def _prepare_incidents(
         self,
@@ -220,9 +208,7 @@ class MultiViewIncidentPatternDetector:
 
         return [unique_incidents[sys_id] for sys_id in sorted(unique_incidents)]
 
-    # ========================================================
     # Context Text Preparation
-    # ========================================================
 
     @staticmethod
     def _build_context_text(
@@ -243,9 +229,7 @@ class MultiViewIncidentPatternDetector:
 
         return "\n\n".join(sections)
 
-    # ========================================================
     # Resolution Text Preparation
-    # ========================================================
 
     @staticmethod
     def _build_resolution_text(
@@ -275,9 +259,7 @@ class MultiViewIncidentPatternDetector:
 
         return f"Resolution notes: {value}"
 
-    # ========================================================
     # Prepare Multi-view Embedding Batch
-    # ========================================================
 
     def prepare_batch(
         self,
@@ -374,9 +356,7 @@ class MultiViewIncidentPatternDetector:
             incidents=tuple(prepared_incidents),
         )
 
-    # ========================================================
     # Pairwise Incident Evaluation
-    # ========================================================
 
     def _evaluate_pair(
         self,
@@ -424,9 +404,7 @@ class MultiViewIncidentPatternDetector:
 
         return True, similarity.ranking_score
 
-    # ========================================================
     # Complete Pairwise Clustering
-    # ========================================================
 
     def _build_clusters(
         self,
@@ -482,9 +460,7 @@ class MultiViewIncidentPatternDetector:
 
         return clusters
 
-    # ========================================================
     # Cluster Prepared Embeddings
-    # ========================================================
 
     def detect_prepared_patterns(
         self,
@@ -540,9 +516,7 @@ class MultiViewIncidentPatternDetector:
 
         return recurring_patterns
 
-    # ========================================================
     # Public Detection Workflow
-    # ========================================================
 
     def detect_patterns(
         self,

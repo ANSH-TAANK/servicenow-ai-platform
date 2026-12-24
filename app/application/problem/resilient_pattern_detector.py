@@ -42,9 +42,7 @@ class ResilientIncidentPatternDetector:
             else IncidentPatternDetector()
         )
 
-    # --------------------------------------------------------
     # Deterministic Fallback
-    # --------------------------------------------------------
 
     def _run_deterministic_detection(
         self,
@@ -67,9 +65,7 @@ class ResilientIncidentPatternDetector:
 
         return patterns
 
-    # --------------------------------------------------------
     # Resilient Pattern Detection
-    # --------------------------------------------------------
 
     def detect_patterns(
         self,

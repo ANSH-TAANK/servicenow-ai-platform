@@ -21,9 +21,7 @@ from app.domain.enums.approval import ApprovalStatus
 from app.infrastructure.database.models.user_approval import UserApproval
 from app.infrastructure.database.repositories.base import BaseRepository
 
-# ============================================================
 # User Approval Repository
-# ============================================================
 
 
 class UserApprovalRepository(
@@ -46,9 +44,7 @@ class UserApprovalRepository(
             model=UserApproval,
         )
 
-    # ============================================================
     # Get By ID
-    # ============================================================
 
     async def get_by_id(
         self,
@@ -68,9 +64,7 @@ class UserApprovalRepository(
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get Latest By User
-    # ============================================================
 
     async def get_latest_by_user(
         self,
@@ -95,9 +89,7 @@ class UserApprovalRepository(
 
         return result.scalar_one_or_none()
 
-    # ============================================================
     # Get By Status
-    # ============================================================
 
     async def get_by_status(
         self,
@@ -117,9 +109,7 @@ class UserApprovalRepository(
 
         return list(result.scalars().all())
 
-    # ============================================================
     # Get By User And ServiceNow Number
-    # ============================================================
 
     async def get_by_user_and_servicenow_number(
         self,

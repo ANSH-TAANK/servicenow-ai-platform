@@ -103,9 +103,7 @@ class ProblemManagementService:
             else ProblemDuplicateDetector()
         )
 
-    # ------------------------------------------------------------------
     # Incident Pattern Detection
-    # ------------------------------------------------------------------
 
     def _group_recurring_incidents(
         self,
@@ -119,9 +117,7 @@ class ProblemManagementService:
             minimum_incidents=minimum_incidents,
         )
 
-    # ------------------------------------------------------------------
     # ServiceNow Reference Handling
-    # ------------------------------------------------------------------
 
     @staticmethod
     def _get_reference_value(value: object) -> str | None:
@@ -167,9 +163,7 @@ class ProblemManagementService:
 
         return None
 
-    # ------------------------------------------------------------------
     # Problem Candidate Construction
-    # ------------------------------------------------------------------
 
     def _build_problem_candidate(
         self,
@@ -205,9 +199,7 @@ class ProblemManagementService:
             ],
         )
 
-    # ------------------------------------------------------------------
     # Advanced Duplicate Screening
-    # ------------------------------------------------------------------
 
     def _evaluate_duplicate(
         self,
@@ -270,9 +262,7 @@ class ProblemManagementService:
 
         return result
 
-    # ------------------------------------------------------------------
     # RCA Evidence Safety Gate
-    # ------------------------------------------------------------------
 
     def _validate_rca_evidence(
         self,
@@ -297,9 +287,7 @@ class ProblemManagementService:
 
         return result.retained_incidents
 
-    # ------------------------------------------------------------------
     # Main Analysis Workflow
-    # ------------------------------------------------------------------
 
     def run_analysis(
         self,
@@ -322,26 +310,20 @@ class ProblemManagementService:
 
         logger.info("Starting Problem Management analysis.")
 
-        # ------------------------------------------------------------
         # 1. Retrieve historical incidents
-        # ------------------------------------------------------------
 
         incidents = self._servicenow_service.get_historical_incidents(
             lookback_days=request.lookback_days,
             batch_size=request.batch_size,
         )
 
-        # ------------------------------------------------------------
         # 2. Retrieve existing Problems
-        # ------------------------------------------------------------
 
         existing_problems = self._servicenow_service.get_existing_problems(
             batch_size=request.batch_size,
         )
 
-        # ------------------------------------------------------------
         # 3. Detect recurring patterns
-        # ------------------------------------------------------------
 
         recurring_groups = self._group_recurring_incidents(
             incidents=incidents,
@@ -358,17 +340,13 @@ class ProblemManagementService:
         review_count = 0
         screening_failure_count = 0
 
-        # ------------------------------------------------------------
         # 4. Build initial candidates
-        # ------------------------------------------------------------
 
         for group in recurring_groups:
 
             candidate = self._build_problem_candidate(group)
 
-            # --------------------------------------------------------
             # 5. Require an RCA provider
-            # --------------------------------------------------------
 
             if self._rca_provider is None:
 
@@ -378,9 +356,7 @@ class ProblemManagementService:
 
                 continue
 
-            # --------------------------------------------------------
             # 6. Perform RCA
-            # --------------------------------------------------------
 
             try:
 
@@ -402,9 +378,7 @@ class ProblemManagementService:
 
             analyses.append(analysis)
 
-            # --------------------------------------------------------
             # 7. Apply the RCA evidence safety gate
-            # --------------------------------------------------------
 
             retained_incidents = self._validate_rca_evidence(
                 analysis=analysis,
@@ -415,17 +389,13 @@ class ProblemManagementService:
             if retained_incidents is None:
                 continue
 
-            # --------------------------------------------------------
             # 8. Rebuild the candidate using retained evidence
-            # --------------------------------------------------------
 
             validated_candidate = self._build_problem_candidate(
                 retained_incidents,
             )
 
-            # --------------------------------------------------------
             # 9. Screen the rebuilt candidate against existing Problems
-            # --------------------------------------------------------
 
             duplicate_result = self._evaluate_duplicate(
                 candidate=validated_candidate,
@@ -514,9 +484,7 @@ class ProblemManagementService:
                         type(exc).__name__,
                     )
 
-        # ------------------------------------------------------------
         # Analysis Summary
-        # ------------------------------------------------------------
 
         logger.info(
             "Problem analysis completed. Candidates: %s, RCA analyses: %s, "
@@ -529,9 +497,7 @@ class ProblemManagementService:
             screening_failure_count,
         )
 
-        # ------------------------------------------------------------
         # Return Analysis Response
-        # ------------------------------------------------------------
 
         return ProblemAnalysisResponse(
             problems_identified=identified_problems,

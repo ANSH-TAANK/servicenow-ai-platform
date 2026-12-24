@@ -33,17 +33,13 @@ from app.application.problem.pattern_detector import IncidentPatternDetector
 from app.application.problem.semantic_similarity import cosine_similarity
 from app.infrastructure.ai.embedding_factory import get_embedding_providers
 
-# ============================================================
 # Calibration Configuration
-# ============================================================
 
 MINIMUM_INCIDENTS = 5
 BATCH_SIZE = 16
 
 
-# ============================================================
 # Synthetic Incident Dataset
-# ============================================================
 
 INCIDENT_GROUPS = {
     "database_connection_exhaustion": {
@@ -322,9 +318,7 @@ INCIDENT_GROUPS = {
 }
 
 
-# ============================================================
 # Independent Incidents
-# ============================================================
 
 INDEPENDENT_INCIDENTS = [
     {
@@ -399,9 +393,7 @@ INDEPENDENT_INCIDENTS = [
 ]
 
 
-# ============================================================
 # Dataset Preparation
-# ============================================================
 
 
 def build_dataset() -> tuple[list[dict], dict[str, str]]:
@@ -472,9 +464,7 @@ def build_dataset() -> tuple[list[dict], dict[str, str]]:
     return incidents, labels
 
 
-# ============================================================
 # Cached Embedding Orchestrator
-# ============================================================
 
 
 class CachedEmbeddingOrchestrator(EmbeddingOrchestrator):
@@ -514,9 +504,7 @@ class CachedEmbeddingOrchestrator(EmbeddingOrchestrator):
         )
 
 
-# ============================================================
 # Evaluation Metrics
-# ============================================================
 
 
 def calculate_metrics(
@@ -582,9 +570,7 @@ def print_metrics(
     print(f"Accuracy:        {metrics['accuracy']:.4f}")
 
 
-# ============================================================
 # Pairwise Evaluation
-# ============================================================
 
 
 def calculate_pairwise_scores(
@@ -684,9 +670,7 @@ def evaluate_pairwise_detection(
         print_metrics(title, metrics)
 
 
-# ============================================================
 # Similarity Distribution
-# ============================================================
 
 
 def print_similarity_distribution(
@@ -725,9 +709,7 @@ def print_similarity_distribution(
                 )
 
 
-# ============================================================
 # Conflict Evaluation
-# ============================================================
 
 
 def evaluate_conflict_detection(
@@ -774,9 +756,7 @@ def evaluate_conflict_detection(
     print("New false negatives introduced: " f"{len(introduced_false_negatives)}")
 
 
-# ============================================================
 # Difficult Pair Diagnostics
-# ============================================================
 
 
 def print_pair_details(
@@ -843,9 +823,7 @@ def print_difficult_pairs(
         print_pair_details(pair)
 
 
-# ============================================================
 # Cluster Evaluation
-# ============================================================
 
 
 def evaluate_clusters(
@@ -981,9 +959,7 @@ def print_cluster_metrics(
     )
 
 
-# ============================================================
 # Hybrid Threshold Calibration
-# ============================================================
 
 
 def evaluate_hybrid_thresholds(incidents, labels, cached_orchestrator):
@@ -1028,9 +1004,7 @@ def evaluate_hybrid_thresholds(incidents, labels, cached_orchestrator):
     print("Calibration candidates only; independent validation required.")
 
 
-# ============================================================
 # Main Calibration Workflow
-# ============================================================
 
 
 def build_holdout_dataset() -> tuple[list[dict], dict[str, str]]:
@@ -1405,9 +1379,7 @@ def evaluate_rca_holdout_dataset(
 
     incidents_by_number = {incident["number"]: incident for incident in incidents}
 
-    # --------------------------------------------------------
     # Reconstruct previously detected candidate clusters
-    # --------------------------------------------------------
 
     cluster_definitions = [
         {
@@ -1477,9 +1449,7 @@ def evaluate_rca_holdout_dataset(
 
     provider_summaries = []
 
-    # --------------------------------------------------------
     # Evaluate each provider independently
-    # --------------------------------------------------------
 
     for provider_name, provider_class in provider_classes:
 
@@ -1517,9 +1487,7 @@ def evaluate_rca_holdout_dataset(
 
         total_duration = 0.0
 
-        # ----------------------------------------------------
         # Evaluate individual candidate clusters
-        # ----------------------------------------------------
 
         for index, definition in enumerate(
             cluster_definitions,
@@ -1594,9 +1562,7 @@ def evaluate_rca_holdout_dataset(
             total_duration += duration
             successful_analyses += 1
 
-            # ------------------------------------------------
             # Evaluate returned evidence
-            # ------------------------------------------------
 
             returned_ids = set(analysis.evidence_incident_sys_ids)
 
@@ -1621,9 +1587,7 @@ def evaluate_rca_holdout_dataset(
             if exact_match:
                 exact_evidence_matches += 1
 
-            # ------------------------------------------------
             # Evaluate RCA outcome
-            # ------------------------------------------------
 
             root_cause_identified = (
                 analysis.status == RCAStatus.COMPLETED
@@ -1648,9 +1612,7 @@ def evaluate_rca_holdout_dataset(
             if eligible:
                 eligible_clusters += 1
 
-            # ------------------------------------------------
             # Display RCA results
-            # ------------------------------------------------
 
             print("\nRCA RESULT")
 
@@ -1707,9 +1669,7 @@ def evaluate_rca_holdout_dataset(
             print(f"Root cause identified: {root_cause_identified}")
             print(f"Structural eligibility: {eligible}")
 
-        # ----------------------------------------------------
         # Calculate provider-level metrics
-        # ----------------------------------------------------
 
         precision = (
             total_correct / (total_correct + total_incorrect)
@@ -1769,9 +1729,7 @@ def evaluate_rca_holdout_dataset(
             else:
                 print(f"{key}: {value}")
 
-    # --------------------------------------------------------
     # Final provider comparison
-    # --------------------------------------------------------
 
     print("\n" + "=" * 75)
     print("FINAL RCA PROVIDER COMPARISON")
@@ -1834,9 +1792,7 @@ def main() -> None:
 
     print(f"Minimum supporting incidents: " f"{MINIMUM_INCIDENTS}")
 
-    # --------------------------------------------------------
     # Deterministic Baseline
-    # --------------------------------------------------------
 
     deterministic_detector = IncidentPatternDetector()
 
@@ -1856,9 +1812,7 @@ def main() -> None:
         deterministic_metrics,
     )
 
-    # --------------------------------------------------------
     # Actual Embedding Providers
-    # --------------------------------------------------------
 
     providers = get_embedding_providers()
 
@@ -1891,9 +1845,7 @@ def main() -> None:
             result=result,
         )
 
-        # ----------------------------------------------------
         # Pairwise Evaluation
-        # ----------------------------------------------------
 
         pairs = calculate_pairwise_scores(
             incidents,
@@ -1913,9 +1865,7 @@ def main() -> None:
 
         print_difficult_pairs(pairs)
 
-        # ----------------------------------------------------
         # Actual Hybrid Detector
-        # ----------------------------------------------------
 
         hybrid_detector = HybridIncidentPatternDetector(
             embedding_orchestrator=cached_orchestrator,
@@ -1939,9 +1889,7 @@ def main() -> None:
             cluster_metrics,
         )
 
-        # ----------------------------------------------------
         # Threshold Calibration
-        # ----------------------------------------------------
 
         evaluate_hybrid_thresholds(
             incidents,

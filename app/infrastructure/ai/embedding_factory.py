@@ -19,9 +19,7 @@ from app.infrastructure.ai.providers.ollama_embedding import OllamaEmbeddingProv
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Embedding Provider Factory
-# ============================================================
 
 
 def get_embedding_providers() -> list[EmbeddingProvider]:
@@ -29,9 +27,7 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
 
     providers: list[EmbeddingProvider] = []
 
-    # --------------------------------------------------------
     # Global embedding configuration
-    # --------------------------------------------------------
 
     if not settings.ai.embedding_enabled:
 
@@ -39,9 +35,7 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
 
         return providers
 
-    # --------------------------------------------------------
     # Primary Provider: Gemini
-    # --------------------------------------------------------
 
     if settings.ai.gemini_embedding_enabled:
 
@@ -62,9 +56,7 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
 
         logger.info("Gemini embedding provider is disabled.")
 
-    # --------------------------------------------------------
     # Local Fallback Provider: Ollama
-    # --------------------------------------------------------
 
     try:
 
@@ -79,9 +71,7 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
             type(exc).__name__,
         )
 
-    # --------------------------------------------------------
     # Provider Registration Summary
-    # --------------------------------------------------------
 
     if not providers:
 
@@ -101,9 +91,7 @@ def get_embedding_providers() -> list[EmbeddingProvider]:
     return providers
 
 
-# ============================================================
 # Embedding Orchestrator Factory
-# ============================================================
 
 
 def get_embedding_orchestrator(

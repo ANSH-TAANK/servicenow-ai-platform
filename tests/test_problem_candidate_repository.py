@@ -34,9 +34,7 @@ from app.infrastructure.database.repositories.user import UserRepository
 pytestmark = pytest.mark.asyncio
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest_asyncio.fixture
@@ -79,9 +77,7 @@ def repository(
     return ProblemCandidateRepository(db)
 
 
-# ============================================================
 # Helpers
-# ============================================================
 
 
 async def register_candidate(
@@ -127,9 +123,7 @@ async def register_candidate(
     )
 
 
-# ============================================================
 # Candidate Registration
-# ============================================================
 
 
 async def test_register_candidate(
@@ -214,9 +208,7 @@ async def test_distinct_snapshots_create_distinct_records(
     assert first.candidate.idempotency_key != second.candidate.idempotency_key
 
 
-# ============================================================
 # Instance Isolation and Retrieval
-# ============================================================
 
 
 async def test_identical_snapshots_on_different_instances(
@@ -372,9 +364,7 @@ async def test_get_for_update(
     )
 
 
-# ============================================================
 # Review Queue
-# ============================================================
 
 
 async def test_pending_review_queue(
@@ -473,9 +463,7 @@ async def test_invalid_pagination(
         )
 
 
-# ============================================================
 # Atomic Review Decisions
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -589,9 +577,7 @@ async def test_wrong_instance_cannot_review(
     assert reviewed is None
 
 
-# ============================================================
 # Stale Candidate Protection
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -643,9 +629,7 @@ async def test_mark_candidate_stale(
     )
 
 
-# ============================================================
 # Execution Claim Protection
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -754,9 +738,7 @@ async def test_executing_candidate_cannot_be_marked_stale(
     assert stale is None
 
 
-# ============================================================
 # Database Constraint Protection
-# ============================================================
 
 
 async def test_database_rejects_unapproved_execution(

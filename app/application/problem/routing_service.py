@@ -23,9 +23,7 @@ from app.infrastructure.servicenow.endpoints import CATEGORY, INCIDENT, PROBLEM
 
 logger = get_logger(__name__)
 
-# ============================================================
 # Routing Response
-# ============================================================
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,9 +46,7 @@ class ProblemRoutingResult:
     error: str | None = None
 
 
-# ============================================================
 # Problem Routing Service
-# ============================================================
 
 
 class ProblemRoutingService:
@@ -68,9 +64,7 @@ class ProblemRoutingService:
 
         self._assignment_service = assignment_service
 
-    # ========================================================
     # Reference Validation
-    # ========================================================
 
     @staticmethod
     def _validate_sys_id(value: str) -> None:
@@ -101,9 +95,7 @@ class ProblemRoutingService:
 
         return value
 
-    # ========================================================
     # Native Problem Retrieval
-    # ========================================================
 
     def _get_problem(
         self,
@@ -156,9 +148,7 @@ class ProblemRoutingService:
 
         return record
 
-    # ========================================================
     # Result Construction
-    # ========================================================
 
     @classmethod
     def _build_result(
@@ -184,9 +174,7 @@ class ProblemRoutingService:
             error=error,
         )
 
-    # ========================================================
     # Validate Native Problem Categories
-    # ========================================================
 
     def _get_valid_categories(self) -> set[str]:
 
@@ -214,9 +202,7 @@ class ProblemRoutingService:
             and record["value"]
         }
 
-    # ========================================================
     # Evidence-Based Initial Severity
-    # ========================================================
 
     def _get_initial_severity(
         self,
@@ -310,9 +296,7 @@ class ProblemRoutingService:
 
         return str(impact), str(urgency)
 
-    # ========================================================
     # Route Approved Problem
-    # ========================================================
 
     def route(
         self,
@@ -357,9 +341,7 @@ class ProblemRoutingService:
                 error="Problem requires manual assignment review.",
             )
 
-        # ----------------------------------------------------
         # Classify documented root cause
-        # ----------------------------------------------------
 
         response = self._provider.predict(
             AIProviderRequest(
@@ -376,9 +358,7 @@ class ProblemRoutingService:
 
         prediction = response.prediction
 
-        # ----------------------------------------------------
         # Reuse existing group resolver
-        # ----------------------------------------------------
 
         group = self._assignment_service.resolve(
             suggested_group=prediction.assignment_group,
@@ -392,9 +372,7 @@ class ProblemRoutingService:
             "assignment_group": group.sys_id,
         }
 
-        # ----------------------------------------------------
         # Reuse existing agent allocation
-        # ----------------------------------------------------
 
         try:
 
@@ -415,9 +393,7 @@ class ProblemRoutingService:
                 type(exc).__name__,
             )
 
-        # ----------------------------------------------------
         # Populate valid category when currently empty
-        # ----------------------------------------------------
 
         if not current["category"]:
 
@@ -427,9 +403,7 @@ class ProblemRoutingService:
 
                 payload["category"] = prediction.category
 
-        # ----------------------------------------------------
         # Set initial severity only at default low values
-        # ----------------------------------------------------
 
         if str(current["impact"]) == "3" and str(current["urgency"]) == "3":
 
@@ -444,9 +418,7 @@ class ProblemRoutingService:
 
         # Let ServiceNow calculate priority natively.
 
-        # ----------------------------------------------------
         # Revalidate before remote update
-        # ----------------------------------------------------
 
         latest = self._get_problem(**identity)
 
@@ -458,9 +430,7 @@ class ProblemRoutingService:
                 error="Problem changed during routing.",
             )
 
-        # ----------------------------------------------------
         # Apply routing
-        # ----------------------------------------------------
 
         try:
 
@@ -476,9 +446,7 @@ class ProblemRoutingService:
                 type(exc).__name__,
             )
 
-        # ----------------------------------------------------
         # Verify persisted routing fields
-        # ----------------------------------------------------
 
         updated = self._get_problem(**identity)
 

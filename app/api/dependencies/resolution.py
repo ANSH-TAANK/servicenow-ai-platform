@@ -20,9 +20,7 @@ from app.application.incident.resolution_service import IncidentResolutionServic
 from app.infrastructure.database.session import get_db
 from app.infrastructure.email.service import EmailService
 
-# ============================================================
 # Incident Resolution Service Dependency
-# ============================================================
 
 
 def get_resolution_service(

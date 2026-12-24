@@ -33,9 +33,7 @@ from app.application.problem.multi_view_pattern_detector import (
 )
 from app.application.problem.multi_view_similarity import MultiViewSimilarityConfig
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def make_incident(index, **overrides):
@@ -90,9 +88,7 @@ def cluster_ids(patterns):
     return [[item["sys_id"] for item in cluster] for cluster in patterns]
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -133,9 +129,7 @@ def incidents():
     return [make_incident(index) for index in range(1, 6)]
 
 
-# ============================================================
 # Minimum Incident Threshold
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -194,9 +188,7 @@ def test_custom_minimum_incidents(
     orchestrator.embed.assert_not_called()
 
 
-# ============================================================
 # Incident Preparation
-# ============================================================
 
 
 def test_duplicate_incidents_do_not_inflate_count(
@@ -271,9 +263,7 @@ def test_input_incidents_are_not_modified(
     assert incidents == original
 
 
-# ============================================================
 # Independent Embedding Views
-# ============================================================
 
 
 def test_context_and_resolution_are_embedded_separately(
@@ -403,9 +393,7 @@ def test_prepared_batch_can_be_reused(
     orchestrator.embed.assert_called_once()
 
 
-# ============================================================
 # Clustering
-# ============================================================
 
 
 def test_five_related_incidents_form_cluster(
@@ -511,9 +499,7 @@ def test_transitive_similarity_chain_is_not_merged(
     assert detector.detect_patterns(incidents) == []
 
 
-# ============================================================
 # Missing Resolution Evidence
-# ============================================================
 
 
 def test_missing_resolution_with_strong_context(
@@ -570,9 +556,7 @@ def test_all_resolution_notes_missing(
     assert len(texts) == 5
 
 
-# ============================================================
 # Conflict Detection
-# ============================================================
 
 
 def test_blocking_metadata_conflict(
@@ -606,9 +590,7 @@ def test_nonblocking_assignment_group_difference(
     assert len(patterns[0]) == 5
 
 
-# ============================================================
 # Model-Specific Configuration
-# ============================================================
 
 
 def test_actual_provider_configuration_is_used(
@@ -710,9 +692,7 @@ def test_duplicate_normalized_configurations(
         )
 
 
-# ============================================================
 # Provider Failover
-# ============================================================
 
 
 def test_failover_never_mixes_embedding_providers(
@@ -767,9 +747,7 @@ def test_failover_never_mixes_embedding_providers(
         assert item.resolution_embedding == [0.0, 1.0]
 
 
-# ============================================================
 # Embedding Response Validation
-# ============================================================
 
 
 def test_embedding_count_mismatch(

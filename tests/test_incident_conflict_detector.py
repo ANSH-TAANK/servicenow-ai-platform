@@ -26,9 +26,7 @@ from app.application.problem.incident_conflict_detector import (
     IncidentConflictResult,
 )
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -51,9 +49,7 @@ def complete_incident() -> dict:
     }
 
 
-# ============================================================
 # Configuration Validation
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -136,9 +132,7 @@ def test_minimum_one_resolution_token_is_allowed():
     assert result.conflict_score == pytest.approx(0.25)
 
 
-# ============================================================
 # Identical and Missing Evidence
-# ============================================================
 
 
 def test_identical_complete_incidents(
@@ -186,9 +180,7 @@ def test_one_sided_complete_evidence_is_not_conflicting(
     assert result.has_blocking_conflict is False
 
 
-# ============================================================
 # Individual Metadata Conflicts
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -304,9 +296,7 @@ def test_matching_and_conflicting_metadata(detector):
     assert result.conflict_score == pytest.approx(0.15)
 
 
-# ============================================================
 # Missing Metadata Handling
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -382,9 +372,7 @@ def test_unrelated_metadata_fields_are_ignored(detector):
     assert result.conflicts == ()
 
 
-# ============================================================
 # ServiceNow Reference Normalization
-# ============================================================
 
 
 def test_reference_dictionary_matches_string(detector):
@@ -472,9 +460,7 @@ def test_reference_comparison_normalizes_whitespace(
     assert result.conflict_score == 0.0
 
 
-# ============================================================
 # Resolution Conflict Detection
-# ============================================================
 
 
 def test_identical_resolution_notes(detector):
@@ -569,9 +555,7 @@ def test_resolution_conflict_contains_explanation(detector):
     assert "different fixes" in conflict.reason
 
 
-# ============================================================
 # Missing and Insufficient Resolution Evidence
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -705,9 +689,7 @@ def test_work_notes_and_comments_are_not_resolution_evidence(
     assert result.conflicts == ()
 
 
-# ============================================================
 # Combined Conflict Scoring
-# ============================================================
 
 
 def test_category_and_resolution_conflict_reaches_threshold(
@@ -877,9 +859,7 @@ def test_conflict_score_matches_evidence_weights(
     assert result.conflict_score == pytest.approx(total)
 
 
-# ============================================================
 # Custom Thresholds and Boundary Conditions
-# ============================================================
 
 
 def test_custom_lower_conflict_threshold():
@@ -1005,9 +985,7 @@ def test_custom_lower_minimum_resolution_tokens():
     assert result.conflict_score == pytest.approx(0.25)
 
 
-# ============================================================
 # Result Consistency and Immutability
-# ============================================================
 
 
 def test_conflict_evidence_is_immutable():

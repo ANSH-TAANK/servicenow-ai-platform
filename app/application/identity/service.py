@@ -25,9 +25,7 @@ from app.infrastructure.servicenow.user_service import ServiceNowUserService
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Identity Service
-# ============================================================
 
 
 class IdentityService:
@@ -36,9 +34,7 @@ class IdentityService:
     for platform users.
     """
 
-    # ============================================================
     # Constructor
-    # ============================================================
 
     def __init__(
         self,
@@ -54,9 +50,7 @@ class IdentityService:
         self._users = users
         self._servicenow_users = servicenow_users
 
-    # ============================================================
     # Verify Identity
-    # ============================================================
 
     async def verify_identity(
         self,
@@ -147,9 +141,7 @@ class IdentityService:
             message="ServiceNow identity verified successfully.",
         )
 
-    # ============================================================
     # Private Helpers
-    # ============================================================
 
     def _update_identity(
         self,

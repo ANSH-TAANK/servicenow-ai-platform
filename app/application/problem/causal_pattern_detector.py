@@ -28,9 +28,7 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Causal Evidence Provider Interface
-# ============================================================
 
 
 class CausalEvidenceProvider(Protocol):
@@ -41,9 +39,7 @@ class CausalEvidenceProvider(Protocol):
     ) -> tuple[IncidentCausalEvidence, ...]: ...
 
 
-# ============================================================
 # Causal Grouping Provider Interface
-# ============================================================
 
 
 class CausalGroupingProvider(Protocol):
@@ -56,9 +52,7 @@ class CausalGroupingProvider(Protocol):
     ) -> str: ...
 
 
-# ============================================================
 # Causal Incident Pattern Detector
-# ============================================================
 
 
 class CausalIncidentPatternDetector:
@@ -84,9 +78,7 @@ class CausalIncidentPatternDetector:
 
         self._grouping_provider = grouping_provider
 
-    # ========================================================
     # Incident Preparation
-    # ========================================================
 
     @staticmethod
     def _prepare_incidents(
@@ -120,9 +112,7 @@ class CausalIncidentPatternDetector:
             unique_incidents[incident_id] for incident_id in sorted(unique_incidents)
         ]
 
-    # ========================================================
     # Extraction Identity Validation
-    # ========================================================
 
     @staticmethod
     def _validate_extracted_evidence(
@@ -143,9 +133,7 @@ class CausalIncidentPatternDetector:
 
             raise ValueError("Causal extraction incident identity mismatch.")
 
-    # ========================================================
     # Grouping Response Validation
-    # ========================================================
 
     @staticmethod
     def _parse_groups(
@@ -239,9 +227,7 @@ class CausalIncidentPatternDetector:
 
         return validated_groups
 
-    # ========================================================
     # Bounded Recovery Grouping
-    # ========================================================
 
     def _group_with_recovery(
         self,
@@ -371,9 +357,7 @@ class CausalIncidentPatternDetector:
 
         return recurring_patterns
 
-    # ========================================================
     # Public Pattern Detection
-    # ========================================================
 
     def detect_patterns(
         self,
@@ -405,9 +389,7 @@ class CausalIncidentPatternDetector:
 
             raise ValueError("Causal grouping incident limit exceeded.")
 
-        # ----------------------------------------------------
         # Extract causal evidence exactly once
-        # ----------------------------------------------------
 
         evidence = self._evidence_provider.extract(ordered_incidents)
 
@@ -435,9 +417,7 @@ class CausalIncidentPatternDetector:
             if incident["sys_id"] in eligible_ids
         ]
 
-        # ----------------------------------------------------
         # Primary grouping and bounded recovery
-        # ----------------------------------------------------
 
         recurring_patterns = self._group_with_recovery(
             incidents=eligible_incidents,

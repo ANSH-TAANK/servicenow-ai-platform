@@ -21,9 +21,7 @@ from app.core.constants import (
     USERNAME_MAX_LENGTH,
 )
 
-# ============================================================
 # Base Request Model
-# ============================================================
 
 
 class RequestModel(BaseModel):
@@ -40,9 +38,7 @@ class RequestModel(BaseModel):
     )
 
 
-# ============================================================
 # Register Request
-# ============================================================
 
 
 class RegisterRequest(RequestModel):
@@ -68,9 +64,7 @@ class RegisterRequest(RequestModel):
     )
 
 
-# ============================================================
 # Login Request
-# ============================================================
 
 
 class LoginRequest(RequestModel):
@@ -104,9 +98,7 @@ class LoginRequest(RequestModel):
     )
 
 
-# ============================================================
 # Update Username Request
-# ============================================================
 
 
 class UpdateUsernameRequest(RequestModel):
@@ -124,9 +116,7 @@ class UpdateUsernameRequest(RequestModel):
     )
 
 
-# ============================================================
 # Refresh Token Request
-# ============================================================
 
 
 class RefreshTokenRequest(RequestModel):
@@ -139,9 +129,7 @@ class RefreshTokenRequest(RequestModel):
     )
 
 
-# ============================================================
 # Verify Email Request
-# ============================================================
 
 
 class VerifyEmailRequest(RequestModel):
@@ -162,9 +150,7 @@ class VerifyEmailRequest(RequestModel):
     )
 
 
-# ============================================================
 # Resend Verification Request
-# ============================================================
 
 
 class ResendVerificationRequest(RequestModel):
@@ -176,9 +162,7 @@ class ResendVerificationRequest(RequestModel):
     email: EmailStr
 
 
-# ============================================================
 # Forgot Password Request
-# ============================================================
 
 
 class ForgotPasswordRequest(RequestModel):
@@ -190,9 +174,7 @@ class ForgotPasswordRequest(RequestModel):
     email: EmailStr
 
 
-# ============================================================
 # Verify Reset OTP Request
-# ============================================================
 
 
 class VerifyResetOTPRequest(RequestModel):
@@ -213,9 +195,7 @@ class VerifyResetOTPRequest(RequestModel):
     )
 
 
-# ============================================================
 # Reset Password Request
-# ============================================================
 
 
 class ResetPasswordRequest(RequestModel):
@@ -241,9 +221,7 @@ class ResetPasswordRequest(RequestModel):
     )
 
 
-# ============================================================
 # Access Request
-# ============================================================
 
 
 class AccessRequestRequest(RequestModel):

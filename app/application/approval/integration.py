@@ -28,9 +28,7 @@ from app.infrastructure.servicenow.models import ApprovalRequestCreate, ServiceN
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Approval Integration Service
-# ============================================================
 
 
 class ApprovalIntegrationService:
@@ -39,9 +37,7 @@ class ApprovalIntegrationService:
     PostgreSQL and ServiceNow.
     """
 
-    # ============================================================
     # Constructor
-    # ============================================================
 
     def __init__(
         self,
@@ -59,9 +55,7 @@ class ApprovalIntegrationService:
             client=client,
         )
 
-    # ============================================================
     # Public Methods
-    # ============================================================
 
     async def create_manual_approval(
         self,
@@ -234,9 +228,7 @@ class ApprovalIntegrationService:
             email,
         )
 
-    # ============================================================
     # Private Methods
-    # ============================================================
 
     def _split_full_name(
         self,

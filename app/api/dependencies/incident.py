@@ -24,9 +24,7 @@ from app.infrastructure.database.session import get_db
 from app.infrastructure.email.service import EmailService
 from app.infrastructure.servicenow.assignment_service import ServiceNowAssignmentService
 
-# ============================================================
 # Incident Access Dependency
-# ============================================================
 
 
 async def require_incident_access(
@@ -47,9 +45,7 @@ async def require_incident_access(
         user_id,
     )
 
-    # --------------------------------------------------------
     # User Check
-    # --------------------------------------------------------
 
     if user is None or not user.is_active or user.deleted_at is not None:
         raise HTTPException(
@@ -57,9 +53,7 @@ async def require_incident_access(
             detail="User account not available.",
         )
 
-    # --------------------------------------------------------
     # Email Verification Check
-    # --------------------------------------------------------
 
     if not user.is_verified:
         raise HTTPException(
@@ -67,9 +61,7 @@ async def require_incident_access(
             detail="Email verification is required.",
         )
 
-    # --------------------------------------------------------
     # ServiceNow Identity Check
-    # --------------------------------------------------------
 
     if not user.is_servicenow_user or not user.servicenow_sys_id:
         raise HTTPException(
@@ -77,9 +69,7 @@ async def require_incident_access(
             detail="ServiceNow user access is not approved.",
         )
 
-    # --------------------------------------------------------
     # Approval Check
-    # --------------------------------------------------------
 
     approval_service = ApprovalService(
         db,
@@ -96,9 +86,7 @@ async def require_incident_access(
     return user
 
 
-# ============================================================
 # Incident Service Dependency
-# ============================================================
 
 
 def get_incident_service(

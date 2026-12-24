@@ -12,17 +12,13 @@ This module SHOULD NOT contain:
 - Configuration
 """
 
-# ============================================================
 # Global Error Messages
-# ============================================================
 
 INTERNAL_SERVER_ERROR_CODE = "INTERNAL_SERVER_ERROR"
 
 INTERNAL_SERVER_ERROR_MESSAGE = "An unexpected error occurred."
 
-# ============================================================
 # Database Field Lengths
-# ============================================================
 
 SERVICENOW_SYS_ID_LENGTH = 32
 
@@ -32,9 +28,7 @@ NAME_MAX_LENGTH = 255
 
 EMAIL_MAX_LENGTH = 255
 
-# ============================================================
 # ServiceNow Connection
-# ============================================================
 
 INSTANCE_URL_MAX_LENGTH = 255
 
@@ -44,9 +38,7 @@ SERVICENOW_USERNAME_MAX_LENGTH = 100
 
 ENCRYPTED_CREDENTIAL_MAX_LENGTH = 1024
 
-# ============================================================
 # Database Tables
-# ============================================================
 
 TABLE_USERS = "users"
 
@@ -60,18 +52,14 @@ TABLE_USER_PREFERENCES = "user_preferences"
 
 TABLE_PROBLEM_CANDIDATES = "problem_candidates"
 
-# ============================================================
 # Password Policy
-# ============================================================
 PASSWORD_HASH_MAX_LENGTH = 255
 
 PASSWORD_MIN_LENGTH = 8
 
 PASSWORD_MAX_LENGTH = 128
 
-# ============================================================
 # JWT
-# ============================================================
 
 ACCESS_TOKEN_TYPE = "access"
 
@@ -90,9 +78,7 @@ JWT_IAT = "iat"
 JWT_EXP = "exp"
 
 
-# ============================================================
 # Validation Patterns
-# ============================================================
 
 USERNAME_PATTERN = r"^[A-Za-z0-9_]+$"
 
@@ -104,9 +90,7 @@ PASSWORD_DIGIT_PATTERN = r"\d"
 
 PASSWORD_SPECIAL_CHARACTER_PATTERN = r"[!@#$%^&*(),.?\":{}|<>]"
 
-# ============================================================
 # Reserved Usernames
-# ============================================================
 
 RESERVED_USERNAMES = {
     "admin",
@@ -122,16 +106,12 @@ RESERVED_USERNAMES = {
 }
 
 
-# ============================================================
 # HTTP Authentication
-# ============================================================
 
 BEARER_TOKEN_TYPE = "Bearer"
 
 
-# ============================================================
 # Error Codes
-# ============================================================
 
 APPLICATION_ERROR = "APPLICATION_ERROR"
 
@@ -167,9 +147,7 @@ VERIFICATION_RESEND_TOO_SOON_ERROR = "verification_resend_too_soon"
 
 VERIFICATION_ALREADY_COMPLETED_ERROR = "verification_already_completed"
 
-# ============================================================
 # Verification
-# ============================================================
 
 TABLE_VERIFICATION_CODES = "verification_codes"
 
@@ -194,9 +172,7 @@ VERIFICATION_CODE_EXPIRATION_MINUTES = 10
 
 AUTH_USER_NOT_VERIFIED = "AUTH_USER_NOT_VERIFIED"
 
-# ============================================================
 # User Approval
-# ============================================================
 
 TABLE_USER_APPROVALS = "user_approvals"
 
@@ -214,9 +190,7 @@ USER_ALREADY_LINKED_TO_SERVICENOW_ERROR = "USER_ALREADY_LINKED_TO_SERVICENOW_ERR
 
 ACCESS_REQUEST_ALREADY_EXISTS_ERROR = "ACCESS_REQUEST_ALREADY_EXISTS_ERROR"
 
-# ============================================================
 # Approval
-# ============================================================
 
 SERVICENOW_APPROVER = "ServiceNow"
 
@@ -232,9 +206,7 @@ REJECTED_CALLBACK_MISSING_REASON_MESSAGE = (
     "Rejected callback must include a rejection reason."
 )
 
-# ============================================================
 # Approval Error Codes
-# ============================================================
 
 APPROVAL_NOT_FOUND_ERROR = "APPROVAL_NOT_FOUND"
 
@@ -242,16 +214,12 @@ APPROVAL_ALREADY_PROCESSED_ERROR = "APPROVAL_ALREADY_PROCESSED"
 
 INVALID_APPROVAL_CALLBACK_ERROR = "INVALID_APPROVAL_CALLBACK"
 
-# ============================================================
 # Approval Success Messages
-# ============================================================
 
 APPROVAL_CALLBACK_SUCCESS_MESSAGE = "Approval callback processed successfully."
 
 
-# ============================================================
 # Webhook Security
-# ============================================================
 
 WEBHOOK_SIGNATURE_HEADER = "X-ServiceNow-Signature"
 

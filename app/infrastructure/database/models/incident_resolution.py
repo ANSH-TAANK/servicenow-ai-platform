@@ -14,9 +14,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.mixins import TimestampMixin, UUIDMixin
 
-# ============================================================
 # Incident Resolution Event Model
-# ============================================================
 
 
 class IncidentResolutionEvent(
@@ -37,9 +35,7 @@ class IncidentResolutionEvent(
         ),
     )
 
-    # ========================================================
     # Event Identification
-    # ========================================================
 
     event_id: Mapped[str] = mapped_column(
         String(128),
@@ -47,9 +43,7 @@ class IncidentResolutionEvent(
         nullable=False,
     )
 
-    # ========================================================
     # ServiceNow Incident Details
-    # ========================================================
 
     incident_sys_id: Mapped[str] = mapped_column(
         String(32),
@@ -69,9 +63,7 @@ class IncidentResolutionEvent(
         index=True,
     )
 
-    # ========================================================
     # Processing Status
-    # ========================================================
 
     status: Mapped[str] = mapped_column(
         String(20),
@@ -80,9 +72,7 @@ class IncidentResolutionEvent(
         index=True,
     )
 
-    # ========================================================
     # Email Delivery Tracking
-    # ========================================================
 
     email_message_id: Mapped[str | None] = mapped_column(
         String(255),

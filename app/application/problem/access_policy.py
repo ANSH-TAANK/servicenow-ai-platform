@@ -21,18 +21,14 @@ from app.application.approval.service import ApprovalService
 from app.core.config import settings
 from app.infrastructure.database.repositories.user import UserRepository
 
-# ============================================================
 # Authorization Exception
-# ============================================================
 
 
 class ProblemAccessDeniedError(PermissionError):
     """Problem Management access is not authorized."""
 
 
-# ============================================================
 # ServiceNow Instance Normalization
-# ============================================================
 
 
 def normalize_instance_url(value: str) -> str:
@@ -59,9 +55,7 @@ def normalize_instance_url(value: str) -> str:
     return f"https://{hostname}"
 
 
-# ============================================================
 # Problem Management Access Policy
-# ============================================================
 
 
 class ProblemAccessPolicy:
@@ -73,9 +67,7 @@ class ProblemAccessPolicy:
     integration instance.
     """
 
-    # ========================================================
     # Constructor
-    # ========================================================
 
     def __init__(
         self,
@@ -105,9 +97,7 @@ class ProblemAccessPolicy:
             except ValueError:
                 self._authorized_instance_url = None
 
-    # ========================================================
     # Configured Instance
-    # ========================================================
 
     @property
     def instance_url(self) -> str:
@@ -115,9 +105,7 @@ class ProblemAccessPolicy:
 
         return self._instance_url
 
-    # ========================================================
     # Instance Authorization
-    # ========================================================
 
     def _require_instance_access(self) -> None:
         """Require explicit authorization for the configured instance."""
@@ -130,9 +118,7 @@ class ProblemAccessPolicy:
         if self._authorized_instance_url != self._instance_url:
             raise ProblemAccessDeniedError("ServiceNow instance access denied.")
 
-    # ========================================================
     # Platform User Validation
-    # ========================================================
 
     async def _validate_user(
         self,
@@ -161,9 +147,7 @@ class ProblemAccessPolicy:
         ):
             raise ProblemAccessDeniedError("Problem Management access denied.")
 
-    # ========================================================
     # Submitter Authorization
-    # ========================================================
 
     async def require_submitter(
         self,
@@ -178,9 +162,7 @@ class ProblemAccessPolicy:
             user_id,
         )
 
-    # ========================================================
     # Reviewer Authorization
-    # ========================================================
 
     async def require_reviewer(
         self,
@@ -195,9 +177,7 @@ class ProblemAccessPolicy:
             user_id,
         )
 
-    # ========================================================
     # Candidate Reader Authorization
-    # ========================================================
 
     async def require_reader(
         self,
@@ -221,9 +201,7 @@ class ProblemAccessPolicy:
 
         return is_reviewer
 
-    # ========================================================
     # Review Decision Authorization
-    # ========================================================
 
     async def require_review_decision(
         self,

@@ -15,9 +15,7 @@ This module DOES NOT:
 # Standard Library Imports
 from dataclasses import dataclass
 
-# ============================================================
 # Email Send Result
-# ============================================================
 
 
 @dataclass(
@@ -46,9 +44,7 @@ class EmailSendResult:
     error: str | None = None
 
 
-# ============================================================
 # Email Message
-# ============================================================
 
 
 @dataclass(

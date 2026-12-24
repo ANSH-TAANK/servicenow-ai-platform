@@ -13,9 +13,7 @@ This module DOES NOT:
 
 from enum import Enum
 
-# ============================================================
 # Connection Status
-# ============================================================
 
 
 class ConnectionStatus(str, Enum):

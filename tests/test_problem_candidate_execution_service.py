@@ -59,9 +59,7 @@ from app.infrastructure.servicenow.problem_write_service import (
     ServiceNowProblemWriteService,
 )
 
-# ============================================================
 # Test Constants
-# ============================================================
 
 
 INSTANCE_URL = "https://example.service-now.com"
@@ -71,9 +69,7 @@ PROBLEM_SYS_ID = "a" * 32
 PROBLEM_NUMBER = "PRB0010001"
 
 
-# ============================================================
 # Test Fixture
-# ============================================================
 
 
 @pytest.fixture
@@ -310,9 +306,7 @@ def context():
     return ctx
 
 
-# ============================================================
 # Execution Helpers
-# ============================================================
 
 
 async def execute(context, digest=None):
@@ -335,9 +329,7 @@ async def reconcile(context):
     )
 
 
-# ============================================================
 # 1. Successful Execution
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -386,9 +378,7 @@ async def test_execution_claim_committed_before_remote_write(context):
     assert result.execution_status is (ProblemExecutionStatus.CREATED)
 
 
-# ============================================================
 # 2. Authorization
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -440,9 +430,7 @@ async def test_permissions_rechecked_before_claim(context):
     context.write_service.create_problem.assert_not_called()
 
 
-# ============================================================
 # 3. Candidate Validation
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -526,9 +514,7 @@ async def test_tampered_snapshot_rejected(context):
     context.write_service.create_problem.assert_not_called()
 
 
-# ============================================================
 # 4. Concurrency and Idempotency
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -603,9 +589,7 @@ async def test_claim_commit_failure_prevents_remote_write(context):
     context.db.rollback.assert_awaited()
 
 
-# ============================================================
 # 5. Stale Evidence Protection
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -668,9 +652,7 @@ async def test_preflight_read_failure_prevents_execution(context):
     context.write_service.create_problem.assert_not_called()
 
 
-# ============================================================
 # 6. Fresh Duplicate Screening
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -736,9 +718,7 @@ async def test_failed_semantic_screening_blocks_creation(context):
     context.write_service.create_problem.assert_not_called()
 
 
-# ============================================================
 # 7. Creation Failure Handling
-# ============================================================
 
 
 @pytest.mark.asyncio
@@ -771,9 +751,7 @@ async def test_creation_persistence_failure_requires_reconciliation(
     context.write_service.create_problem.assert_called_once()
 
 
-# ============================================================
 # 8. Read-Only Reconciliation
-# ============================================================
 
 
 @pytest.mark.asyncio

@@ -8,9 +8,7 @@ Purpose:
 from app.application.incident.requests import CreateIncidentRequest
 from app.exceptions.validation import ValidationError
 
-# ============================================================
 # Request Validator
-# ============================================================
 
 
 def validate_create_incident_request(

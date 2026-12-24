@@ -22,9 +22,7 @@ logger = get_logger(__name__)
 class IncidentPatternDetector:
     """Detect recurring patterns in historical incidents."""
 
-    # --------------------------------------------------------
     # Detection Configuration
-    # --------------------------------------------------------
 
     TEXT_WEIGHTS = {
         "short_description": 0.25,
@@ -92,9 +90,7 @@ class IncidentPatternDetector:
         self._similarity_threshold = similarity_threshold
         self._minimum_text_similarity = minimum_text_similarity
 
-    # --------------------------------------------------------
     # Text Normalization
-    # --------------------------------------------------------
 
     @staticmethod
     def _normalize_text(value: str | None) -> str:
@@ -117,9 +113,7 @@ class IncidentPatternDetector:
 
         return {token for token in normalized.split() if token not in cls.STOP_WORDS}
 
-    # --------------------------------------------------------
     # Text Similarity
-    # --------------------------------------------------------
 
     @classmethod
     def _text_similarity(
@@ -140,9 +134,7 @@ class IncidentPatternDetector:
 
         return len(intersection) / len(union)
 
-    # --------------------------------------------------------
     # ServiceNow Reference Handling
-    # --------------------------------------------------------
 
     @staticmethod
     def _get_reference_value(value: object) -> str | None:
@@ -156,9 +148,7 @@ class IncidentPatternDetector:
 
         return str(value).strip().lower() or None
 
-    # --------------------------------------------------------
     # Metadata Similarity
-    # --------------------------------------------------------
 
     @classmethod
     def _metadata_similarity(
@@ -176,9 +166,7 @@ class IncidentPatternDetector:
 
         return 1.0 if first_value == second_value else 0.0
 
-    # --------------------------------------------------------
     # Weighted Incident Similarity
-    # --------------------------------------------------------
 
     def _calculate_similarity(
         self,
@@ -251,9 +239,7 @@ class IncidentPatternDetector:
 
         return normalized_text_score * 0.75 + normalized_metadata_score * 0.25
 
-    # --------------------------------------------------------
     # Incident Pattern Detection
-    # --------------------------------------------------------
 
     def detect_patterns(
         self,

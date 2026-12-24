@@ -32,9 +32,7 @@ from app.domain.problem.entities import RCAAnalysis
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
 from app.infrastructure.servicenow.problem_service import ServiceNowProblemService
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def build_incidents(
@@ -128,9 +126,7 @@ def build_service(
     )
 
 
-# ============================================================
 # Default Dry-Run Behaviour
-# ============================================================
 
 
 def test_default_analysis_does_not_collect_snapshots() -> None:
@@ -154,9 +150,7 @@ def test_default_analysis_does_not_collect_snapshots() -> None:
     assert result.problems_created == 0
 
 
-# ============================================================
 # Successful Snapshot Preparation
-# ============================================================
 
 
 def test_valid_distinct_candidate_produces_snapshot() -> None:
@@ -240,9 +234,7 @@ def test_multiple_clusters_produce_independent_snapshots() -> None:
     )
 
 
-# ============================================================
 # Duplicate Screening Safeguards
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -275,9 +267,7 @@ def test_non_distinct_candidate_cannot_produce_snapshot(
     assert len(result.analyses) == 1
 
 
-# ============================================================
 # RCA Evidence Safeguards
-# ============================================================
 
 
 def test_invalid_rca_cannot_produce_snapshot() -> None:
@@ -369,9 +359,7 @@ def test_snapshot_uses_only_rca_retained_evidence() -> None:
     )
 
 
-# ============================================================
 # Creation-Specific Validation
-# ============================================================
 
 
 def test_creation_constraint_failure_preserves_diagnostics() -> None:

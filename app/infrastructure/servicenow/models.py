@@ -10,9 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-# ============================================================
 # Incident Create Request
-# ============================================================
 
 
 class IncidentCreateRequest(BaseModel):
@@ -43,9 +41,7 @@ class IncidentCreateRequest(BaseModel):
     u_created_from: Literal["fastapi_ai_platform"] = "fastapi_ai_platform"
 
 
-# ============================================================
 # Incident Create Response
-# ============================================================
 
 
 class IncidentCreateResponse(BaseModel):
@@ -61,9 +57,7 @@ class IncidentCreateResponse(BaseModel):
     short_description: str
 
 
-# ============================================================
 # Generic Table Response
-# ============================================================
 
 
 class TableResponse(BaseModel):
@@ -74,9 +68,7 @@ class TableResponse(BaseModel):
     result: dict
 
 
-# ============================================================
 # ServiceNow User
-# ============================================================
 
 
 class ServiceNowUser(BaseModel):
@@ -98,9 +90,7 @@ class ServiceNowUser(BaseModel):
     active: bool = True
 
 
-# ============================================================
 # Approval Create Request
-# ============================================================
 
 
 class ApprovalRequestCreate(BaseModel):
@@ -122,9 +112,7 @@ class ApprovalRequestCreate(BaseModel):
     access_justification: str | None = None
 
 
-# ============================================================
 # Approval Create Response
-# ============================================================
 
 
 class ApprovalRequestCreateResponse(BaseModel):
@@ -138,9 +126,7 @@ class ApprovalRequestCreateResponse(BaseModel):
     number: str
 
 
-# ============================================================
 # ServiceNow Approval Request
-# ============================================================
 
 
 class ApprovalRequest(BaseModel):

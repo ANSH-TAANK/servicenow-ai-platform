@@ -9,9 +9,7 @@ Purpose:
 
 from app.core.security import hash_password, verify_password
 
-# ============================================================
 # Password Security Tests
-# ============================================================
 
 
 class TestPasswordSecurity:
@@ -19,9 +17,7 @@ class TestPasswordSecurity:
     Unit tests for password security utilities.
     """
 
-    # ============================================================
     # Password Hashing
-    # ============================================================
 
     def test_hash_password(self) -> None:
         """
@@ -36,9 +32,7 @@ class TestPasswordSecurity:
         assert isinstance(password_hash, str)
         assert len(password_hash) > 0
 
-    # ============================================================
     # Password Verification
-    # ============================================================
 
     def test_verify_password_success(self) -> None:
         """
@@ -54,9 +48,7 @@ class TestPasswordSecurity:
             password_hash,
         )
 
-    # ============================================================
     # Invalid Password
-    # ============================================================
 
     def test_verify_password_failure(self) -> None:
         """

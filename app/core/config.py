@@ -18,9 +18,7 @@ from app.core.settings import (
     WebhookSettings,
 )
 
-# ============================================================
 # Load Environment Variables
-# ============================================================
 
 ENV_FILE = os.getenv(
     "ENV_FILE",
@@ -32,9 +30,7 @@ load_dotenv(
     override=True,
 )
 
-# ============================================================
 # Environment Helper
-# ============================================================
 
 
 def get_env(
@@ -58,9 +54,7 @@ def get_env(
     return cast(value)
 
 
-# ============================================================
 # UUID Allowlist Parser
-# ============================================================
 
 
 def parse_uuid_allowlist(value: str) -> frozenset[UUID]:
@@ -78,9 +72,7 @@ def parse_uuid_allowlist(value: str) -> frozenset[UUID]:
     return frozenset(UUID(item.strip()) for item in value.split(","))
 
 
-# ============================================================
 # Settings Loader
-# ============================================================
 
 
 def _load_settings() -> Settings:
@@ -258,8 +250,6 @@ def _load_settings() -> Settings:
     )
 
 
-# ============================================================
 # Singleton Settings Instance
-# ============================================================
 
 settings = _load_settings()

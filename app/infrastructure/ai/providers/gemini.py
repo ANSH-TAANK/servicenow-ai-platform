@@ -20,9 +20,7 @@ from app.infrastructure.ai.providers.utils import parse_ai_response
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Gemini Provider
-# ============================================================
 
 
 class GeminiProvider(AIProvider):
@@ -49,9 +47,7 @@ class GeminiProvider(AIProvider):
             self._model_name,
         )
 
-    # ============================================================
     # Prediction
-    # ============================================================
 
     def predict(
         self,
@@ -83,9 +79,7 @@ class GeminiProvider(AIProvider):
 
             raise GeminiAPIError() from exc
 
-        # --------------------------------------------------------
         # Defensive check
-        # --------------------------------------------------------
 
         text = response.text
 

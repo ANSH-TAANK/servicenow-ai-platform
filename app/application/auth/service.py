@@ -94,9 +94,7 @@ from app.infrastructure.email.service import EmailService
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Authentication Service
-# ============================================================
 
 
 class AuthenticationService:
@@ -104,9 +102,7 @@ class AuthenticationService:
     Handles authentication business logic.
     """
 
-    # ========================================================
     # Constructor
-    # ========================================================
 
     def __init__(
         self,
@@ -126,9 +122,7 @@ class AuthenticationService:
         self._verification_codes = VerificationCodeRepository(db)
         self._username_generator = UsernameSuggestionGenerator()
 
-    # ========================================================
     # Public Methods
-    # ========================================================
 
     async def register(
         self,
@@ -719,9 +713,7 @@ class AuthenticationService:
             message="Access request submitted successfully.",
         )
 
-    # ========================================================
     # Private Methods
-    # ========================================================
 
     def _calculate_verification_expiration(
         self,

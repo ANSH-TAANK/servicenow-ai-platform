@@ -24,17 +24,13 @@ from app.application.auth.session_service import AuthSessionService
 from app.infrastructure.database.session import get_db
 from app.infrastructure.email.service import EmailService
 
-# ============================================================
 # OAuth2 Bearer Scheme
-# ============================================================
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/api/v1/auth/token",
 )
 
-# ============================================================
 # Authentication Service Dependency
-# ============================================================
 
 
 async def get_auth_service(
@@ -51,9 +47,7 @@ async def get_auth_service(
     )
 
 
-# ============================================================
 # Current User ID Dependency
-# ============================================================
 
 
 async def get_current_user_id(

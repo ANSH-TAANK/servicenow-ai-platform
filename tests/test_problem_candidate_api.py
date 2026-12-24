@@ -54,9 +54,7 @@ BASE_URL = "/api/v1/problems"
 INSTANCE_URL = "https://example.service-now.com"
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -188,9 +186,7 @@ def context(monkeypatch):
         )
 
 
-# ============================================================
 # Helpers
-# ============================================================
 
 
 def candidate_url(context):
@@ -204,9 +200,7 @@ def review_payload(context):
     }
 
 
-# ============================================================
 # OpenAPI Registration
-# ============================================================
 
 
 def test_problem_api_routes_registered(context):
@@ -238,9 +232,7 @@ def test_problem_api_routes_registered(context):
         )
 
 
-# ============================================================
 # Authentication
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -293,9 +285,7 @@ def test_authentication_required(
     context.submission_service.submit_analysis.assert_not_awaited()
 
 
-# ============================================================
 # Historical Analysis
-# ============================================================
 
 
 def test_authorized_dry_run_analysis(context):
@@ -342,9 +332,7 @@ def test_analysis_access_denied(context):
     context.db.rollback.assert_awaited_once()
 
 
-# ============================================================
 # Candidate Submission
-# ============================================================
 
 
 def test_submit_problem_candidates(context):
@@ -433,9 +421,7 @@ def test_invalid_submission_request(
     context.submission_service.submit_analysis.assert_not_awaited()
 
 
-# ============================================================
 # Candidate Retrieval
-# ============================================================
 
 
 def test_get_candidate(context):
@@ -477,9 +463,7 @@ def test_candidate_not_found(context):
     assert response.status_code == 404
 
 
-# ============================================================
 # Pending Review Queue
-# ============================================================
 
 
 def test_pending_candidates(context):
@@ -544,9 +528,7 @@ def test_pending_queue_requires_reviewer(context):
     assert response.status_code == 403
 
 
-# ============================================================
 # Review Decisions
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -668,9 +650,7 @@ def test_reviewer_identity_cannot_be_supplied(context):
     context.approval_service.approve_candidate.assert_not_awaited()
 
 
-# ============================================================
 # Application Exception Mapping
-# ============================================================
 
 
 @pytest.mark.parametrize(

@@ -61,9 +61,7 @@ def setup():
     return client, service, checkpoint
 
 
-# ============================================================
 # Successful Linking
-# ============================================================
 
 
 def test_successful_linking(setup):
@@ -89,9 +87,7 @@ def test_successful_linking(setup):
     assert client.get.call_count == 2
 
 
-# ============================================================
 # Idempotent Linking
-# ============================================================
 
 
 def test_already_linked_incident_is_not_updated(setup):
@@ -111,9 +107,7 @@ def test_already_linked_incident_is_not_updated(setup):
     client.patch.assert_not_called()
 
 
-# ============================================================
 # Conflict Protection
-# ============================================================
 
 
 def test_existing_association_is_not_overwritten(setup):
@@ -175,9 +169,7 @@ def test_changed_evidence_blocks_linking(setup):
     client.patch.assert_not_called()
 
 
-# ============================================================
 # Uncertain Remote Updates
-# ============================================================
 
 
 def test_uncertain_patch_recovered_by_readback(setup):

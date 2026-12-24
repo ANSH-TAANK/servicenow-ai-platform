@@ -12,9 +12,7 @@ from app.application.problem.causal_pattern_detector import (
 from app.infrastructure.ai.causal_factory import CausalPatternDetectorWithFallback
 from app.infrastructure.ai.providers import ollama_causal
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -80,9 +78,7 @@ def build_response(incidents):
     )
 
 
-# ============================================================
 # Ollama Extraction Tests
-# ============================================================
 
 
 def test_provider_metadata(provider):
@@ -191,9 +187,7 @@ def test_later_batch_failure(
         provider.extract(incidents)
 
 
-# ============================================================
 # Ollama Grouping Tests
-# ============================================================
 
 
 def test_grouping_reuses_shared_prompt(
@@ -255,9 +249,7 @@ def test_grouping_reuses_shared_prompt(
     assert "stale DNS cache" in prompt
 
 
-# ============================================================
 # HTTP Generation Tests
-# ============================================================
 
 
 def test_extraction_schema_requires_valid_status():
@@ -389,9 +381,7 @@ def test_invalid_generation_response(
         )
 
 
-# ============================================================
 # Automatic Fallback Tests
-# ============================================================
 
 
 @pytest.fixture

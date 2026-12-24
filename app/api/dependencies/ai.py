@@ -11,9 +11,7 @@ from app.infrastructure.ai.providers.gemini import GeminiProvider
 from app.infrastructure.ai.providers.ollama import OllamaProvider
 from app.infrastructure.ai.providers.rule_engine import RuleEngineProvider
 
-# ============================================================
 # Shared Orchestrator
-# ============================================================
 
 _ai_provider = AIOrchestrator(
     providers=[
@@ -23,9 +21,7 @@ _ai_provider = AIOrchestrator(
     ],
 )
 
-# ============================================================
 # Dependency
-# ============================================================
 
 
 def get_ai_provider_dependency() -> AIProvider:

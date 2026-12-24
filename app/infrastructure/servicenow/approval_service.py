@@ -20,9 +20,7 @@ from app.infrastructure.servicenow.user_service import ServiceNowUserService
 
 logger = get_logger(__name__)
 
-# ============================================================
 # ServiceNow Approval Fields
-# ============================================================
 
 APPROVAL_FIELDS = ",".join(
     (
@@ -42,9 +40,7 @@ APPROVAL_FIELDS = ",".join(
     )
 )
 
-# ============================================================
 # ServiceNow Approval Service
-# ============================================================
 
 
 class ServiceNowApprovalService:
@@ -63,9 +59,7 @@ class ServiceNowApprovalService:
 
         self._client = client
 
-    # ============================================================
     # Create Approval Request
-    # ============================================================
 
     def create_request(
         self,
@@ -108,9 +102,7 @@ class ServiceNowApprovalService:
 
         return ServiceNowUserService(self._client).find_by_email(email)
 
-    # ============================================================
     # Find Approval Request by Sys ID
-    # ============================================================
 
     def find_by_sys_id(
         self,
@@ -124,9 +116,7 @@ class ServiceNowApprovalService:
 
         raise NotImplementedError
 
-    # ============================================================
     # Map Create Response
-    # ============================================================
 
     def _map_create_response(
         self,
@@ -142,9 +132,7 @@ class ServiceNowApprovalService:
             number=data["number"],
         )
 
-    # ============================================================
     # Map Approval Request
-    # ============================================================
 
     def _map_approval(
         self,

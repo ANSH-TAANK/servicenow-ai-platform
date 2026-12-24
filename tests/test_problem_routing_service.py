@@ -16,9 +16,7 @@ import pytest
 from app.application.problem.routing_service import ProblemRoutingService
 from app.infrastructure.servicenow.endpoints import CATEGORY, INCIDENT, PROBLEM
 
-# ============================================================
 # Test Constants
-# ============================================================
 
 
 PROBLEM_ID = "a" * 32
@@ -33,9 +31,7 @@ PROBLEM_NUMBER = "PRB0000001"
 IDEMPOTENCY_KEY = UUID("00000000-0000-4000-8000-000000000001")
 
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def make_response(result):
@@ -70,9 +66,7 @@ def make_incident(
     }
 
 
-# ============================================================
 # Routing Test Fixture
-# ============================================================
 
 
 class RoutingCase:
@@ -200,9 +194,7 @@ def case():
     return RoutingCase()
 
 
-# ============================================================
 # Successful Routing
-# ============================================================
 
 
 def test_successful_routing(case):
@@ -258,9 +250,7 @@ def test_routing_uses_documented_root_cause(case):
     )
 
 
-# ============================================================
 # Existing Assignment Protection
-# ============================================================
 
 
 def test_already_assigned_problem_is_preserved(case):
@@ -314,9 +304,7 @@ def test_independently_assigned_agent_is_preserved(case):
     case.client.patch.assert_not_called()
 
 
-# ============================================================
 # Agent Allocation
-# ============================================================
 
 
 def test_group_assignment_without_eligible_agent(case):
@@ -397,9 +385,7 @@ def test_group_resolution_failure_blocks_routing(case):
     case.client.patch.assert_not_called()
 
 
-# ============================================================
 # Native Category Validation
-# ============================================================
 
 
 def test_unsupported_category_is_not_written(case):
@@ -456,9 +442,7 @@ def test_existing_category_and_severity_are_preserved(case):
     assert case.client.get.call_count == 3
 
 
-# ============================================================
 # Evidence-Based Severity
-# ============================================================
 
 
 def test_severity_uses_most_severe_supporting_incident(case):
@@ -601,9 +585,7 @@ def test_duplicate_snapshot_incidents_are_rejected(case):
     case.client.patch.assert_not_called()
 
 
-# ============================================================
 # Native Problem Identity Verification
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -634,9 +616,7 @@ def test_invalid_problem_identity_blocks_routing(
     case.client.patch.assert_not_called()
 
 
-# ============================================================
 # Concurrent Update Protection
-# ============================================================
 
 
 def test_changed_problem_blocks_remote_update(case):
@@ -656,9 +636,7 @@ def test_changed_problem_blocks_remote_update(case):
     case.client.patch.assert_not_called()
 
 
-# ============================================================
 # Remote Update Verification
-# ============================================================
 
 
 def test_uncertain_patch_recovered_by_readback(case):

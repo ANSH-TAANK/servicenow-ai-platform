@@ -7,16 +7,12 @@ Purpose:
 
 from app.infrastructure.servicenow.client import ServiceNowClient
 
-# ============================================================
 # Shared Client
-# ============================================================
 
 _servicenow_client = ServiceNowClient()
 
 
-# ============================================================
 # Dependency
-# ============================================================
 
 
 def get_servicenow_client() -> ServiceNowClient:

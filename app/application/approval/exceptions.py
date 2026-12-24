@@ -18,9 +18,7 @@ from app.core.constants import (
 )
 from app.exceptions.base import BaseApplicationException
 
-# ============================================================
 # Base Approval Exception
-# ============================================================
 
 
 class ApprovalError(BaseApplicationException):
@@ -42,9 +40,7 @@ class ApprovalError(BaseApplicationException):
         )
 
 
-# ============================================================
 # User Approval Pending
-# ============================================================
 
 
 class UserApprovalPendingError(
@@ -65,9 +61,7 @@ class UserApprovalPendingError(
         )
 
 
-# ============================================================
 # Approval Not Found
-# ============================================================
 
 
 class ApprovalNotFoundError(
@@ -88,9 +82,7 @@ class ApprovalNotFoundError(
         )
 
 
-# ============================================================
 # Approval Already Processed
-# ============================================================
 
 
 class ApprovalAlreadyProcessedError(
@@ -112,9 +104,7 @@ class ApprovalAlreadyProcessedError(
         )
 
 
-# ============================================================
 # Invalid Approval Callback
-# ============================================================
 
 
 class InvalidApprovalCallbackError(

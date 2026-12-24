@@ -13,9 +13,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-# ============================================================
 # Email Template Renderer
-# ============================================================
 
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
@@ -35,9 +33,7 @@ class EmailTemplateRenderer:
 
         self._templates_directory = Path(__file__).parent / "templates"
 
-    # ============================================================
     # Render Template
-    # ============================================================
 
     def render(
         self,
@@ -50,9 +46,7 @@ class EmailTemplateRenderer:
         Render an email template.
         """
 
-        # --------------------------------------------------------
         # Load Templates
-        # --------------------------------------------------------
 
         base_html = self._load_template(
             "base.html",
@@ -62,18 +56,14 @@ class EmailTemplateRenderer:
             template,
         )
 
-        # --------------------------------------------------------
         # Replace Content Variables
-        # --------------------------------------------------------
 
         content_html = self._replace_variables(
             content_html,
             context,
         )
 
-        # --------------------------------------------------------
         # Build Final HTML
-        # --------------------------------------------------------
 
         html = self._replace_variables(
             base_html,
@@ -90,9 +80,7 @@ class EmailTemplateRenderer:
 
         return html
 
-    # ============================================================
     # Load Template
-    # ============================================================
 
     def _load_template(
         self,
@@ -106,9 +94,7 @@ class EmailTemplateRenderer:
             encoding="utf-8",
         )
 
-    # ============================================================
     # Replace Variables
-    # ============================================================
 
     def _replace_variables(
         self,

@@ -32,9 +32,7 @@ from app.infrastructure.ai.causal_grouping_prompts import build_causal_grouping_
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Structured Response Schemas
-# ============================================================
 
 
 class CausalEvidenceOutput(TypedDict):
@@ -56,9 +54,7 @@ CAUSAL_EVIDENCE_RESPONSE_SCHEMA = TypeAdapter(CausalEvidenceOutput).json_schema(
 CAUSAL_GROUPING_RESPONSE_SCHEMA = TypeAdapter(CausalGroupingOutput).json_schema()
 
 
-# ============================================================
 # Ollama Causal Provider
-# ============================================================
 
 
 class OllamaCausalProvider:
@@ -72,9 +68,7 @@ class OllamaCausalProvider:
     CONTEXT_WINDOW = 8192
     GENERATION_TEMPERATURE = 0.0
 
-    # ========================================================
     # Initialization
-    # ========================================================
 
     def __init__(
         self,
@@ -105,9 +99,7 @@ class OllamaCausalProvider:
             self._batch_size,
         )
 
-    # ========================================================
     # Provider Metadata
-    # ========================================================
 
     @property
     def provider_name(self) -> str:
@@ -117,9 +109,7 @@ class OllamaCausalProvider:
     def model_name(self) -> str:
         return self._model_name
 
-    # ========================================================
     # Shared JSON Generation
-    # ========================================================
 
     def _generate_json(
         self,
@@ -177,9 +167,7 @@ class OllamaCausalProvider:
 
         return response_text
 
-    # ========================================================
     # Causal Evidence Extraction
-    # ========================================================
 
     def extract(
         self,
@@ -228,9 +216,7 @@ class OllamaCausalProvider:
 
         return tuple(results)
 
-    # ========================================================
     # Causal Grouping
-    # ========================================================
 
     def group(
         self,

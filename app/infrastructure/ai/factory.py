@@ -16,9 +16,7 @@ from app.infrastructure.ai.providers.ollama import OllamaProvider
 logger = get_logger(__name__)
 
 
-# ============================================================
 # Provider Registry
-# ============================================================
 
 _PROVIDER_REGISTRY = {
     AIProviderType.GEMINI.value: GeminiProvider,
@@ -26,9 +24,7 @@ _PROVIDER_REGISTRY = {
 }
 
 
-# ============================================================
 # Single Provider
-# ============================================================
 
 
 def get_ai_provider() -> AIProvider:
@@ -53,9 +49,7 @@ def get_ai_provider() -> AIProvider:
     return provider_cls()
 
 
-# ============================================================
 # Available Providers
-# ============================================================
 
 
 def get_available_providers() -> list[AIProvider]:

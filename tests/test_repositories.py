@@ -15,17 +15,13 @@ import pytest
 from app.infrastructure.database.models.user import User
 from app.infrastructure.database.repositories.user import UserRepository
 
-# ============================================================
 # User Repository Tests
-# ============================================================
 
 
 class TestUserRepository:
     """Integration tests for UserRepository."""
 
-    # ============================================================
     # Helper Methods
-    # ============================================================
 
     def _create_user(
         self,
@@ -49,9 +45,7 @@ class TestUserRepository:
             is_servicenow_user=False,
         )
 
-    # ============================================================
     # Create User
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_create_user(
@@ -73,9 +67,7 @@ class TestUserRepository:
         assert created_user.email == user.email
         assert created_user.is_servicenow_user is False
 
-    # ============================================================
     # Get By ID
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_get_by_id(
@@ -97,9 +89,7 @@ class TestUserRepository:
         assert found.id == created.id
         assert found.username == created.username
 
-    # ============================================================
     # Get By Email
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_get_by_email(
@@ -120,9 +110,7 @@ class TestUserRepository:
         assert found is not None
         assert found.email == user.email
 
-    # ============================================================
     # Get By Username
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_get_by_username(
@@ -143,9 +131,7 @@ class TestUserRepository:
         assert found is not None
         assert found.username == user.username
 
-    # ============================================================
     # Get By ServiceNow sys_id
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_get_by_servicenow_sys_id(
@@ -174,9 +160,7 @@ class TestUserRepository:
         assert found is not None
         assert found.servicenow_sys_id == servicenow_sys_id
 
-    # ============================================================
     # Get All
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_get_all(
@@ -196,9 +180,7 @@ class TestUserRepository:
 
         assert len(users) >= 2
 
-    # ============================================================
     # Exists
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_exists(
@@ -220,9 +202,7 @@ class TestUserRepository:
 
         assert result is True
 
-    # ============================================================
     # Count
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_count(
@@ -243,9 +223,7 @@ class TestUserRepository:
 
         assert new_count == initial_count + 1
 
-    # ============================================================
     # Update
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_update(
@@ -268,9 +246,7 @@ class TestUserRepository:
 
         assert updated.full_name == "Updated Name"
 
-    # ============================================================
     # Hard Delete
-    # ============================================================
 
     @pytest.mark.asyncio
     async def test_hard_delete(

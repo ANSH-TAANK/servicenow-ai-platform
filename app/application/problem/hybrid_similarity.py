@@ -22,9 +22,7 @@ from app.application.problem.hybrid_similarity_config import (
 )
 from app.application.problem.pattern_detector import IncidentPatternDetector
 
-# ============================================================
 # Hybrid Similarity Result
-# ============================================================
 
 
 @dataclass(frozen=True)
@@ -50,9 +48,7 @@ class HybridSimilarityResult:
     qualifies: bool
 
 
-# ============================================================
 # Hybrid Similarity Engine
-# ============================================================
 
 
 class HybridSimilarityEngine:
@@ -83,9 +79,7 @@ class HybridSimilarityEngine:
             hybrid_config if hybrid_config is not None else HybridSimilarityConfig()
         )
 
-    # --------------------------------------------------------
     # Text Handling
-    # --------------------------------------------------------
 
     @staticmethod
     def _get_text(value: object) -> str:
@@ -96,9 +90,7 @@ class HybridSimilarityEngine:
 
         return value.strip()
 
-    # --------------------------------------------------------
     # Lexical Similarity
-    # --------------------------------------------------------
 
     def _calculate_lexical_similarity(
         self,
@@ -134,9 +126,7 @@ class HybridSimilarityEngine:
 
         return score, True
 
-    # --------------------------------------------------------
     # Resolution Similarity
-    # --------------------------------------------------------
 
     def _calculate_resolution_similarity(
         self,
@@ -161,9 +151,7 @@ class HybridSimilarityEngine:
 
         return similarity, True
 
-    # --------------------------------------------------------
     # Metadata Similarity
-    # --------------------------------------------------------
 
     def _calculate_metadata_similarity(
         self,
@@ -200,9 +188,7 @@ class HybridSimilarityEngine:
 
         return score, compared, matched
 
-    # --------------------------------------------------------
     # Semantic Score Validation
-    # --------------------------------------------------------
 
     @staticmethod
     def _validate_semantic_score(
@@ -223,9 +209,7 @@ class HybridSimilarityEngine:
 
         return float(semantic_score)
 
-    # --------------------------------------------------------
     # Combined Similarity Calculation
-    # --------------------------------------------------------
 
     def calculate(
         self,

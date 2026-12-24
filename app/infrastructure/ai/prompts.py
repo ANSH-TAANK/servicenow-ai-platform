@@ -9,9 +9,7 @@ Purpose:
 - Route requests to approved ServiceNow assignment groups.
 """
 
-# ============================================================
 # Incident Prompt
-# ============================================================
 
 
 def build_incident_prompt(

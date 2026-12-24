@@ -12,9 +12,7 @@ No external dependencies are required.
 
 import math
 
-# ============================================================
 # Vector Validation
-# ============================================================
 
 
 def _validate_vector(
@@ -37,9 +35,7 @@ def _validate_vector(
         raise ValueError("Embedding vector cannot be a zero vector.")
 
 
-# ============================================================
 # Cosine Similarity
-# ============================================================
 
 
 def cosine_similarity(

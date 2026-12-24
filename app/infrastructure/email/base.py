@@ -22,9 +22,7 @@ from app.infrastructure.email.models import EmailSendResult
 # Third-Party Imports
 
 
-# ============================================================
 # Email Provider Contract
-# ============================================================
 
 
 class EmailProvider(

@@ -42,9 +42,7 @@ from app.domain.problem.enums import AnalysisOutcome, RCAStatus
 from app.exceptions.ai import AIProviderUnavailableError
 from app.infrastructure.servicenow.problem_service import ServiceNowProblemService
 
-# ============================================================
 # Test Data Factory
-# ============================================================
 
 
 def make_incident(
@@ -75,9 +73,7 @@ def make_incident(
     }
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -137,9 +133,7 @@ def rca_provider(related_incidents):
     return provider
 
 
-# ============================================================
 # Test 1 - No Historical Incidents
-# ============================================================
 
 
 def test_no_historical_incidents(
@@ -159,9 +153,7 @@ def test_no_historical_incidents(
     assert response.analyses == []
 
 
-# ============================================================
 # Test 2 - Five Related Incidents
-# ============================================================
 
 
 def test_five_related_incidents_create_candidate(
@@ -196,9 +188,7 @@ def test_five_related_incidents_create_candidate(
     assert candidate.servicenow_number is None
 
 
-# ============================================================
 # Test 3 - Four Related Incidents
-# ============================================================
 
 
 def test_four_incidents_do_not_create_candidate(
@@ -220,9 +210,7 @@ def test_four_incidents_do_not_create_candidate(
     assert response.problems_identified == []
 
 
-# ============================================================
 # Test 4 - Five Unrelated Incidents
-# ============================================================
 
 
 def test_unrelated_incidents_do_not_create_candidate(
@@ -261,9 +249,7 @@ def test_unrelated_incidents_do_not_create_candidate(
     assert response.problems_identified == []
 
 
-# ============================================================
 # Test 5 - Existing Problem Duplicate Prevention
-# ============================================================
 
 
 def test_existing_problem_is_not_duplicated(
@@ -298,9 +284,7 @@ def test_existing_problem_is_not_duplicated(
     assert len(response.analyses) == 1
 
 
-# ============================================================
 # Test 6 - RCA Provider Invocation
-# ============================================================
 
 
 def test_rca_provider_is_invoked(
@@ -349,9 +333,7 @@ def test_rca_provider_is_invoked(
     }
 
 
-# ============================================================
 # Test 7 - Duplicate Problem Rejected After RCA
-# ============================================================
 
 
 def test_duplicate_problem_is_rejected_after_rca(
@@ -385,9 +367,7 @@ def test_duplicate_problem_is_rejected_after_rca(
     rca_provider.analyze.assert_called_once()
 
 
-# ============================================================
 # Test 8 - RCA Provider Failure Handling
-# ============================================================
 
 
 def test_rca_failure_does_not_break_workflow(
@@ -418,9 +398,7 @@ def test_rca_failure_does_not_break_workflow(
     rca_provider.analyze.assert_called_once()
 
 
-# ============================================================
 # Test 9 - Supporting Incident IDs
-# ============================================================
 
 
 def test_supporting_incident_ids_are_preserved(
@@ -448,9 +426,7 @@ def test_supporting_incident_ids_are_preserved(
     assert set(candidate.supporting_incident_sys_ids) == expected_ids
 
 
-# ============================================================
 # Test 10 - Shared ServiceNow Reference Mapping
-# ============================================================
 
 
 def test_shared_servicenow_references_are_mapped(
@@ -489,9 +465,7 @@ def test_shared_servicenow_references_are_mapped(
     assert candidate.business_service == ("payment_service")
 
 
-# ============================================================
 # Test 11 - Reject Live Execution
-# ============================================================
 
 
 def test_live_execution_is_rejected(
@@ -523,9 +497,7 @@ def test_live_execution_is_rejected(
     rca_provider.analyze.assert_not_called()
 
 
-# ============================================================
 # Test 12 - Dry-Run Safety
-# ============================================================
 
 
 def test_dry_run_does_not_create_records(
@@ -570,9 +542,7 @@ def test_dry_run_does_not_create_records(
     ]
 
 
-# ============================================================
 # RCA Evidence Safety Gate Regression Tests
-# ============================================================
 
 
 def test_no_rca_provider_does_not_promote_candidate(
@@ -888,9 +858,7 @@ def test_empty_hybrid_result_does_not_trigger_fallback(
     rca_provider.analyze.assert_not_called()
 
 
-# ============================================================
 # Advanced Duplicate Screening Integration
-# ============================================================
 
 
 def test_default_advanced_duplicate_detector_is_preserved(servicenow_service):
@@ -1288,9 +1256,7 @@ def test_semantic_outage_blocks_otherwise_distinct_candidate(
     orchestrator.embed.assert_called_once()
 
 
-# ============================================================
 # Problem Management Dependency Wiring
-# ============================================================
 
 
 @pytest.mark.parametrize("embedding_enabled", [True, False])

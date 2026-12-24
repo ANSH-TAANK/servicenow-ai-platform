@@ -18,9 +18,7 @@ from dataclasses import dataclass, field
 
 from app.domain.problem.enums import AnalysisOutcome, RCAStatus
 
-# ============================================================
 # Problem Entity
-# ============================================================
 
 
 @dataclass
@@ -44,9 +42,7 @@ class Problem:
     servicenow_number: str | None = None
 
 
-# ============================================================
 # Root Cause Analysis Entity
-# ============================================================
 
 
 @dataclass

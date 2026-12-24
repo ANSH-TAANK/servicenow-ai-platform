@@ -16,9 +16,7 @@ from secrets import token_urlsafe
 
 from pwdlib import PasswordHash
 
-# ============================================================
 # Password Hasher
-# ============================================================
 
 password_hasher = PasswordHash.recommended()
 
@@ -26,9 +24,7 @@ password_hasher = PasswordHash.recommended()
 # perform a real verification operation without using a real user's hash.
 _dummy_password_hash = password_hasher.hash(token_urlsafe(32))
 
-# ============================================================
 # Password Hashing
-# ============================================================
 
 
 def hash_password(password: str) -> str:
@@ -46,9 +42,7 @@ def hash_password(password: str) -> str:
     return password_hasher.hash(password)
 
 
-# ============================================================
 # Password Verification
-# ============================================================
 
 
 def verify_password(

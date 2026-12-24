@@ -7,9 +7,7 @@ Purpose:
 
 from pydantic import BaseModel
 
-# ============================================================
 # Health Response
-# ============================================================
 
 
 class HealthResponse(BaseModel):

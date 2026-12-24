@@ -17,9 +17,7 @@ from http import HTTPStatus
 
 from app.exceptions.base import BaseApplicationException
 
-# ============================================================
 # Base Identity Exception
-# ============================================================
 
 
 class IdentityError(BaseApplicationException):
@@ -41,9 +39,7 @@ class IdentityError(BaseApplicationException):
         )
 
 
-# ============================================================
 # ServiceNow User Not Found
-# ============================================================
 
 
 class ServiceNowUserNotFoundError(IdentityError):
@@ -53,9 +49,7 @@ class ServiceNowUserNotFoundError(IdentityError):
     """
 
 
-# ============================================================
 # Identity Already Linked
-# ============================================================
 
 
 class IdentityAlreadyLinkedError(IdentityError):
@@ -65,9 +59,7 @@ class IdentityAlreadyLinkedError(IdentityError):
     """
 
 
-# ============================================================
 # Identity Synchronization Failed
-# ============================================================
 
 
 class IdentitySynchronizationError(IdentityError):
@@ -77,9 +69,7 @@ class IdentitySynchronizationError(IdentityError):
     """
 
 
-# ============================================================
 # Identity Provisioning Failed
-# ============================================================
 
 
 class IdentityProvisioningError(IdentityError):
@@ -89,9 +79,7 @@ class IdentityProvisioningError(IdentityError):
     """
 
 
-# ============================================================
 # Identity Approval Pending
-# ============================================================
 
 
 class IdentityApprovalPendingError(IdentityError):
@@ -101,9 +89,7 @@ class IdentityApprovalPendingError(IdentityError):
     """
 
 
-# ============================================================
 # Identity Provisioning Rejected
-# ============================================================
 
 
 class IdentityProvisioningRejectedError(IdentityError):

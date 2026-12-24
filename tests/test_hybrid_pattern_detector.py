@@ -42,9 +42,7 @@ from app.application.problem.incident_conflict_detector import IncidentConflictD
 from app.application.problem.incident_text_builder import IncidentTextBuilder
 from app.exceptions.ai import AIProviderUnavailableError
 
-# ============================================================
 # Test Helpers
-# ============================================================
 
 
 def make_incident(
@@ -107,9 +105,7 @@ def get_pattern_ids(
     return [[incident["sys_id"] for incident in pattern] for pattern in patterns]
 
 
-# ============================================================
 # Fixtures
-# ============================================================
 
 
 @pytest.fixture
@@ -143,9 +139,7 @@ def similarity_engine() -> HybridSimilarityEngine:
     )
 
 
-# ============================================================
 # Minimum Incident Threshold
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -262,9 +256,7 @@ def test_custom_higher_threshold_is_satisfied(
     assert len(patterns[0]) == 6
 
 
-# ============================================================
 # Incident Preparation
-# ============================================================
 
 
 def test_incidents_are_sorted_by_sys_id(detector):
@@ -495,9 +487,7 @@ def test_invalid_records_do_not_satisfy_minimum_threshold(
     orchestrator.embed.assert_not_called()
 
 
-# ============================================================
 # Embedding Generation and Alignment
-# ============================================================
 
 
 def test_embedding_orchestrator_receives_prepared_text(
@@ -656,9 +646,7 @@ def test_unexpected_embedding_error_propagates(
         detector.detect_patterns(five_related_incidents)
 
 
-# ============================================================
 # Model-Specific Configuration
-# ============================================================
 
 
 @pytest.mark.parametrize(
@@ -746,9 +734,7 @@ def test_actual_embedding_provider_controls_threshold(
     assert gemini_patterns == []
 
 
-# ============================================================
 # Pairwise Qualification
-# ============================================================
 
 
 def test_identical_incident_pair_qualifies(
@@ -939,9 +925,7 @@ def test_conflict_detector_not_called_for_unqualified_pair(
     conflict_detector.detect.assert_not_called()
 
 
-# ============================================================
 # Recurring Pattern Detection
-# ============================================================
 
 
 def test_two_independent_recurring_patterns(
@@ -1093,9 +1077,7 @@ def test_identical_embeddings_do_not_merge_unrelated_groups(
     assert patterns[1] == printer_incidents
 
 
-# ============================================================
 # Complete Pairwise Clustering
-# ============================================================
 
 
 def test_transitive_similarity_chain_is_not_merged(
@@ -1309,9 +1291,7 @@ def test_single_incident_creates_singleton_cluster(
     assert clusters == [[0]]
 
 
-# ============================================================
 # Custom Configuration
-# ============================================================
 
 
 def test_custom_higher_similarity_threshold_rejects_pattern(
@@ -1393,9 +1373,7 @@ def test_custom_text_builder_is_used(
     orchestrator.embed.assert_called_once_with(text_builder.build_batch.return_value)
 
 
-# ============================================================
 # Determinism and Input Immutability
-# ============================================================
 
 
 def test_reversed_input_order_produces_same_patterns(

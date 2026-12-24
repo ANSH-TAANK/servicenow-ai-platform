@@ -8,9 +8,7 @@ Purpose:
 
 from pydantic import BaseModel, Field
 
-# ============================================================
 # Create Incident Request
-# ============================================================
 
 
 class CreateIncidentRequestSchema(BaseModel):
@@ -29,9 +27,7 @@ class CreateIncidentRequestSchema(BaseModel):
     )
 
 
-# ============================================================
 # Incident Response Schema
-# ============================================================
 
 
 class IncidentSchema(BaseModel):
@@ -58,9 +54,7 @@ class IncidentSchema(BaseModel):
     urgency: str
 
 
-# ============================================================
 # Create Incident Response
-# ============================================================
 
 
 class CreateIncidentResponseSchema(BaseModel):

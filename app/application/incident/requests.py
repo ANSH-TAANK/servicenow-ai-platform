@@ -8,9 +8,7 @@ Purpose:
 
 from pydantic import BaseModel, Field
 
-# ============================================================
 # Create Incident Request
-# ============================================================
 
 
 class CreateIncidentRequest(BaseModel):

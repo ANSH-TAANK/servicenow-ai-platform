@@ -13,9 +13,7 @@ This module DOES NOT:
 
 from enum import StrEnum
 
-# ============================================================
 # Verification Purpose
-# ============================================================
 
 
 class VerificationPurpose(StrEnum):
@@ -30,9 +28,7 @@ class VerificationPurpose(StrEnum):
     EMAIL_CHANGE = "email_change"
 
 
-# ============================================================
 # Verification Method
-# ============================================================
 
 
 class VerificationMethod(StrEnum):
@@ -45,9 +41,7 @@ class VerificationMethod(StrEnum):
     SMS = "sms"
 
 
-# ============================================================
 # Verification Status
-# ============================================================
 
 
 class VerificationStatus(StrEnum):

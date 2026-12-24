@@ -10,9 +10,7 @@ from pydantic import BaseModel
 
 from app.infrastructure.ai.enums import AIProviderType, ImpactLevel, UrgencyLevel
 
-# ============================================================
 # AI Provider Request
-# ============================================================
 
 
 class AIProviderRequest(BaseModel):
@@ -23,9 +21,7 @@ class AIProviderRequest(BaseModel):
     issue: str
 
 
-# ============================================================
 # Incident Prediction
-# ============================================================
 
 
 class IncidentPrediction(BaseModel):
@@ -50,9 +46,7 @@ class IncidentPrediction(BaseModel):
     confidence: float
 
 
-# ============================================================
 # AI Provider Response
-# ============================================================
 
 
 class AIProviderResponse(BaseModel):

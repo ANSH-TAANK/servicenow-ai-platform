@@ -7,9 +7,7 @@ Purpose:
 
 from app.exceptions.base import BaseApplicationException
 
-# ============================================================
 # Base ServiceNow Exception
-# ============================================================
 
 
 class ServiceNowError(BaseApplicationException):
@@ -31,9 +29,7 @@ class ServiceNowError(BaseApplicationException):
         )
 
 
-# ============================================================
 # Authentication Exception
-# ============================================================
 
 
 class ServiceNowAuthenticationError(ServiceNowError):
@@ -52,9 +48,7 @@ class ServiceNowAuthenticationError(ServiceNowError):
         )
 
 
-# ============================================================
 # API Exception
-# ============================================================
 
 
 class ServiceNowAPIError(ServiceNowError):
@@ -73,9 +67,7 @@ class ServiceNowAPIError(ServiceNowError):
         )
 
 
-# ============================================================
 # Mapping Exception
-# ============================================================
 
 
 class ServiceNowMappingError(ServiceNowError):
