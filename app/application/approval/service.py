@@ -14,7 +14,9 @@ This module DOES NOT:
 - Call ServiceNow APIs.
 """
 
+from collections.abc import Callable
 from datetime import datetime, timezone
+from html import escape
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,6 +39,9 @@ from app.infrastructure.database.repositories.user_approval import (
     UserApprovalRepository,
 )
 
+from app.infrastructure.email.models import EmailMessage
+from app.infrastructure.email.service import EmailService
+
 logger = get_logger(__name__)
 
 
@@ -57,12 +62,15 @@ class ApprovalService:
     def __init__(
         self,
         db: AsyncSession,
+        *,
+        email_service_factory: Callable[[], EmailService] | None = None,
     ) -> None:
         """
         Initialize the approval service.
         """
 
         self._db = db
+        self._email_service_factory = email_service_factory
 
         self._approvals = UserApprovalRepository(
             db,
@@ -217,17 +225,20 @@ class ApprovalService:
         Process an approval callback received from ServiceNow.
         """
 
-        approval = await self._approvals.get_by_user_and_servicenow_number(
-            user_id=callback.fastapi_user_id,
-            approval_number=callback.approval_request_number,
-        )
-
-        approval = self._validate_callback(
-            approval,
-            callback,
-        )
-
         try:
+            # Serialize decisions for the same approval record. A concurrent
+            # callback must observe the committed status before processing.
+            approval = await self._approvals.get_by_user_and_servicenow_number(
+                user_id=callback.fastapi_user_id,
+                approval_number=callback.approval_request_number,
+                for_update=True,
+            )
+
+            approval = self._validate_callback(
+                approval,
+                callback,
+            )
+
             if callback.action == "approved":
                 approval = await self._process_approved_callback(
                     approval,
@@ -241,11 +252,91 @@ class ApprovalService:
 
             await self._db.commit()
 
-            return approval
-
         except Exception:
             await self._db.rollback()
             raise
+
+        # Email is a best-effort side effect AFTER the decision is durable.
+        # A failed or unavailable email provider must not undo the approval.
+        await self._send_decision_email(callback)
+
+        return approval
+
+    @staticmethod
+    def _email_text(value: str) -> str:
+        """Escape text for the existing placeholder-based HTML renderer."""
+        return (
+            escape(value)
+            .replace("{", "&#123;")
+            .replace("}", "&#125;")
+        )
+
+    async def _send_decision_email(
+        self,
+        callback: ApprovalCallbackRequest,
+    ) -> None:
+        """Notify the persisted platform user of an accepted manual decision."""
+        if self._email_service_factory is None:
+            return
+
+        try:
+            user = await self._users.get_by_id(callback.fastapi_user_id)
+            if user is None or not user.email:
+                logger.warning(
+                    "Approval %s committed, but no email recipient was found.",
+                    callback.approval_request_number,
+                )
+                return
+
+            context = {
+                "full_name": self._email_text(user.full_name or "User"),
+                "approval_number": self._email_text(
+                    callback.approval_request_number,
+                ),
+            }
+
+            if callback.action == "approved":
+                subject = "Your ServiceNow AI Platform access is approved"
+                template = "access_approved.html"
+            else:
+                subject = "Your ServiceNow AI Platform access request was rejected"
+                template = "access_rejected.html"
+                context["rejection_reason"] = self._email_text(
+                    (callback.reason or "").strip()
+                    or "No reason was provided.",
+                )
+
+            # Construct the email provider lazily. Configuration or rendering
+            # failures are handled here, not by the approval transaction.
+            email_service = self._email_service_factory()
+            result = await email_service.send_email(
+                EmailMessage(
+                    to_email=user.email,
+                    subject=subject,
+                    template=template,
+                    context=context,
+                ),
+            )
+
+            if result.success:
+                logger.info(
+                    "Approval decision email accepted by provider for %s.",
+                    callback.approval_request_number,
+                )
+            else:
+                logger.warning(
+                    "Approval %s committed, but decision email delivery failed.",
+                    callback.approval_request_number,
+                )
+
+        except Exception as exc:
+            # Avoid logging recipient data, rejection reasons or raw provider
+            # errors, which can contain request details.
+            logger.warning(
+                "Approval %s committed, but decision email failed (%s).",
+                callback.approval_request_number,
+                type(exc).__name__,
+            )
 
     # ========================================================
     # Callback Validation

@@ -125,6 +125,8 @@ class UserApprovalRepository(
         self,
         user_id: uuid.UUID,
         approval_number: str,
+        *,
+        for_update: bool = False,
     ) -> UserApproval | None:
         """
         Retrieve an approval record using the user ID
@@ -137,6 +139,12 @@ class UserApprovalRepository(
             UserApproval.user_id == user_id,
             UserApproval.servicenow_number == approval_number,
         )
+
+        if for_update:
+            # Refresh even if the session already holds this ORM instance.
+            statement = statement.with_for_update().execution_options(
+                populate_existing=True,
+            )
 
         result = await self._db.execute(
             statement,

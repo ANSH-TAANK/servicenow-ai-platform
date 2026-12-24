@@ -14,6 +14,7 @@ This module DOES NOT:
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.dependencies.email import get_email_service
 from app.application.approval.service import ApprovalService
 from app.infrastructure.database.session import get_db
 
@@ -29,4 +30,7 @@ async def get_approval_service(
     Provide an approval service.
     """
 
-    return ApprovalService(db)
+    return ApprovalService(
+        db,
+        email_service_factory=get_email_service,
+    )
