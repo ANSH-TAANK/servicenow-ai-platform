@@ -33,15 +33,20 @@ from app.application.auth.exceptions import (
     UserNotFoundError,
     UserNotVerifiedError,
     VerificationAlreadyCompletedError,
+    VerificationAttemptsExceededError,
     VerificationCodeExpiredError,
     VerificationCodeInvalidError,
     VerificationCodeNotFoundError,
+    VerificationResendLimitExceededError,
+    VerificationResendTooSoonError,
 )
+from app.application.auth.rate_limit import LOGIN_ACCOUNT, RateLimitService
 from app.application.auth.requests import (
     AccessRequestRequest,
     LoginRequest,
     RefreshTokenRequest,
     RegisterRequest,
+    ResendVerificationRequest,
     UpdateUsernameRequest,
     VerifyEmailRequest,
 )
@@ -58,7 +63,14 @@ from app.application.auth.validators import (
     validate_password,
     validate_username,
 )
-from app.core.constants import BEARER_TOKEN_TYPE, VERIFICATION_CODE_EXPIRATION_MINUTES
+from app.core.constants import (
+    BEARER_TOKEN_TYPE,
+    MAX_OTP_RESEND_ATTEMPTS,
+    MAX_OTP_VERIFICATION_ATTEMPTS,
+    OTP_RESEND_COOLDOWN_SECONDS,
+    OTP_RESEND_RESET_SECONDS,
+    VERIFICATION_CODE_EXPIRATION_MINUTES,
+)
 from app.core.logging import get_logger
 from app.core.security import (
     create_access_token,
@@ -102,6 +114,7 @@ class AuthenticationService:
         self,
         db: AsyncSession,
         email_service: EmailService,
+        rate_limiter: RateLimitService | None = None,
     ) -> None:
         """
         Initialize the authentication service.
@@ -109,6 +122,7 @@ class AuthenticationService:
 
         self._db = db
         self._email_service = email_service
+        self._rate_limiter = rate_limiter or RateLimitService()
         self._users = UserRepository(db)
         self._verification_codes = VerificationCodeRepository(db)
         self._username_generator = UsernameSuggestionGenerator()
@@ -222,6 +236,10 @@ class AuthenticationService:
                 "Invalid identifier or password.",
             ) from exc
 
+        # Reserve before password hashing; username and email aliases share
+        # the same canonical account UUID. Failed attempts remain committed.
+        reservation = await self._rate_limiter.reserve(LOGIN_ACCOUNT, str(user.id))
+
         if not user.password_hash:
             raise InvalidCredentialsError(
                 "Invalid identifier or password.",
@@ -238,13 +256,15 @@ class AuthenticationService:
                 "Invalid identifier or password.",
             ) from exc
 
-        if not user.is_verified:
-            raise UserNotVerifiedError()
-
         if not password_valid:
             raise InvalidCredentialsError(
                 "Invalid identifier or password.",
             )
+
+        await self._rate_limiter.refund_successful_login(reservation)
+
+        if not user.is_verified:
+            raise UserNotVerifiedError()
 
         user.last_login_at = datetime.now(
             UTC,
@@ -479,10 +499,23 @@ class AuthenticationService:
             verification,
         )
 
+        if verification.failed_attempts >= MAX_OTP_VERIFICATION_ATTEMPTS:
+            raise VerificationAttemptsExceededError()
+
         if not verify_verification_code(
             request.verification_code,
             verification.code_hash,
         ):
+            verification.failed_attempts += 1
+            exhausted = verification.failed_attempts >= MAX_OTP_VERIFICATION_ATTEMPTS
+            if exhausted:
+                verification.status = VerificationStatus.FAILED
+
+            # Persist the failure BEFORE raising the HTTP error.
+            await self._verification_codes.update(verification)
+            await self._db.commit()
+            if exhausted:
+                raise VerificationAttemptsExceededError()
             raise VerificationCodeInvalidError()
 
         await self._mark_email_verified(
@@ -546,6 +579,81 @@ class AuthenticationService:
         return MessageResponse(
             message="JUSTIFICATION_REQUIRED",
         )
+
+    async def resend_verification(
+        self,
+        request: ResendVerificationRequest,
+    ) -> MessageResponse:
+        """Rotate an unverified account's OTP with persistent resend limits."""
+        response = MessageResponse(
+            message="If eligible, a new verification code will be sent.",
+        )
+        try:
+            user = await self._get_user_by_identifier(request.email)
+        except (UserNotFoundError, UserInactiveError):
+            return response
+
+        if user.is_verified:
+            return response
+
+        try:
+            verification = await self._get_latest_verification_code(
+                user, VerificationPurpose.EMAIL_VERIFICATION,
+            )
+        except VerificationCodeNotFoundError:
+            return response
+
+        # The locked verification row is authoritative if another request
+        # completed verification while this transaction was waiting.
+        if verification.status == VerificationStatus.VERIFIED:
+            return response
+
+        now = datetime.now(UTC)
+        last_sent = verification.last_resend_at or verification.created_at
+        elapsed = (now - last_sent).total_seconds()
+        if elapsed < OTP_RESEND_COOLDOWN_SECONDS:
+            raise VerificationResendTooSoonError()
+
+        # Avoid permanently stranding a user after the bounded resend batch.
+        # A new batch is available after one hour without a resend.
+        if elapsed >= OTP_RESEND_RESET_SECONDS:
+            verification.resend_attempts = 0
+        if verification.resend_attempts >= MAX_OTP_RESEND_ATTEMPTS:
+            raise VerificationResendLimitExceededError()
+
+        code = generate_verification_code()
+        verification.code_hash = hash_verification_code(code)
+        verification.expires_at = now + timedelta(
+            minutes=VERIFICATION_CODE_EXPIRATION_MINUTES,
+        )
+        verification.failed_attempts = 0
+        verification.resend_attempts += 1
+        verification.last_resend_at = now
+        verification.status = VerificationStatus.PENDING
+        verification.verified_at = None
+
+        await self._verification_codes.update(verification)
+        await self._db.commit()
+
+        # Do not expose delivery outcomes or OTP values in the HTTP response.
+        try:
+            result = await self._email_service.send_email(
+                EmailMessage(
+                    to_email=user.email,
+                    subject="Verify your ServiceNow AI Platform account",
+                    template="verification.html",
+                    context={
+                        "full_name": user.full_name,
+                        "otp": code,
+                        "expiry_minutes": str(VERIFICATION_CODE_EXPIRATION_MINUTES),
+                    },
+                ),
+            )
+            if not result.success:
+                logger.warning("Verification email resend not accepted for user %s.", user.id)
+        except Exception:
+            logger.warning("Verification email resend failed for user %s.", user.id)
+        return response
 
     async def access_request(
         self,
@@ -648,6 +756,7 @@ class AuthenticationService:
         verification = await self._verification_codes.get_latest_by_user_and_purpose(
             user_id=user.id,
             purpose=purpose,
+            for_update=True,
         )
 
         if verification is None:

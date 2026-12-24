@@ -77,6 +77,8 @@ class VerificationCodeRepository(
         self,
         user_id: uuid.UUID,
         purpose: VerificationPurpose,
+        *,
+        for_update: bool = False,
     ) -> VerificationCode | None:
         """
         Retrieve the most recently created verification code
@@ -94,6 +96,8 @@ class VerificationCodeRepository(
             )
             .limit(1)
         )
+        if for_update:
+            statement = statement.with_for_update().execution_options(populate_existing=True)
 
         result = await self._db.execute(statement)
 

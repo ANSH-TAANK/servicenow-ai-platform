@@ -50,6 +50,11 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=exc.status_code,
             content=content,
+            headers=(
+                {"Retry-After": str(exc.retry_after)}
+                if getattr(exc, "retry_after", None) is not None
+                else None
+            ),
         )
 
     @app.exception_handler(Exception)

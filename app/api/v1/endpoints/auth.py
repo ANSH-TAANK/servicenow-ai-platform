@@ -12,11 +12,18 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Form, status
 
 from app.api.dependencies.auth import get_auth_service, get_current_user_id
+from app.api.dependencies.rate_limit import (
+    limit_login,
+    limit_registration,
+    limit_resend_email,
+    limit_verify_email,
+)
 from app.application.auth.requests import (
     AccessRequestRequest,
     LoginRequest,
     RefreshTokenRequest,
     RegisterRequest,
+    ResendVerificationRequest,
     UpdateUsernameRequest,
     VerifyEmailRequest,
 )
@@ -47,6 +54,7 @@ router = APIRouter(
 
 @router.post(
     "/register",
+    dependencies=[Depends(limit_registration)],
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Register User",
@@ -78,6 +86,7 @@ async def register(
 
 @router.post(
     "/verify-email",
+    dependencies=[Depends(limit_verify_email)],
     response_model=MessageResponse,
     summary="Verify Email",
     description="Verify a user's email address using the verification code.",
@@ -109,6 +118,19 @@ async def verify_email(
     return response
 
 
+@router.post(
+    "/resend-verification",
+    response_model=MessageResponse,
+    dependencies=[Depends(limit_resend_email)],
+    summary="Resend Email Verification Code",
+)
+async def resend_verification(
+    request: ResendVerificationRequest,
+    service: AuthenticationService = Depends(get_auth_service),
+) -> MessageResponse:
+    return await service.resend_verification(request)
+
+
 # ============================================================
 # Login
 # ============================================================
@@ -116,6 +138,7 @@ async def verify_email(
 
 @router.post(
     "/login",
+    dependencies=[Depends(limit_login)],
     response_model=LoginResponse,
     summary="Login",
     description="Authenticate a platform user.",
@@ -148,6 +171,7 @@ async def login(
 
 @router.post(
     "/token",
+    dependencies=[Depends(limit_login)],
     response_model=LoginResponse,
     summary="OAuth2 Access Token",
     description="OAuth2-compatible login endpoint for Swagger UI.",

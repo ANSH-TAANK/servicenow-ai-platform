@@ -10,6 +10,7 @@ Purpose:
 from fastapi import APIRouter, Depends, status
 
 from app.api.dependencies.incident import get_incident_service, require_incident_access
+from app.api.dependencies.rate_limit import limit_incident_user
 from app.application.incident.mappers import (
     map_api_request_to_application,
     map_application_response_to_api,
@@ -43,6 +44,7 @@ router = APIRouter(
 
 @router.post(
     "",
+    dependencies=[Depends(limit_incident_user)],
     response_model=CreateIncidentResponseSchema,
     status_code=status.HTTP_201_CREATED,
     summary="Create Incident",

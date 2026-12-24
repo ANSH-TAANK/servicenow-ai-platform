@@ -135,7 +135,7 @@ class TestAccessRequests(unittest.IsolatedAsyncioTestCase):
     async def verify(self):
         self.service._get_user_by_identifier = AsyncMock(return_value=self.user)
         self.service._get_latest_verification_code = AsyncMock(
-            return_value=SimpleNamespace(code_hash="hash"),
+            return_value=SimpleNamespace(code_hash="hash", failed_attempts=0),
         )
         self.service._ensure_verification_not_completed = Mock()
         self.service._ensure_verification_not_expired = Mock()
