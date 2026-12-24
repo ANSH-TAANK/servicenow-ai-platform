@@ -9,13 +9,14 @@ Purpose:
 
 from app.core.logging import get_logger
 from app.infrastructure.servicenow.client import ServiceNowClient
-from app.infrastructure.servicenow.endpoints import APPROVAL_REQUEST, USER
+from app.infrastructure.servicenow.endpoints import APPROVAL_REQUEST
 from app.infrastructure.servicenow.models import (
     ApprovalRequest,
     ApprovalRequestCreate,
     ApprovalRequestCreateResponse,
     ServiceNowUser,
 )
+from app.infrastructure.servicenow.user_service import ServiceNowUserService
 
 logger = get_logger(__name__)
 
@@ -105,46 +106,7 @@ class ServiceNowApprovalService:
         Find a ServiceNow user by email.
         """
 
-        logger.info(
-            "Searching ServiceNow user with email '%s'.",
-            email,
-        )
-
-        response = self._client.get(
-            endpoint=USER,
-            params={
-                "sysparm_query": f"email={email}",
-                "sysparm_limit": "1",
-                "sysparm_fields": (
-                    "sys_id," "user_name," "first_name," "last_name," "email," "active"
-                ),
-            },
-        )
-
-        result = response.json()["result"]
-
-        if not result:
-            logger.info(
-                "No ServiceNow user found for email '%s'.",
-                email,
-            )
-            return None
-
-        user = result[0]
-
-        logger.info(
-            "ServiceNow user '%s' found.",
-            user["user_name"],
-        )
-
-        return ServiceNowUser(
-            sys_id=user["sys_id"],
-            username=user["user_name"],
-            email=user["email"],
-            first_name=user.get("first_name"),
-            last_name=user.get("last_name"),
-            active=str(user.get("active", "true")).lower() == "true",
-        )
+        return ServiceNowUserService(self._client).find_by_email(email)
 
     # ============================================================
     # Find Approval Request by Sys ID

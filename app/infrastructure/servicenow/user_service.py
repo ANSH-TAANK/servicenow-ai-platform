@@ -6,12 +6,19 @@ Purpose:
 - Encapsulate all interactions with the ServiceNow sys_user table.
 """
 
+import re
+
 from app.core.logging import get_logger
 from app.infrastructure.servicenow.client import ServiceNowClient
 from app.infrastructure.servicenow.endpoints import USER
 from app.infrastructure.servicenow.models import ServiceNowUser
 
 logger = get_logger(__name__)
+
+# Only send addresses whose characters are literal in an encoded query.
+# Other valid email formats can still register and request manual access.
+_SAFE_EMAIL = re.compile(r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+", re.ASCII)
+_SYS_ID = re.compile(r"[0-9a-fA-F]{32}", re.ASCII)
 
 # ============================================================
 # ServiceNow User Fields
@@ -64,40 +71,48 @@ class ServiceNowUserService:
             ServiceNowUser if found, otherwise None.
         """
 
-        logger.info(
-            "Searching ServiceNow user by email '%s'.",
-            email,
-        )
-
-        params = {
-            "sysparm_query": f"email={email}",
-            "sysparm_fields": USER_FIELDS,
-        }
+        if not isinstance(email, str) or not _SAFE_EMAIL.fullmatch(email):
+            logger.warning("Email is not eligible for automatic ServiceNow lookup.")
+            return None
 
         response = self._client.get(
             endpoint=USER,
-            params=params,
+            params={
+                "sysparm_query": f"email={email}",
+                "sysparm_fields": USER_FIELDS,
+                # Read two to detect ambiguous matches, including inactive duplicates.
+                "sysparm_limit": "2",
+            },
         )
 
-        result = response.json()["result"]
-
-        if not result:
-
-            logger.info(
-                "No ServiceNow user found for email '%s'.",
-                email,
-            )
-
+        payload = response.json()
+        records = payload.get("result") if isinstance(payload, dict) else None
+        if not isinstance(records, list) or len(records) != 1:
             return None
 
-        logger.info(
-            "ServiceNow user found for email '%s'.",
-            email,
-        )
+        record = records[0]
+        if not isinstance(record, dict):
+            return None
 
-        return self._map_user(
-            result[0],
-        )
+        returned_email = record.get("email")
+        sys_id = record.get("sys_id")
+        username = record.get("user_name")
+        active = record.get("active")
+        if (
+            not isinstance(returned_email, str)
+            or returned_email.lower() != email.lower()
+            or not isinstance(sys_id, str)
+            or not _SYS_ID.fullmatch(sys_id)
+            or not isinstance(username, str)
+            or not username.strip()
+            or not (active is True or (
+                isinstance(active, str) and active.lower() == "true"
+            ))
+        ):
+            logger.warning("ServiceNow lookup did not return an eligible identity.")
+            return None
+
+        return self._map_user(record)
 
     # ============================================================
     # Map ServiceNow User
@@ -113,10 +128,16 @@ class ServiceNowUserService:
         """
 
         return ServiceNowUser(
-            sys_id=data["sys_id"],
+            sys_id=data["sys_id"].lower(),
             username=data["user_name"],
             email=data["email"],
             first_name=data.get("first_name"),
             last_name=data.get("last_name"),
-            active=data.get("active", "true") == "true",
+            active=(
+                data.get("active") is True
+                or (
+                    isinstance(data.get("active"), str)
+                    and data["active"].lower() == "true"
+                )
+            ),
         )

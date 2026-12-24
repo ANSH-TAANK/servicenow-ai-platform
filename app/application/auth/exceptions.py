@@ -453,3 +453,14 @@ class AccessRequestAlreadyExistsError(AuthenticationError):
             error_code=ACCESS_REQUEST_ALREADY_EXISTS_ERROR,
             status_code=HTTPStatus.CONFLICT,
         )
+
+
+class AccessRequestIdentityMismatchError(AuthenticationError):
+    """The submitted email does not belong to the authenticated account."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            message="Access requests must use the authenticated account's email.",
+            error_code="ACCESS_REQUEST_IDENTITY_MISMATCH",
+            status_code=HTTPStatus.FORBIDDEN,
+        )

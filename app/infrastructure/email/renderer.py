@@ -8,12 +8,17 @@ Purpose:
 """
 
 # Standard Library Imports
+import re
 from datetime import datetime
+from html import escape
 from pathlib import Path
 
 # ============================================================
 # Email Template Renderer
 # ============================================================
+
+
+_PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 
 
 class EmailTemplateRenderer:
@@ -79,6 +84,8 @@ class EmailTemplateRenderer:
                     datetime.now().year,
                 ),
             },
+            # Only the already-rendered, local HTML template is trusted markup.
+            trusted_html_keys=frozenset({"content"}),
         )
 
         return html
@@ -107,16 +114,18 @@ class EmailTemplateRenderer:
         self,
         html: str,
         variables: dict[str, str],
+        *,
+        trusted_html_keys: frozenset[str] = frozenset(),
     ) -> str:
-        """
-        Replace template placeholders.
-        """
+        """Escape template values and substitute once, never recursively."""
+        def replace(match: re.Match[str]) -> str:
+            key = match.group(1)
+            if key not in variables:
+                return match.group(0)
+            value = str(variables[key])
+            if key in trusted_html_keys:
+                return value
+            # Escape braces as well to preserve literal placeholder-like text.
+            return escape(value, quote=True).replace("{", "&#123;").replace("}", "&#125;")
 
-        for key, value in variables.items():
-
-            html = html.replace(
-                f"{{{{ {key} }}}}",
-                str(value),
-            )
-
-        return html
+        return _PLACEHOLDER.sub(replace, html)

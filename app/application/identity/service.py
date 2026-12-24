@@ -12,6 +12,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.auth.exceptions import UserInactiveError, UserNotVerifiedError
 from app.application.identity.exceptions import PlatformUserNotFoundError
 from app.application.identity.responses import VerifyIdentityResponse
 from app.core.logging import get_logger
@@ -85,20 +86,39 @@ class IdentityService:
                 "Platform user not found.",
             )
 
+        if not user.is_active or user.deleted_at is not None:
+            raise UserInactiveError()
+        if not user.is_verified:
+            raise UserNotVerifiedError()
+
         servicenow_user = self._servicenow_users.find_by_email(
             user.email,
         )
 
+        if servicenow_user is not None:
+            existing_owner = await self._users.get_by_servicenow_sys_id(
+                servicenow_user.sys_id,
+            )
+            if (
+                (existing_owner is not None and existing_owner.id != user.id)
+                or (
+                    user.servicenow_sys_id is not None
+                    and user.servicenow_sys_id != servicenow_user.sys_id
+                )
+            ):
+                logger.warning("Automatic identity linking blocked for user %s.", user.id)
+                servicenow_user = None
+
         if servicenow_user is None:
             logger.info(
-                "Platform user '%s' does not exist in ServiceNow.",
-                user.email,
+                "No eligible ServiceNow identity for platform user %s.",
+                user.id,
             )
 
             return VerifyIdentityResponse(
                 user_id=user.id,
                 status=IdentityStatus.NOT_LINKED,
-                message="User does not exist in ServiceNow.",
+                message="No eligible, unambiguous ServiceNow identity was found.",
             )
 
         logger.info(

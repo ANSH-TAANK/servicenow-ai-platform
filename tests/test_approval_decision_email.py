@@ -90,7 +90,13 @@ async def test_email_sent_after_commit(scenario, action, status, template):
     assert message.template == template
     assert message.to_email == scenario.user.email
     assert message.context["approval_number"] == "APR-DEMO"
-    assert message.context["full_name"] == "Example &lt;User&gt;"
+    # The renderer now owns escaping for every email template.
+    assert message.context["full_name"] == "Example <User>"
+    rendered = EmailTemplateRenderer().render(
+        template=message.template, title=message.subject, context=message.context,
+    )
+    assert "Example &lt;User&gt;" in rendered
+    assert "Example &amp;lt;User&amp;gt;" not in rendered
     if action == "rejected":
         assert message.context["rejection_reason"] == "Not eligible."
     scenario.service._approvals.get_by_user_and_servicenow_number.assert_awaited_once_with(

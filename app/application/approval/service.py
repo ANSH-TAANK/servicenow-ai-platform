@@ -16,7 +16,6 @@ This module DOES NOT:
 
 from collections.abc import Callable
 from datetime import datetime, timezone
-from html import escape
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -262,15 +261,6 @@ class ApprovalService:
 
         return approval
 
-    @staticmethod
-    def _email_text(value: str) -> str:
-        """Escape text for the existing placeholder-based HTML renderer."""
-        return (
-            escape(value)
-            .replace("{", "&#123;")
-            .replace("}", "&#125;")
-        )
-
     async def _send_decision_email(
         self,
         callback: ApprovalCallbackRequest,
@@ -289,10 +279,8 @@ class ApprovalService:
                 return
 
             context = {
-                "full_name": self._email_text(user.full_name or "User"),
-                "approval_number": self._email_text(
-                    callback.approval_request_number,
-                ),
+                "full_name": user.full_name or "User",
+                "approval_number": callback.approval_request_number,
             }
 
             if callback.action == "approved":
@@ -301,9 +289,9 @@ class ApprovalService:
             else:
                 subject = "Your ServiceNow AI Platform access request was rejected"
                 template = "access_rejected.html"
-                context["rejection_reason"] = self._email_text(
+                context["rejection_reason"] = (
                     (callback.reason or "").strip()
-                    or "No reason was provided.",
+                    or "No reason was provided."
                 )
 
             # Construct the email provider lazily. Configuration or rendering

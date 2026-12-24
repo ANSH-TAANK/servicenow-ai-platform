@@ -331,10 +331,11 @@ async def update_username(
     "/access-request",
     response_model=MessageResponse,
     summary="Request Platform Access",
-    description="Submit a manual platform access request for approval.",
+    description="Submit a manual platform access request for the authenticated account.",
 )
 async def access_request(
     request: AccessRequestRequest,
+    current_user_id: UUID = Depends(get_current_user_id),
     service: AuthenticationService = Depends(
         get_auth_service,
     ),
@@ -344,17 +345,18 @@ async def access_request(
     """
 
     logger.info(
-        "Access request submitted for email %s.",
-        request.email,
+        "Access request submitted for user %s.",
+        current_user_id,
     )
 
     response = await service.access_request(
         request=request,
+        user_id=current_user_id,
     )
 
     logger.info(
-        "Access request created successfully for %s.",
-        request.email,
+        "Access request created successfully for user %s.",
+        current_user_id,
     )
 
     return response

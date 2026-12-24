@@ -24,6 +24,7 @@ from app.application.approval.integration import ApprovalIntegrationService
 from app.application.approval.service import ApprovalService
 from app.application.auth.exceptions import (
     AccessRequestAlreadyExistsError,
+    AccessRequestIdentityMismatchError,
     EmailAlreadyExistsError,
     InvalidCredentialsError,
     UserAlreadyLinkedToServiceNowError,
@@ -498,6 +499,20 @@ class AuthenticationService:
         )
 
         if servicenow_user:
+            existing_owner = await self._users.get_by_servicenow_sys_id(
+                servicenow_user.sys_id,
+            )
+            if (
+                (existing_owner is not None and existing_owner.id != user.id)
+                or (
+                    user.servicenow_sys_id is not None
+                    and user.servicenow_sys_id != servicenow_user.sys_id
+                )
+            ):
+                logger.warning("Automatic identity linking blocked for user %s.", user.id)
+                servicenow_user = None
+
+        if servicenow_user:
             logger.info(
                 "User %s exists in ServiceNow.",
                 user.email,
@@ -522,8 +537,8 @@ class AuthenticationService:
             )
 
         logger.info(
-            "User %s does not exist in ServiceNow.",
-            user.email,
+            "No eligible ServiceNow identity for platform user %s.",
+            user.id,
         )
 
         await self._db.commit()
@@ -535,19 +550,23 @@ class AuthenticationService:
     async def access_request(
         self,
         request: AccessRequestRequest,
+        *,
+        user_id: UUID,
     ) -> MessageResponse:
         """
         Submit a manual platform access request.
         """
 
         logger.info(
-            "Processing access request for email %s.",
-            request.email,
+            "Processing access request for authenticated user %s.",
+            user_id,
         )
 
-        user = await self._get_user_by_identifier(
-            request.email,
-        )
+        user = await self._get_user_by_id(user_id)
+
+        # Keep the existing body contract, but never use it to select a user.
+        if normalize_email(request.email) != normalize_email(user.email):
+            raise AccessRequestIdentityMismatchError()
 
         if not user.is_verified:
             raise UserNotVerifiedError()
@@ -782,7 +801,7 @@ class AuthenticationService:
         Ensure the user account is active.
         """
 
-        if not user.is_active:
+        if not user.is_active or user.deleted_at is not None:
             raise UserInactiveError(
                 "User account is inactive.",
             )

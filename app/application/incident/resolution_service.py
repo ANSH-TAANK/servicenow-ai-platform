@@ -10,7 +10,6 @@ Purpose:
 """
 
 import logging
-from html import escape
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -168,15 +167,15 @@ class IncidentResolutionService:
             subject=(f"Incident {request.incident_number} Resolved"),
             template="incident_resolution.html",
             context={
-                "full_name": escape(caller_name),
-                "incident_number": escape(request.incident_number),
-                "short_description": escape(request.short_description),
-                "assignment_group": escape(request.assignment_group),
-                "resolved_by": escape(request.resolved_by),
-                "resolution_code": escape(request.resolution_code),
-                "resolution_notes": escape(request.resolution_notes),
-                "priority": escape(request.priority),
-                "resolved_at": escape(request.resolved_at),
+                "full_name": caller_name,
+                "incident_number": request.incident_number,
+                "short_description": request.short_description,
+                "assignment_group": request.assignment_group,
+                "resolved_by": request.resolved_by,
+                "resolution_code": request.resolution_code,
+                "resolution_notes": request.resolution_notes,
+                "priority": request.priority,
+                "resolved_at": request.resolved_at,
             },
         )
 

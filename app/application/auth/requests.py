@@ -253,7 +253,7 @@ class AccessRequestRequest(RequestModel):
     """
 
     email: EmailStr = Field(
-        description="Verified email address of the platform user.",
+        description="Verified email address of the authenticated platform user.",
         examples=[
             "john.doe@example.com",
         ],
