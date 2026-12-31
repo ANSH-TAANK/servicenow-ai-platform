@@ -893,6 +893,24 @@ scoped REST integrations, source tracking and callback configuration.
 Cloning this repository does not automatically provision the companion
 ServiceNow application or configure a PDI.
 
+### ServiceNow application installation
+
+The companion ServiceNow application is available as a downloadable
+installation package through [GitHub Releases](https://github.com/ANSH-TAANK/servicenow-ai-platform/releases).
+
+The package includes:
+
+- ServiceNow Application Update Set
+- Global custom field configuration
+- Synthetic demo users and assignment groups
+- Sample approvals, incidents, and problem records
+- Installation and configuration documentation
+
+Download and extract the ZIP package, then follow
+`docs/INSTALLATION.md` to configure your ServiceNow instance.
+
+The installation package is currently available as a preview.
+
 ### 1. Clone and install
 
 ```powershell
