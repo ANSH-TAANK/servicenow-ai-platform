@@ -896,7 +896,9 @@ ServiceNow application or configure a PDI.
 ### ServiceNow application installation
 
 The companion ServiceNow application is available as a downloadable
-installation package through [GitHub Releases](https://github.com/ANSH-TAANK/servicenow-ai-platform/releases).
+installation package.
+
+[Download ServiceNow Installation Package](https://github.com/ANSH-TAANK/servicenow-ai-platform/releases/tag/servicenow-preview-2026-12-31)
 
 The package includes:
 
