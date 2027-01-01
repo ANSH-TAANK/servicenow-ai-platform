@@ -4,9 +4,13 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
 const port = Number(process.env.UI_PORT || 5177);
+const dockerMode = process.env.ITSM_DOCKER_MODE === '1';
 const backend = new URL(process.env.BACKEND_URL || 'http://127.0.0.1:8000');
 if (!Number.isInteger(port)||port<1024||port>65535) throw Error('UI_PORT must be 1024–65535');
-if (!['http:','https:'].includes(backend.protocol)||!['localhost','127.0.0.1','[::1]'].includes(backend.hostname)||backend.username||backend.password||backend.pathname!=='/'||backend.search||backend.hash) throw Error('BACKEND_URL must be a loopback origin, e.g. http://127.0.0.1:8000');
+const allowedBackend = dockerMode
+  ? backend.origin === 'http://backend:8000'
+  : ['http:','https:'].includes(backend.protocol) && ['localhost','127.0.0.1','[::1]'].includes(backend.hostname);
+if (!allowedBackend||backend.username||backend.password||backend.pathname!=='/'||backend.search||backend.hash) throw Error(dockerMode ? 'Docker mode requires BACKEND_URL=http://backend:8000' : 'BACKEND_URL must be a loopback origin, e.g. http://127.0.0.1:8000');
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'public');
 const allowedHosts=new Set(['127.0.0.1:'+port,'localhost:'+port]);
 const allowedOrigins=new Set([...allowedHosts].map(x=>'http://'+x));
@@ -48,4 +52,4 @@ const server=http.createServer(async(req,res)=>{
   return reply(res,404,{detail:'Not found'});
  }catch(e){if(!res.headersSent)reply(res,400,{detail:'Workspace request failed: '+e.message});else res.end()}
 });
-server.listen(port,'127.0.0.1',()=>console.log('\nServiceNow AI ITSM Platform\n  Open: http://127.0.0.1:'+port+'\n  API:  '+backend.origin+'\n  Stop: Ctrl+C\n'));
+server.listen(port,dockerMode?'0.0.0.0':'127.0.0.1',()=>console.log('\nServiceNow AI ITSM Platform\n  Open: http://127.0.0.1:'+port+'\n  API:  '+backend.origin+'\n  Stop: Ctrl+C\n'));

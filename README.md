@@ -1326,3 +1326,13 @@ Developed by **Ansh Taank**.
     <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiByeD0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGZpbGw9IiMwQTY2QzIiIGQ9Ik02IDloM3Y5SDZ6bTEuNS00YTEuNSAxLjUgMCAxIDAgMCAzIDEuNSAxLjUgMCAwIDAgMC0zek0xMSA5aDN2MS4zYy41LS45IDEuNS0xLjUgMi44LTEuNSAyIDAgMy4yIDEuMyAzLjIgMy43VjE4aC0zdi01YzAtMS4xLS41LTEuNy0xLjQtMS43LTEgMC0xLjYuNy0xLjYgMS43djVoLTN6Ii8%2BPC9zdmc%2B" height="30" alt="LinkedIn">
   </a>
 </p>
+
+## Docker Compose (optional)
+
+Run the frontend, FastAPI backend and PostgreSQL together in an isolated local environment.
+
+See the [Docker setup guide](docs/DOCKER.md) for configuration, startup, validation and cleanup instructions.
+
+The Docker database is separate from the existing local PostgreSQL database.
+
+---
