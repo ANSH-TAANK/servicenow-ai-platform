@@ -54,6 +54,16 @@
 
 ---
 
+## Explore the workflow
+
+[![Animated path from startup and access review to incident resolution and Problem closure](docs/n8n/map.svg)](docs/n8n/README.md)
+
+**[Interactive demo · download HTML](https://github.com/ANSH-TAANK/servicenow-ai-platform/raw/refs/heads/main/docs/n8n/index.html)** · [n8n workflow · download JSON](https://github.com/ANSH-TAANK/servicenow-ai-platform/raw/refs/heads/main/docs/n8n/ITSM-Canvas.json) · [Scenario guide](docs/n8n/README.md)
+
+Follow the mint path or open the downloaded HTML in a browser to zoom, step through the workflow and try eleven outcomes. The simulator uses sample data and never contacts a live instance.
+
+---
+
 ## ServiceNow AI ITSM workspace
 
 Report an incident, investigate recurring problems or request access from one local workspace. The UI builds its forms from the running FastAPI server’s OpenAPI schema.
