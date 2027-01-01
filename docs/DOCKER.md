@@ -85,7 +85,7 @@ Preserve Docker database credentials and JWT secrets.
 
 For host-based Ollama, use http://host.docker.internal:11434.
 
-Create a private .env.ngrok file:
+Copy ngrok.env.example to .env.ngrok if it does not already exist, then configure your actual credentials:
 
 ```dotenv
 NGROK_AUTHTOKEN=your_ngrok_authtoken

@@ -1333,6 +1333,17 @@ Developed by **Ansh Taank**.
 
 Run the frontend, FastAPI backend and PostgreSQL together in an isolated local environment. Optional ngrok integration enables live ServiceNow callbacks.
 
+**Environment configuration**
+
+| Setup | Required private files | Template / generator |
+|---|---|---|
+| Native local setup | `.env` | `.env.example` |
+| Docker smoke testing | `.env.docker` | `python scripts/init_docker_env.py` |
+| Docker with live callbacks | `.env.docker`, `.env.ngrok` | Docker generator and `ngrok.env.example` |
+
+Private environment files are excluded from Git. Only templates are committed.
+
+
 See the [Docker setup guide](docs/DOCKER.md) for configuration, startup, validation and cleanup instructions.
 
 The Docker database is separate from the existing local PostgreSQL database.
