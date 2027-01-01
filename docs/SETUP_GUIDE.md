@@ -109,7 +109,7 @@ cd servicenow-ai-platform
 python --version
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip check
 ```
 
@@ -117,7 +117,7 @@ If activation is blocked by PowerShell script execution policy, it is not
 necessary to alter that policy. Use the virtual environment executable directly:
 
 ```powershell
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\venv\Scripts\python.exe -m pip check
 ```
 
@@ -132,7 +132,7 @@ cd servicenow-ai-platform
 python3.11 --version
 python3.11 -m venv venv
 source venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip check
 ```
 
