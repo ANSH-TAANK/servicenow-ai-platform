@@ -61,7 +61,7 @@ Latest full regression run: **25 December 2026**, after removing 28 empty placeh
 | Pytest | 9.1.1 |
 | PostgreSQL migration (fresh and existing database upgrades) | b7e1c2d3f4a5 (head); Alembic check clean |
 | Dependency check after upgrades | No broken requirements found |
-| Requirements comparison | 12 targeted dependency version updates |
+| Requirements comparison | 78 runtime and 25 development-only pins; all 103 tested versions preserved |
 | Dependency audit | 0 known vulnerabilities reported by pip-audit for pinned requirements (1-2 Jan 2027); previously 97 reported entries |
 | Dependency upgrade regression (2 Jan 2027) | 1,619 tests and 147 subtests passed in 18.05 seconds; one existing deprecation warning |
 | Remaining warning | One Starlette/httpx TestClient deprecation warning |
