@@ -56,11 +56,17 @@
 
 ## Explore the workflow
 
-[![Animated path from startup and access review to incident resolution and Problem closure](docs/n8n/map.svg)](docs/n8n/README.md)
+[![Animated end-to-end workflow of the ServiceNow AI ITSM Platform](docs/n8n/map.svg)](https://ansh-taank.github.io/servicenow-ai-platform/n8n/)
 
-**[Interactive demo · download HTML](https://github.com/ANSH-TAANK/servicenow-ai-platform/raw/refs/heads/main/docs/n8n/index.html)** · [n8n workflow · download JSON](https://github.com/ANSH-TAANK/servicenow-ai-platform/raw/refs/heads/main/docs/n8n/ITSM-Canvas.json) · [Scenario guide](docs/n8n/README.md)
+**[▶ Launch Interactive Workflow](https://ansh-taank.github.io/servicenow-ai-platform/n8n/)** · [Download HTML](https://github.com/ANSH-TAANK/servicenow-ai-platform/raw/refs/heads/main/docs/n8n/index.html) · [Download n8n Workflow](https://github.com/ANSH-TAANK/servicenow-ai-platform/raw/refs/heads/main/docs/n8n/ITSM-Canvas.json) · [Scenario Guide](docs/n8n/README.md)
 
-Follow the mint path or open the downloaded HTML in a browser to zoom, step through the workflow and try eleven outcomes. The simulator uses sample data and never contacts a live instance.
+Explore the platform's end-to-end architecture through an interactive, n8n-style animated workflow featuring **51 visual nodes, 100 technical steps, and 11 simulation scenarios**.
+
+Trace authentication, access approvals, ServiceNow callbacks, AI provider fallback, Incident Management, Problem Management, root cause analysis, and email notifications. Select individual nodes to inspect their underlying modules, scripts, and responsibilities.
+
+The interactive demo supports playback controls, scenario selection, zoom, pan, and automatic node tracking.
+
+**No installation, credentials, or backend connection required.** The simulator uses sample data and never contacts a live ServiceNow instance.
 
 ---
 
