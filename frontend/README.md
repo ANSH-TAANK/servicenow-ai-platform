@@ -3,7 +3,20 @@ Independent local API workspace for Ansh Taank's ServiceNow AI ITSM Platform. No
 
 ## Run from the repository root
 
-Start the [FastAPI backend](../README.md#getting-started) first. Use Node.js 20 or newer in a second terminal. No npm install is required.
+Complete the [platform setup](../docs/SETUP_GUIDE.md) first. Use Node.js 20
+or newer. No npm install or frontend build is required.
+
+For the full live PDI workflow, use the
+[three-terminal startup guide](../docs/SETUP_GUIDE.md#daily-startup-in-three-terminals):
+
+- Terminal 1 runs FastAPI on port 8000.
+- Terminal 2 runs the authorized ngrok tunnel to port 8000 when incoming PDI
+  callbacks are needed. Configure callback URLs and restrict tunnel ingress
+  as described in the setup guide.
+- Terminal 3 runs the frontend command below. For local-only testing, the
+  frontend can be the second terminal.
+
+The frontend itself remains on localhost.
 
     node frontend/server.mjs
 
@@ -25,7 +38,7 @@ Requests are live. Signing in creates a real session. The operation runner asks 
 ## Coverage
 Navigation and forms depend on FastAPI's published OpenAPI operations. Counts describe endpoints and this tab's activity. Native PDI pages and undisclosed routes are outside this workspace. Use the documented OAuth password flow where available or supply a bearer token. Complex unions, custom serialization, cookies, streaming and binary payloads may require a separate client.
 
-Run `node --test frontend/test.mjs` for isolated checks. Browser flows and included previews use a mock API. Live instance compatibility has not been verified. Bundled font and icons have licenses alongside this file.
+Run `node --test frontend/test.mjs` for isolated checks. Automated browser checks and included previews use a mock API. Core authentication, session refresh, request history, OpenAPI discovery and selected protected requests were also exercised against the author’s development backend. Live callback form checks did not send callback requests. Installation and full end-to-end compatibility on a fresh instance remain unverified. Bundled font and icons have licenses alongside this file.
 
 ## Public domain and deployment
 This package is local development only. Owning a domain does not make the loopback API reachable safely from the internet. A public deployment needs a separate architecture review, HTTPS, authenticated backend access, secret handling, access control, and a review of callback exposure. Do not expose the supplied bridge publicly or forward its port.

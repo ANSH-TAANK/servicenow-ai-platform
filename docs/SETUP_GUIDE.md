@@ -45,7 +45,9 @@ its scoped integrations require their own ServiceNow configuration.
 
 ```mermaid
 flowchart LR
-    Dev["Developer / Swagger"] --> API["FastAPI<br/>local backend"]
+    Dev["Browser / Swagger"] --> API["FastAPI<br/>local backend"]
+    Dev --> UI["Local ITSM workspace<br/>port 5177"]
+    UI --> API
     API --> DB[("PostgreSQL<br/>platform state")]
     API --> SN["ServiceNow PDI<br/>ITSM records"]
     API --> Local["Ollama<br/>local inference"]
@@ -56,7 +58,7 @@ flowchart LR
     classDef core fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
     classDef store fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     classDef ext fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px
-    class API,Dev core
+    class API,Dev,UI core
     class DB,SN store
     class Local,Cloud,Mail,Tunnel ext
 ```
@@ -64,6 +66,7 @@ flowchart LR
 | Requirement | Purpose | Needed for |
 | --- | --- | --- |
 | Python 3.11 | Runtime | Backend |
+| Node.js 20 or newer | Local workspace server | Browser-based ITSM workspace |
 | Git | Source checkout | Installation |
 | PostgreSQL | Platform users, approvals, candidates and event checkpoints | Persistence |
 | ServiceNow PDI or authorized development instance | Native incidents, problems, identity, assignments and notifications | Live integration |
@@ -425,6 +428,51 @@ network configuration has been explicitly planned.
 | Swagger UI | http://127.0.0.1:8000/docs |
 | ReDoc | http://127.0.0.1:8000/redoc |
 | OpenAPI | http://127.0.0.1:8000/openapi.json |
+| ITSM workspace | http://127.0.0.1:5177 (after starting the frontend) |
+
+### Daily startup in three terminals
+
+Complete the installation, environment configuration, database migrations
+and ServiceNow setup above once before starting the services. Keep PostgreSQL
+running and start Ollama separately if your configured AI features use it.
+
+From the repository root on Windows, open Terminal 1 for FastAPI:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+For ordinary local development without inbound callbacks, `--reload` can be
+used instead.
+
+Open Terminal 2 for the authorized development tunnel. Install and authenticate
+ngrok first and apply the callback-only ingress restrictions described in the
+[ngrok section](#ngrok-for-local-servicenow-callbacks):
+
+```powershell
+ngrok http 8000
+```
+
+Use the current HTTPS forwarding URL in the PDI's callback configuration.
+Skip this terminal for local-only API tests that do not require inbound callbacks.
+
+Open Terminal 3 for the frontend:
+
+```powershell
+node --version
+node frontend/server.mjs
+```
+
+Node.js 20 or newer is required. No npm install or frontend build is needed.
+Keep the processes in separate terminals. The frontend connects to the API on
+port 8000 and is served locally on port 5177. Open
+[http://127.0.0.1:5177](http://127.0.0.1:5177), go to **Tools → Settings**, reload
+OpenAPI if needed and run a health check. Use the [frontend guide](../frontend/README.md)
+for login, token handling, request history and test commands.
+
+When finishing, close the tunnel first, then stop the frontend and backend
+with Ctrl+C in their respective terminals. Do not tunnel port 5177.
 
 ### ngrok for local ServiceNow callbacks
 
@@ -491,7 +539,7 @@ ngrok http 8000
 Use the HTTPS forwarding URL printed by the agent. The actual hostname is
 account/configuration-specific; an example placeholder is
 `https://your-ngrok-host.example`. Do not copy a placeholder hostname into
-the PDI. Keep both terminals running; if FastAPI uses a different port,
+the PDI. Keep the backend and tunnel running; if FastAPI uses a different port,
 change the tunnel's local port to match.
 
 #### 3. Configure the PDI callback targets
@@ -578,6 +626,8 @@ See [Workflows](WORKFLOWS.md) and [API Reference](API_REFERENCE.md) for the actu
 | Symptom | First checks |
 | --- | --- |
 | Could not import application | Correct repository directory, virtual environment, pinned install and Python version |
+| Frontend does not start | Node.js 20 or newer, repository root, and whether port 5177 is already occupied |
+| Frontend reports API offline | FastAPI running on port 8000, OpenAPI enabled, correct BACKEND_URL if overridden; reload OpenAPI in Settings |
 | Database connection refused | PostgreSQL running, host/port, credentials and database existence |
 | Missing database relation | Alembic target database and head revision |
 | Gemini provider initialization or request error | Key validity, model availability, quotas and allowed processing policy; examine fallback logs |
@@ -607,6 +657,7 @@ production credentials.
 - [ ] Companion ServiceNow integration and callback permissions configured.
 - [ ] For live local PDI tests, the authorized HTTPS tunnel is active, the callback URLs and webhook authentication match, and ingress is appropriately restricted.
 - [ ] Application started and local API documentation accessible.
+- [ ] If using the frontend, Node.js available, workspace running and OpenAPI/health check successful.
 - [ ] Live development workflows verified only against authorized records.
 
 Continue to the architecture chapter to understand how these components

@@ -60,7 +60,7 @@ Report an incident, investigate recurring problems or request access from one lo
 
 [![Local workspace with the service catalog and incident reporting actions](frontend/preview/home.png)](frontend/README.md)
 
-**Try it locally.** Start the backend using [Getting started](#getting-started). With Node.js 20 or newer, open a second terminal in the repository root and run the following command.
+**Try it locally.** Complete [Getting started](#getting-started) first. With Node.js 20 or newer, start the frontend in a separate terminal in the repository root. See [Run the complete workspace](#7-run-the-complete-workspace) for the three-terminal workflow.
 
 ```sh
 node frontend/server.mjs
@@ -897,6 +897,7 @@ and an approved candidate.
 | Requirement | Purpose |
 | :--- | :--- |
 | Python 3.11 | Backend runtime |
+| Node.js 20 or newer | Local ITSM frontend; no npm packages required |
 | Git | Repository management |
 | PostgreSQL | Application persistence |
 | Authorized ServiceNow instance | ITSM integration |
@@ -1084,6 +1085,31 @@ update the callback targets; keep both processes running for the live test.
 See [Setup Guide — ngrok for local ServiceNow callbacks](docs/SETUP_GUIDE.md#ngrok-for-local-servicenow-callbacks)
 for configuration, validation, and troubleshooting. ngrok is a separate
 development utility, not a Python package in `requirements.txt`.
+
+### 7. Run the complete workspace
+
+After the one-time setup above, open three terminals in the repository root.
+Ensure PostgreSQL is running and any configured local AI models are available.
+
+| Terminal | Process | Command |
+| --- | --- | --- |
+| 1 | FastAPI backend (virtual environment active) | `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` |
+| 2 | ngrok (only for live PDI callbacks) | `ngrok http 8000` |
+| 3 | Local ITSM workspace | `node frontend/server.mjs` |
+
+Open [the ITSM workspace](http://127.0.0.1:5177) in the browser.
+For local testing without inbound PDI callbacks, leave Terminal 2 stopped.
+For callback testing, complete Step 6, including the tunnel's ingress
+restrictions and current HTTPS callback URLs. Keep the frontend local.
+
+Verify the API connection using **Tools → System health**, then sign in or
+register with an authorized development account. The frontend loads available
+operations from OpenAPI; permissions and workflow prerequisites remain enforced
+by the backend.
+
+Stop each process with Ctrl+C when finished, closing the tunnel first.
+For frontend-only troubleshooting and tests, see the
+[workspace guide](frontend/README.md).
 
 <a href="docs/SETUP_GUIDE.md"><img src="https://img.shields.io/badge/Complete%20Setup%20Guide-2563EB?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik02IDNoMTJ2MThINnogTTkgN2g2IE05IDExaDYgTTkgMTVoNCIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="28" alt="Complete Setup Guide"></a>
 
