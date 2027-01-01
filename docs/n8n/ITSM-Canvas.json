@@ -1,0 +1,3772 @@
+{
+  "id": "ItsmCanvasDemo03",
+  "name": "ServiceNow AI ITSM · Workflow simulation",
+  "nodes": [
+    {
+      "id": "5e00a6f7-1cc1-56ac-9101-3e62771c119e",
+      "name": "Start demo",
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Workspace & transport · n8n Manual Trigger — Trigger a sample execution. No network, credentials, email deliveries or writes to the PDI."
+    },
+    {
+      "id": "cfac105c-ab02-5d69-91e4-ac9e1fa4f40f",
+      "name": "Scenario",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ad11a600-1b10-5aab-b6ce-c4cdd2aa98c0",
+              "name": "scenario",
+              "type": "string",
+              "value": "success"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        0
+      ],
+      "notes": "Workspace & transport · Edit Fields — Choose a scenario. The n8n workflow uses the same branches as this viewer."
+    },
+    {
+      "id": "e0515e60-3b72-5a94-b3de-6f7af0d995da",
+      "name": "VS Code",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "42e3981f-b1a9-5581-8bbf-0c4096ecc32c",
+              "name": "setup",
+              "type": "string",
+              "value": "local"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        0
+      ],
+      "notes": "Workspace & transport · Repository root — Configure local secrets privately. Apply migrations before launching the three processes."
+    },
+    {
+      "id": "71f40b42-1386-5835-9ee8-a011eb4a24b9",
+      "name": "Migrate",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "74053114-381e-5238-a91a-265ff63f7934",
+              "name": "schema",
+              "type": "string",
+              "value": "ready"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        0
+      ],
+      "notes": "PostgreSQL · Alembic · PostgreSQL — python -m alembic upgrade head prepares the database schema."
+    },
+    {
+      "id": "2a93b658-a579-50c0-afc6-5fced2a3aeb8",
+      "name": "FastAPI",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6e24b53-aba3-5cf1-ad95-780fb286242b",
+              "name": "backend",
+              "type": "string",
+              "value": "ready"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        0
+      ],
+      "notes": "FastAPI · app/main.py — Terminal 1 starts python -m uvicorn app.main:app on 127.0.0.1:8000."
+    },
+    {
+      "id": "53216de6-cdaf-5bbe-9dbf-e2c40e89e267",
+      "name": "ngrok",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0a933fba-00e2-56ab-8c2c-1e3869cd91b1",
+              "name": "transport",
+              "type": "string",
+              "value": "https"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        0
+      ],
+      "notes": "Workspace & transport · HTTPS callback transport — Terminal 2 runs ngrok http 8000. Restrict ingress to the intended callbacks and configure the outbound URL in the PDI."
+    },
+    {
+      "id": "f3d429ed-5945-5eaf-bb91-eee00a554bfd",
+      "name": "Workspace",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c5276eb-c110-5023-a41f-943c93ff31e4",
+              "name": "workspace",
+              "type": "string",
+              "value": "ready"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        0
+      ],
+      "notes": "Workspace & transport · frontend/server.mjs — Terminal 3 runs node frontend/server.mjs. Open 127.0.0.1:5177. The bridge reads /openapi.json to build the API forms."
+    },
+    {
+      "id": "c0aa2827-c170-56b4-86e3-011472f832e4",
+      "name": "Register",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "747e100c-9c97-52fa-a1fd-c4070977c316",
+              "name": "user",
+              "type": "string",
+              "value": "registered"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        0
+      ],
+      "notes": "FastAPI · api/v1/endpoints/auth.py — Validate the registration request, apply abuse controls and hash the password in the authentication service."
+    },
+    {
+      "id": "501958c7-7b8a-5a7c-864f-34beb064e170",
+      "name": "Account",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b777230-6d34-506a-b08a-303fb40d8a27",
+              "name": "verified",
+              "type": "string",
+              "value": "no"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        0
+      ],
+      "notes": "PostgreSQL · PostgreSQL · users — Store the account and verification state. This simulation never generates or retains a password."
+    },
+    {
+      "id": "2c183914-219f-55b6-8ba1-356028d54bc3",
+      "name": "Verify email",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7bbafa15-095c-5b0a-9ed8-dfae632b1b6d",
+              "name": "email",
+              "type": "string",
+              "value": "verification"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        0
+      ],
+      "notes": "Email · Resend · verification.html — EmailTemplateRenderer combines the verification message and base template. Resend carries the one-time code."
+    },
+    {
+      "id": "cc7bb243-184e-5348-b1b2-3f0e78c3046d",
+      "name": "Check OTP",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8120ec1-1c03-50ab-b597-2a61c69086c5",
+              "name": "verified",
+              "type": "string",
+              "value": "yes"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        420
+      ],
+      "notes": "FastAPI · application/auth/service.py — Verify the submitted code. A verified email alone does not confer ServiceNow access."
+    },
+    {
+      "id": "bc00c5d5-7c74-5898-9ecd-a04f4d7a0055",
+      "name": "User lookup",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0db48aec-5bff-5cc0-a4f6-f61229de825a",
+              "name": "identity",
+              "type": "string",
+              "value": "unmapped"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        420
+      ],
+      "notes": "ServiceNow · sys_user — A unique eligible existing identity can be linked automatically. This tour follows a verified requester with no eligible match."
+    },
+    {
+      "id": "b72de489-23f3-55ea-9bdf-671c6ff5056e",
+      "name": "Sign in",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "89a3def5-387a-54bf-9eb8-0bf7ddd55d68",
+              "name": "session",
+              "type": "string",
+              "value": "active"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        420
+      ],
+      "notes": "FastAPI · POST /api/v1/auth/token — Issue the token pair for an authenticated session. Protected requests attach the access token. Refresh rotates the refresh token."
+    },
+    {
+      "id": "555e3476-ea85-5dab-9f54-73ba22d3d348",
+      "name": "Request access",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a868aac-e76f-5cb0-802c-f681284f526a",
+              "name": "justification",
+              "type": "string",
+              "value": "Report IT issues"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        420
+      ],
+      "notes": "Workspace & transport · Workspace · Access — Provide a business justification for incident access. The requester can submit only for their own account."
+    },
+    {
+      "id": "e4a436ed-a5ab-53a6-a3e9-72cc20d8d6d4",
+      "name": "Create request",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b8b85175-e5f9-54c4-932a-7332a380fd20",
+              "name": "sync",
+              "type": "string",
+              "value": "requested"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        420
+      ],
+      "notes": "FastAPI · ApprovalIntegrationService — create_manual_approval coordinates the local pending record and the remote ServiceNow request."
+    },
+    {
+      "id": "b2c78eec-27f9-590c-887f-6f603f706893",
+      "name": "Save pending",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ecb41bb8-2aef-59d0-a334-e496b767e784",
+              "name": "access",
+              "type": "string",
+              "value": "pending"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        420
+      ],
+      "notes": "PostgreSQL · UserApprovalRepository — Create the manual approval in PostgreSQL before synchronizing it with ServiceNow."
+    },
+    {
+      "id": "48ff4e63-7b80-5551-8996-cf900610e54f",
+      "name": "Sync request",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ba292202-2cfd-5869-9467-1a6f23cb4ed1",
+              "name": "sync",
+              "type": "string",
+              "value": "submitted"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        420
+      ],
+      "notes": "FastAPI · ServiceNowApprovalService.create_request — Send the approval details to the companion app. A failed sync needs recovery instead of an untracked second request."
+    },
+    {
+      "id": "702f6dbb-96e4-58f2-98f1-d8bca80d4569",
+      "name": "Insert request",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f5cc94b-80cd-52ff-9e9c-e1abd3e6004d",
+              "name": "request_no",
+              "type": "string",
+              "value": "DEMO-001"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        420
+      ],
+      "notes": "ServiceNow · Approval request table — The new record gets a ServiceNow request number. This is a different identifier from the platform user ID."
+    },
+    {
+      "id": "b692f612-0181-53cf-88a2-83202a4a7ba2",
+      "name": "Queue event",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "569a51d5-812c-58d2-bac2-84d555a0872b",
+              "name": "event",
+              "type": "string",
+              "value": "approval_created"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        420
+      ],
+      "notes": "ServiceNow · BR · Approval Request Events — After insert, queue approval_created and process creation analytics. Approval Created Handler logs the event. On updates this rule queues approval_changed and updates lifecycle metrics."
+    },
+    {
+      "id": "0eddfa03-17d0-5f33-92ba-84b7667394c9",
+      "name": "Save reference",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18abfd41-a645-5d47-a627-3e3036c1bb7d",
+              "name": "sync",
+              "type": "string",
+              "value": "linked"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        420
+      ],
+      "notes": "PostgreSQL · ApprovalService.update_servicenow_reference — Associate the returned ServiceNow reference with the local approval. The callback later checks both IDs."
+    },
+    {
+      "id": "074e3774-d0c6-5c27-b07c-9f0fdd323be3",
+      "name": "Load queue",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "85d1c230-2f10-513b-9d40-30b79d81f373",
+              "name": "dashboard",
+              "type": "string",
+              "value": "loaded"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        840
+      ],
+      "notes": "ServiceNow · Dashboard API · GET /data — Get Dashboard Data delegates to the DashboardDataService Script Include to supply the Identity Management Dashboard."
+    },
+    {
+      "id": "c9d53a33-e9d5-5cea-b51f-9ad9ea05cdba",
+      "name": "Review request",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93195933-bf95-5ebe-83d5-511682b7c816",
+              "name": "decision",
+              "type": "string",
+              "value": "selected"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        840
+      ],
+      "notes": "Workspace & transport · Identity Management Dashboard — The authorized reviewer examines the business reason and chooses approve or reject. The dashboard requires a reason for a rejection."
+    },
+    {
+      "id": "220de25d-60df-5003-8aca-2b197131bd64",
+      "name": "POST /approval",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "509e39ce-10a1-556f-90b0-ca9b9cb9d5c1",
+              "name": "record",
+              "type": "string",
+              "value": "found"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        840
+      ],
+      "notes": "ServiceNow · Dashboard API · Update Approval — Validate sysId and action. Reject a missing reason for reject. Use GlideRecordSecure to fetch the request under access controls."
+    },
+    {
+      "id": "8b7410ef-b22d-5d4d-8b56-a76ba057e727",
+      "name": "Pending only",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa54ec81-c192-570b-ba83-26f53b342abe",
+              "name": "transition",
+              "type": "string",
+              "value": "pending to decision"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        840
+      ],
+      "notes": "ServiceNow · GlideRecordSecure.update — The resource refuses a non-pending request with 409. An accepted decision changes the approval field and triggers server-side rules."
+    },
+    {
+      "id": "4deae25c-2687-5362-9593-091c724e470e",
+      "name": "Approve?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "538c8145-59c0-593a-b67c-e1176ffa390b",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "denied",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1080,
+        840
+      ],
+      "notes": "ServiceNow · BR · Process Approval Request — This after-update rule requires a change from pending. It calls ApprovalManager.approve or .reject. AnalyticsStateService also records the decision."
+    },
+    {
+      "id": "b07f2fba-cdaa-5539-a261-984ae7978eb2",
+      "name": "Validate user",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc802efa-101f-52ec-bc45-129287b160cd",
+              "name": "decision",
+              "type": "string",
+              "value": "approved"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        840
+      ],
+      "notes": "ServiceNow · ApprovalManager.approve — ValidationService.validateApproval checks the record and provisioning state before an approved request can proceed."
+    },
+    {
+      "id": "975976f8-5bcc-5b4b-9d7f-870eec4037e6",
+      "name": "Map fields",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "df16324a-92f0-541a-96c4-47d2ade14e7d",
+              "name": "provisioning",
+              "type": "string",
+              "value": "checked"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        840
+      ],
+      "notes": "ServiceNow · UserProvisioningService.mapApprovalToUser — Map the request fields into a user object. createUser checks for an existing user before inserting a new sys_user."
+    },
+    {
+      "id": "17a9ee15-a4fe-5264-9183-841593d361cd",
+      "name": "Resolve user",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ef5ffa02-8ba4-52fe-89bb-daf24a39723d",
+              "name": "caller",
+              "type": "string",
+              "value": "demo-user"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        840
+      ],
+      "notes": "ServiceNow · UserProvisioningService.createUser — Reuse a matched identity or insert a new user. A successful result supplies the ServiceNow sys_id."
+    },
+    {
+      "id": "b7c20e6d-741b-56c0-b616-30d15002e701",
+      "name": "Mark approved",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f9d68373-21ea-51a5-a73d-98c453b4d369",
+              "name": "access_record",
+              "type": "string",
+              "value": "approved"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        840
+      ],
+      "notes": "ServiceNow · ApprovalRequestService.markApproved — Populate approval and provisioning fields. ApprovalManager directly invokes the approval callback and saves the result afterward."
+    },
+    {
+      "id": "b7c49ed0-356b-55ae-8490-8a1067fdf776",
+      "name": "Approval send",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2023e8c7-39ea-543a-9e0b-c68c5694f140",
+              "name": "action",
+              "type": "string",
+              "value": "approved"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        840
+      ],
+      "notes": "ServiceNow · CallbackService.sendApprovalCallback — Build the approved payload using fastapi_user_id, approval_request_number, action and servicenow_user_sys_id."
+    },
+    {
+      "id": "daddbbac-9fd5-53ad-abf0-8e0996caf467",
+      "name": "Record rejection",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4c6605c9-ce20-5187-9f18-265f9b257571",
+              "name": "action",
+              "type": "string",
+              "value": "rejected"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        1260
+      ],
+      "notes": "ServiceNow · ApprovalManager.reject — ValidationService.validateRejection checks the decision. ApprovalRequestService.markRejected records the reason. No user is provisioned."
+    },
+    {
+      "id": "29f689c6-f767-5344-9ba3-cafa8070095d",
+      "name": "Async rule",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ec420ffa-d81f-5c7a-9eb1-0490796dbe47",
+              "name": "callback",
+              "type": "string",
+              "value": "pending"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        1260
+      ],
+      "notes": "ServiceNow · BR · Process Approval Callback — This asynchronous business rule exits unless the approval is rejected AND callback status is pending. It is not the approved path."
+    },
+    {
+      "id": "a15544b0-5c39-5cb6-bc36-23c167ca0789",
+      "name": "Claim callback",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "79a045ec-db65-5be8-b7c4-1c49637f54ad",
+              "name": "callback",
+              "type": "string",
+              "value": "processing"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        1260
+      ],
+      "notes": "ServiceNow · ApprovalRequestService.markCallbackProcessing — Set processing and update with workflow disabled. This avoids recursively firing the same workflow for the status change."
+    },
+    {
+      "id": "731bc80c-f8cb-5f3f-bf36-91441fda2b52",
+      "name": "Rejection send",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1ace29bc-ed9e-5a37-a8f9-c07534c829bc",
+              "name": "reason",
+              "type": "string",
+              "value": "Demo denial"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        1260
+      ],
+      "notes": "ServiceNow · CallbackService.sendRejectionCallback — Build the rejected payload with the request reference, platform user ID and reason. No ServiceNow user ID is required for rejection."
+    },
+    {
+      "id": "205094f5-4409-5159-819f-2cf0ea3b54cd",
+      "name": "REST Message",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7f58c2b4-d30a-522d-94ad-a8bc3789c442",
+              "name": "outbound",
+              "type": "string",
+              "value": "sent"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        1260
+      ],
+      "notes": "ServiceNow · FastAPI Callback · sn_ws.RESTMessageV2 — CallbackService serializes the payload and executes the outbound REST message with the configured integration header. The endpoint receives approved or rejected, not the UI verbs approve or reject."
+    },
+    {
+      "id": "ea2981b4-5a76-5338-83bd-ba62f598dccf",
+      "name": "HTTPS tunnel",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b30a06d3-c342-5ef9-ab48-bd74985c6b4f",
+              "name": "channel",
+              "type": "string",
+              "value": "HTTPS"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        1260
+      ],
+      "notes": "Workspace & transport · ngrok → FastAPI — The developer instance reaches the backend through the configured public HTTPS route. The browser is not the callback sender."
+    },
+    {
+      "id": "10519e7a-ef51-5482-bb35-8dfad32242dc",
+      "name": "Verify hook?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "48b39345-d179-5661-bef9-f8b7680ed2c5",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "bad-key",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1620,
+        1260
+      ],
+      "notes": "FastAPI · api/dependencies/webhook_auth.py — POST /api/v1/servicenow/callback uses verify_webhook and X-API-Key. The dashboard session and employee Bearer token do not authorize this webhook."
+    },
+    {
+      "id": "7b2770e4-eda7-59ec-b2d7-728dc32d9050",
+      "name": "Parse decision",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c354fd83-2de5-5191-93ac-f39dd496b2e6",
+              "name": "authenticated",
+              "type": "string",
+              "value": "yes"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        1260
+      ],
+      "notes": "FastAPI · api/v1/endpoints/approval.py — ApprovalCallbackRequest validates the body. The endpoint delegates to ApprovalService.process_callback."
+    },
+    {
+      "id": "50447e01-0a6a-58b5-b6e4-b9dfacea4db5",
+      "name": "Lock approval",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2cd370a7-4117-5699-90ae-daff12d84df8",
+              "name": "row",
+              "type": "string",
+              "value": "locked"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        1260
+      ],
+      "notes": "PostgreSQL · repositories/user_approval.py — Look up and lock the target by platform user ID plus ServiceNow request number. A processed record must not trigger another decision email."
+    },
+    {
+      "id": "d687f035-ee01-598f-9948-8518d34f96c9",
+      "name": "Still pending?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "13ace657-e51a-5619-8a47-740acce47801",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "replay",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2430,
+        1260
+      ],
+      "notes": "FastAPI · ApprovalService._validate_callback — Accept only a valid pending request. A replay must stop before a new commit or notification."
+    },
+    {
+      "id": "3cf8989a-abd8-5003-8473-62293037ce03",
+      "name": "Grant access?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c73b7e67-232f-55e3-82a0-c3b17d603511",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "denied",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        1680
+      ],
+      "notes": "FastAPI · application/approval/service.py — Choose the approved or rejected handler. Approval requires the provisioned ServiceNow user reference."
+    },
+    {
+      "id": "d7bcf100-ff56-5eec-a91a-f2d2899994ed",
+      "name": "Link identity",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05e99d72-1c57-5adc-ad8c-226252d47763",
+              "name": "access",
+              "type": "string",
+              "value": "granted"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        1680
+      ],
+      "notes": "PostgreSQL · _process_approved_callback — Update the user mapping and the approved record in the same transaction."
+    },
+    {
+      "id": "a0851dd7-9888-5e00-89de-ef47eae19ad4",
+      "name": "Save rejection",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ec31f269-be97-54f6-9532-4290533c87f2",
+              "name": "access",
+              "type": "string",
+              "value": "denied"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        1680
+      ],
+      "notes": "PostgreSQL · _process_rejected_callback — Persist the negative decision and reason without granting access."
+    },
+    {
+      "id": "a22b8a28-3655-55cd-b9b1-16879728a6f3",
+      "name": "Commit",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "617cde7a-2aa0-520b-b209-1869310f54d1",
+              "name": "transaction",
+              "type": "string",
+              "value": "committed"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        1680
+      ],
+      "notes": "PostgreSQL · AsyncSession.commit — Commit the decision first. A database failure rolls back the transaction and prevents the notification attempt."
+    },
+    {
+      "id": "7b21300d-7c8d-5f24-92fc-4be35a625448",
+      "name": "Load recipient",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "745c1d63-5251-5919-9e90-53680fdcdf5b",
+              "name": "recipient",
+              "type": "string",
+              "value": "persisted user"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        1680
+      ],
+      "notes": "FastAPI · ApprovalService._send_decision_email — Retrieve the persisted recipient after commit. Choose the template from the accepted action, not a client-supplied recipient."
+    },
+    {
+      "id": "e670e931-dfc7-51f8-b738-c36a0b9c6bfc",
+      "name": "Which email?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "28f5162d-f5ae-5573-9587-e7f961825d36",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "denied",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1350,
+        1680
+      ],
+      "notes": "Email · Resend · infrastructure/email/renderer.py — Render the appropriate transactional template inside base.html. No user records or addresses are embedded here."
+    },
+    {
+      "id": "3c6ae883-23d4-5e56-b072-458b22a205d4",
+      "name": "Access granted",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5e531384-782f-5895-bd4e-152f63845170",
+              "name": "template",
+              "type": "string",
+              "value": "access_approved.html"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        1680
+      ],
+      "notes": "Email · Resend · access_approved.html — Render the approved notification including the request number."
+    },
+    {
+      "id": "7828d2a5-6529-5179-ab15-515c25ceeaff",
+      "name": "Access denied",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "622dd96e-66b5-5f47-a950-ca1a1f58a493",
+              "name": "template",
+              "type": "string",
+              "value": "access_rejected.html"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        1680
+      ],
+      "notes": "Email · Resend · access_rejected.html — Render the rejection notification with a reason where supplied."
+    },
+    {
+      "id": "bd6aa5ec-7809-58c9-a1b9-eeab02cc3599",
+      "name": "Accepted?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3b965bb8-4581-5df8-a389-68172b0f2f79",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "mail-failed",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        1680
+      ],
+      "notes": "Email · Resend · EmailService.send_email · Resend — The Resend provider returns a send result. Provider acceptance does not prove inbox delivery."
+    },
+    {
+      "id": "883cbab3-b1cb-556f-bdd1-b9f5d1d15ca0",
+      "name": "Accepted",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27ac6585-b1d4-560b-96ee-3b93449f74a0",
+              "name": "decision_email",
+              "type": "string",
+              "value": "accepted"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        1680
+      ],
+      "notes": "Email · Resend · providers/resend.py — Record the successful send attempt. This example does not contact Resend."
+    },
+    {
+      "id": "91397f2c-4b30-5571-b24f-4b42933b1e07",
+      "name": "Log mail error",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eaabfb40-6a38-5220-9e1a-92d1e08ec40d",
+              "name": "decision_email",
+              "type": "string",
+              "value": "failed"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        2100
+      ],
+      "notes": "FastAPI · ApprovalService._send_decision_email — The decision remains committed even if notification fails. An email failure is not a reason to replay the approval."
+    },
+    {
+      "id": "808d2529-9ed1-5943-a298-276ca1f3eee0",
+      "name": "Return 2xx",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "abbcacf2-7673-57d7-85ca-526481c8f699",
+              "name": "http",
+              "type": "string",
+              "value": "2xx"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        2100
+      ],
+      "notes": "FastAPI · Approval callback response — An accepted callback returns success independently of the post-commit notification outcome."
+    },
+    {
+      "id": "4182e7b2-3432-5b9d-a538-a4449b980802",
+      "name": "Record result",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "30e090d3-e962-5805-a5a2-6e942023abe3",
+              "name": "callback",
+              "type": "string",
+              "value": "success"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        2100
+      ],
+      "notes": "ServiceNow · ApprovalRequestService.markCallbackSuccess — CallbackService checks HTTP status. ApprovalManager saves the approved record. On rejection the async rule saves the callback result."
+    },
+    {
+      "id": "fa5ec486-9b2d-5274-b2d3-5ccdddf86f59",
+      "name": "GET /summary",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a6f63e25-cd19-5f92-aafc-94b997d4f9e0",
+              "name": "analytics",
+              "type": "string",
+              "value": "viewed"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        2100
+      ],
+      "notes": "ServiceNow · Analytics API · GlideAggregate — A separate dashboard read summarizes approval and provisioning state. AnalyticsStateService maintains lifecycle data. This read does not authorize access."
+    },
+    {
+      "id": "f0501450-c135-57f4-835f-d89d61c0c71b",
+      "name": "Authorized?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a49ee5b7-c48b-5cb2-8ae1-e3f07715d455",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "denied",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1080,
+        2100
+      ],
+      "notes": "FastAPI · api/dependencies/incident.py — Only the approved and linked user can enter the protected incident workflow. A rejected request ends here."
+    },
+    {
+      "id": "6616056b-41e9-53cc-bcb4-90cb3436d24f",
+      "name": "Report VPN",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a3701f57-1e0b-5ab4-a96c-4e151b1dc701",
+              "name": "issue",
+              "type": "string",
+              "value": "VPN timeout"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        2100
+      ],
+      "notes": "Workspace & transport · POST /api/v1/incidents — Example INC0010081 starts with a laptop unable to connect to the corporate VPN. The request contains a natural-language issue."
+    },
+    {
+      "id": "30c722e8-d896-54b7-bf1d-357c82bf9e8f",
+      "name": "Check caller",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "015989eb-ea4c-5a2e-8c27-79599f25e68a",
+              "name": "authorized",
+              "type": "string",
+              "value": "yes"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        2100
+      ],
+      "notes": "FastAPI · application/incident/service.py — Verify eligibility and derive the ServiceNow caller from the mapped identity rather than trusting a supplied caller ID."
+    },
+    {
+      "id": "2ac81fbc-68de-5cf9-8e9b-0409da1767d7",
+      "name": "Gemini ready?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5bfee778-cf7f-5391-afd8-ed37283c0f67",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "fallback",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "2f80c38d-3877-5704-b3dd-d0ae4d2c9fc0",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "rules",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1890,
+        2100
+      ],
+      "notes": "AI & RCA · AI orchestration — Attempt the primary provider. If unavailable, try Ollama. The demo chooses a branch using the scenario field."
+    },
+    {
+      "id": "75773838-f1ed-5012-b2a8-6aa0558920ff",
+      "name": "Gemini",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5dd45e64-8c62-56ed-985d-186e308e4345",
+              "name": "provider",
+              "type": "string",
+              "value": "Gemini"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        2100
+      ],
+      "notes": "AI & RCA · Primary model — Predict category, subcategory, severity and routing hints for validation."
+    },
+    {
+      "id": "1b224552-ba5c-51c5-b62f-1565ea6a5cca",
+      "name": "Ollama ready?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dec6fcbd-1bea-5137-8041-374807952c11",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "rules",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2430,
+        2100
+      ],
+      "notes": "AI & RCA · Local AI provider — If the local provider is unavailable too, fall back to deterministic rules."
+    },
+    {
+      "id": "92060d92-c7ad-513d-8e0b-0c462930d1f3",
+      "name": "Ollama",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4807f5a8-f093-5070-8050-446a8bc888f6",
+              "name": "provider",
+              "type": "string",
+              "value": "Ollama"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        2520
+      ],
+      "notes": "AI & RCA · Secondary model — Generate a structured prediction locally using the same output contract."
+    },
+    {
+      "id": "b31566ab-f472-5802-b6b4-4324077a0de1",
+      "name": "Rules",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c667ce21-9e5b-564c-a16a-cb87c888b725",
+              "name": "provider",
+              "type": "string",
+              "value": "Rules"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        2520
+      ],
+      "notes": "AI & RCA · Deterministic fallback — Apply rule-based classification when neither model is available."
+    },
+    {
+      "id": "50b4150e-b41a-50fa-9052-747e1260a288",
+      "name": "Validate fields",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b4e245c2-ea22-55db-aad8-cd53ca0cab94",
+              "name": "category",
+              "type": "string",
+              "value": "network"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        2520
+      ],
+      "notes": "FastAPI · application/incident/mappers/servicenow.py — Check network and VPN fields. Validate impact and urgency before creating the incident."
+    },
+    {
+      "id": "6c0a750f-70cd-5a50-ad8c-a7380d230452",
+      "name": "POST /resolve",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "081c1e1e-550a-5efa-9ffa-e30fa32e3426",
+              "name": "group",
+              "type": "string",
+              "value": "Network Support"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        2520
+      ],
+      "notes": "ServiceNow · Incident Assignment Routing — The Resolve Incident Assignment scripted resource invokes IncidentAssignmentResolver.resolve to determine assignment references."
+    },
+    {
+      "id": "ef34fe8c-3029-56f2-986c-b2efedc1b0dc",
+      "name": "Check member",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9c301db-f507-5d61-bea7-5d5e2d6d9114",
+              "name": "assignment",
+              "type": "string",
+              "value": "verified"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        2520
+      ],
+      "notes": "FastAPI · infrastructure/servicenow/assignment_service.py — Validate the group and direct assignment only when a unique active member is eligible."
+    },
+    {
+      "id": "80bb1d42-75df-5a8e-b90f-5176682ba45c",
+      "name": "INC0010081",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "491a6f63-f249-5aca-916f-e85d1a04716a",
+              "name": "incident",
+              "type": "string",
+              "value": "INC0010081"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        2520
+      ],
+      "notes": "ServiceNow · ServiceNow · incident — Create the native ticket with impact 2 and urgency 2. Priority and SLA are native decisions. The exported 75 percent warning flow is inactive."
+    },
+    {
+      "id": "8cb33639-ac30-5140-934e-ece61482c6a0",
+      "name": "Ticket receipt",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e2d5024-7668-5723-9841-6698ddf1ebe5",
+              "name": "email",
+              "type": "string",
+              "value": "incident_created.html"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        2520
+      ],
+      "notes": "Email · Resend · incident_created.html — After successful creation the backend attempts confirmation. A delivery failure must not create a second incident."
+    },
+    {
+      "id": "ee1b8d5b-f0ed-5a43-b278-cf02911ac680",
+      "name": "Agent resolves",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eae720e3-d38f-5d73-912e-fa24764930e9",
+              "name": "state",
+              "type": "string",
+              "value": "6"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        2520
+      ],
+      "notes": "ServiceNow · Service Operations Workspace — Illustrative continuation. The agent records resolution details and changes incident state to Resolved."
+    },
+    {
+      "id": "676545b3-3f5e-5a7c-b73a-54f8970a2a20",
+      "name": "Resolution rule",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cde4576-ff79-56f5-8b1b-051e934b7b57",
+              "name": "event",
+              "type": "string",
+              "value": "resolution"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        2520
+      ],
+      "notes": "ServiceNow · BR · Incident Resolution Callback — The exported async trigger is state changes to 6. Its script also checks that the current state is 6 or 7 before sending."
+    },
+    {
+      "id": "9f90de91-e2b3-5a7a-8c34-3fdc8c6ccbbc",
+      "name": "Send resolution",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "11588d83-db28-558e-a173-2da39533ecae",
+              "name": "outbound",
+              "type": "string",
+              "value": "resolution"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        2520
+      ],
+      "notes": "ServiceNow · IncidentResolutionCallbackService — sendResolutionCallback dispatches the event with incident reference, caller, time and close notes."
+    },
+    {
+      "id": "04dd841e-4248-5a25-a80a-93ef2d615e04",
+      "name": "Resolution API",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c7bc98a-98da-5c5c-8491-4d8e292c22e2",
+              "name": "hook",
+              "type": "string",
+              "value": "verified"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        2940
+      ],
+      "notes": "FastAPI · api/v1/endpoints/resolution.py — The authenticated /api/v1/servicenow/incident/resolution/callback endpoint delegates to IncidentResolutionService."
+    },
+    {
+      "id": "0399f511-f399-5eb7-9fe2-7776c680cf77",
+      "name": "Match caller",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c415757-2993-5de0-9f99-0dce8bd23e2a",
+              "name": "caller",
+              "type": "string",
+              "value": "matched"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        2940
+      ],
+      "notes": "FastAPI · application/incident/resolution_service.py — Resolve the platform user by ServiceNow caller sys_id. Unknown or ineligible recipients do not receive the update."
+    },
+    {
+      "id": "a2e3e3fd-cee2-5ac6-82b5-4644090159df",
+      "name": "New event?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a9f8ecbd-2847-5d87-bcb4-9327369cba9e",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "duplicate",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        2940
+      ],
+      "notes": "PostgreSQL · IncidentResolutionRepository.register_event — Reserve the event ID. A duplicate already sent does not trigger another email."
+    },
+    {
+      "id": "1cd88bcc-d314-59b3-ae80-272bb2224199",
+      "name": "Persist event",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86376c3d-5a67-5808-8a0f-0984a9bfb421",
+              "name": "event_status",
+              "type": "string",
+              "value": "registered"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        2940
+      ],
+      "notes": "PostgreSQL · IncidentResolutionEvent — Commit the new resolution event before notification. Track the result separately."
+    },
+    {
+      "id": "1bd834cf-34a0-5dba-813d-68d011f48d52",
+      "name": "Resolution mail",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "909f27e7-39c1-59d5-ab3f-ca4539b2781d",
+              "name": "email",
+              "type": "string",
+              "value": "incident_resolution.html"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        2940
+      ],
+      "notes": "Email · Resend · incident_resolution.html — Attempt the resolution email. This differs from the ticket creation message and from native agent notifications."
+    },
+    {
+      "id": "4cf0750c-0a16-5716-857a-504bbe4388ed",
+      "name": "Read history",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ce0f650-d798-55b2-aabd-f99cee1bb4ed",
+              "name": "case",
+              "type": "string",
+              "value": "inventory"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        2940
+      ],
+      "notes": "ServiceNow · infrastructure/servicenow/problem_service.py — Switch to the separate inventory case. Read bounded platform-created records in state 6 or 7, filtered by resolution and closure dates."
+    },
+    {
+      "id": "d8c19977-2a7a-5a7b-bbd0-1b2e3b938bf9",
+      "name": "Deduplicate",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca2cbfc3-cff1-5ca1-a5f1-5a150d2838db",
+              "name": "incident_ids",
+              "type": "string",
+              "value": "INC0010071,INC0010072,INC0010073,INC0010074,INC0010075"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        2940
+      ],
+      "notes": "FastAPI · application/problem/service.py — Merge by sys_id. The five DNS tickets are the evidence subset, not the full later dry-run dataset."
+    },
+    {
+      "id": "20a3434f-10af-5527-b978-3235456143b3",
+      "name": "Group symptoms",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "597bc528-5ecc-5d3b-9acc-489fd85f2b4d",
+              "name": "pattern",
+              "type": "string",
+              "value": "inventory timeouts"
+            },
+            {
+              "id": "bc010122-4216-5f1e-b1dc-355e3fde7147",
+              "name": "evidence_count",
+              "type": "string",
+              "value": "={{ $json.incident_ids.split(',').length.toString() }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        2940
+      ],
+      "notes": "AI & RCA · Recurring pattern detection — Identify recurring inventory timeouts across workers A to E. The later run also included a payment connection-pool incident pattern."
+    },
+    {
+      "id": "db660b3c-9f2c-5af7-84d4-5de484a3afa6",
+      "name": "Root cause",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b55f288b-9e80-5dad-a41f-6db3caf536fb",
+              "name": "cause",
+              "type": "string",
+              "value": "stale DNS"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        2940
+      ],
+      "notes": "AI & RCA · application/problem/rca_evidence.py — The retired endpoint remained in local DNS caches after migration. Flushing the cache was a workaround. TTL review was a proposed fix."
+    },
+    {
+      "id": "cde18f00-dcf0-57eb-91e1-72b6d5f030d7",
+      "name": "Compare cases",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a89b69d5-fe0e-57d3-8efb-7a107579479f",
+              "name": "screening",
+              "type": "string",
+              "value": "checked"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        2940
+      ],
+      "notes": "FastAPI · application/problem/duplicate_detector.py — Check existing links, cause and infrastructure. Blocking conflicts prevent creation. Preserve residual evidence when human confirmation is needed."
+    },
+    {
+      "id": "9bec94d5-b9a7-5a8d-b87c-794449e66b53",
+      "name": "Submit eligible?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4d648199-d3b9-5bcf-88d9-7d71710fa4f9",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "dry-run",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        3360
+      ],
+      "notes": "FastAPI · application/problem/creation_contract.py — The later dry run yields no writes. In the original approved case a qualified candidate may proceed to submission."
+    },
+    {
+      "id": "f7f03d0b-d66b-55ac-8d17-25d40b918bba",
+      "name": "Snapshot",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c312e87c-5b5b-5a8e-8908-47d2a6194f95",
+              "name": "candidate",
+              "type": "string",
+              "value": "pending"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        3360
+      ],
+      "notes": "PostgreSQL · POST /candidates/submit — Store the evidence IDs and immutable snapshot digest for an eligible candidate."
+    },
+    {
+      "id": "dfab19bf-51bf-5870-b3e0-49e633add53c",
+      "name": "Peer review",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "31d855de-ba2e-5f6b-918d-118b45c10440",
+              "name": "reviewer",
+              "type": "string",
+              "value": "independent"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        3360
+      ],
+      "notes": "Workspace & transport · GET /candidates/pending — An authorized second person inspects the exact snapshot and any residual duplicate evidence."
+    },
+    {
+      "id": "5e643406-bdc1-595b-ac56-81688148236d",
+      "name": "Approve run?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb79de81-7993-545b-824a-b20510508208",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "rejected",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        810,
+        3360
+      ],
+      "notes": "FastAPI · application/problem/access_policy.py — Enforce role checks and no self-review. Rejection ends the path before any Problem write."
+    },
+    {
+      "id": "1086821a-7b1c-5e46-b1c3-4abb282b7dc7",
+      "name": "Preflight",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2203fa4b-5491-5efd-87c7-97b410dc1f93",
+              "name": "preflight",
+              "type": "string",
+              "value": "passed"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        3360
+      ],
+      "notes": "FastAPI · application/problem/execution_service.py — Revalidate current evidence and duplicate inventory immediately before execution."
+    },
+    {
+      "id": "f6c59248-a41b-52c3-ae43-89be37b14d63",
+      "name": "Checkpoint",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5ff643c5-4f45-5551-b2d5-f770d8491c22",
+              "name": "execution",
+              "type": "string",
+              "value": "creating"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        3360
+      ],
+      "notes": "PostgreSQL · PostgreSQL · creating — Persist the execution state and correlation reference before attempting the remote create."
+    },
+    {
+      "id": "f32ff766-6393-5ae5-9711-702a06033e3a",
+      "name": "Create Problem",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "38b406c7-9f0c-5cf0-a2a5-83bca4b0c1d9",
+              "name": "correlation",
+              "type": "string",
+              "value": "demo-dns"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        3360
+      ],
+      "notes": "ServiceNow · ServiceNow · problem — The native write may succeed even if its response never reaches the client."
+    },
+    {
+      "id": "ea5ba711-dafb-573b-bcd3-efc83943e022",
+      "name": "Reply received?",
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b7f1dab9-b8cd-5fe2-b1cc-245d48d21b62",
+              "leftValue": "={{ $json.scenario }}",
+              "rightValue": "recovery",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1890,
+        3360
+      ],
+      "notes": "FastAPI · Candidate execution — When the outcome is uncertain, reconcile instead of blindly issuing a second create."
+    },
+    {
+      "id": "5517efb5-69bf-5e5c-8408-602a5a011984",
+      "name": "Reconcile",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d93fc52-8f71-511c-a4ab-94105e0f5d16",
+              "name": "recovery",
+              "type": "string",
+              "value": "one match"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        3360
+      ],
+      "notes": "ServiceNow · Correlation lookup — This branch finds one verified match by correlation ID. Ambiguous results would remain unresolved."
+    },
+    {
+      "id": "5d684462-5be9-5828-b60c-18cbee59edde",
+      "name": "Verify record",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "912a1854-caaa-52fa-8e3a-4a1311461cf3",
+              "name": "problem",
+              "type": "string",
+              "value": "PRB0040003"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        3360
+      ],
+      "notes": "PostgreSQL · PostgreSQL · created — The separate DNS exercise returned PRB0040003. Retain its identity before linking the evidence."
+    },
+    {
+      "id": "2d3aa95a-c3b1-56d3-8102-66557ff6954e",
+      "name": "Link incidents",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "896628df-b8b9-5f10-bfeb-c043d80b4712",
+              "name": "links",
+              "type": "string",
+              "value": "verified"
+            },
+            {
+              "id": "74c2266d-bb02-5f46-addd-8ed2c9159672",
+              "name": "linked_count",
+              "type": "string",
+              "value": "={{ $json.evidence_count }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        3780
+      ],
+      "notes": "ServiceNow · infrastructure/servicenow/incident_link_service.py — Read back each association and checkpoint it. Resume only eligible remaining links after a partial failure."
+    },
+    {
+      "id": "bafe6c7c-9ea1-563a-98a0-2cf11af964bd",
+      "name": "Cause routing",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8827bb99-d378-5f57-9b3b-0a50799591f2",
+              "name": "group",
+              "type": "string",
+              "value": "Network Support"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        3780
+      ],
+      "notes": "FastAPI · application/problem/routing_service.py — The DNS cause indicates Network Support. One eligible member receives assignment. A retry returns already_assigned."
+    },
+    {
+      "id": "9b47b9bc-10fe-580e-b1fb-afceabf50d85",
+      "name": "Close Problem",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01c43cc4-bfc0-5c10-aef8-2193dacd588c",
+              "name": "problem_state",
+              "type": "string",
+              "value": "Closed"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        3780
+      ],
+      "notes": "ServiceNow · PRB0040003 · ServiceNow — Priority 3 followed from impact 2 and urgency 2. The agent documented remediation and closed the PDI exercise."
+    },
+    {
+      "id": "88497112-d060-555b-a957-4d6232a6c07b",
+      "name": "Sign out",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4e3dc3c3-e272-50e6-ab7c-97dd980ec766",
+              "name": "session",
+              "type": "string",
+              "value": "revoked"
+            },
+            {
+              "id": "cc096ae2-09e8-59e4-9aef-66df91e7584d",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $json.problem + ' / ' + $json.linked_count + ' linked / ' + $json.problem_state }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        810,
+        3780
+      ],
+      "notes": "Workspace & transport · POST /api/v1/auth/logout — Revoke the session family and clear tokens and local response history."
+    },
+    {
+      "id": "638eb222-8132-5781-bf14-b70503e40725",
+      "name": "Hook failed",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "59a1001c-f934-5ff0-a40c-2798e06de98f",
+              "name": "callback",
+              "type": "string",
+              "value": "failed"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        3780
+      ],
+      "notes": "ServiceNow · ApprovalRequestService.markCallbackFailed — A failed webhook check prevents a committed approval and decision email. The outbound error is recorded separately from user provisioning."
+    },
+    {
+      "id": "8e65efa2-9794-57a0-9e75-f762391bb8ac",
+      "name": "Replay blocked",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0162ba70-de85-501b-9ec2-84ad6a7cbad3",
+              "name": "result",
+              "type": "string",
+              "value": "already processed"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1350,
+        3780
+      ],
+      "notes": "FastAPI · ApprovalService — Do not rewrite an already processed decision or send another notification."
+    },
+    {
+      "id": "4fced335-5e32-5318-9b04-24cc115f7ba7",
+      "name": "No access",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "905108d8-7e13-5b05-9ad1-cec324359821",
+              "name": "result",
+              "type": "string",
+              "value": "denied"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1620,
+        3780
+      ],
+      "notes": "Workspace & transport · Workspace — Rejection is committed and reported. Incident intake remains unavailable."
+    },
+    {
+      "id": "f414b669-bc5d-5a5c-8c65-c986a24a1457",
+      "name": "Already notified",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9111777a-c8db-52fd-84cf-2ba9860f9875",
+              "name": "result",
+              "type": "string",
+              "value": "deduplicated"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1890,
+        3780
+      ],
+      "notes": "FastAPI · Resolution service — An event previously sent ends this branch without sending another resolution email."
+    },
+    {
+      "id": "3471ca38-a26e-51a5-bb16-2adbcc19027c",
+      "name": "Dry run only",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f62a566c-6b4f-58bf-99ae-7f62edc85f8d",
+              "name": "created",
+              "type": "string",
+              "value": "0"
+            },
+            {
+              "id": "1e13e1ff-235d-5de5-ae44-d072051e486d",
+              "name": "analyzed",
+              "type": "string",
+              "value": "16"
+            },
+            {
+              "id": "c526e7ac-46e4-51a1-8201-fb2b249d5acd",
+              "name": "patterns",
+              "type": "string",
+              "value": "2"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2160,
+        3780
+      ],
+      "notes": "AI & RCA · POST /api/v1/problems/analyze — The later 16-incident run found two patterns requiring review. No ServiceNow Problem was created."
+    },
+    {
+      "id": "95965bcb-1ae9-5eb0-8982-5fd7d75a9f3b",
+      "name": "Review rejected",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d44c40f-f470-5cc6-a86b-ced582f4e77d",
+              "name": "candidate",
+              "type": "string",
+              "value": "rejected"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2430,
+        3780
+      ],
+      "notes": "PostgreSQL · Candidate decision — Persist rejection and stop before the native Problem write."
+    }
+  ],
+  "connections": {
+    "Start demo": {
+      "main": [
+        [
+          {
+            "node": "Scenario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scenario": {
+      "main": [
+        [
+          {
+            "node": "VS Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VS Code": {
+      "main": [
+        [
+          {
+            "node": "Migrate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Migrate": {
+      "main": [
+        [
+          {
+            "node": "FastAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FastAPI": {
+      "main": [
+        [
+          {
+            "node": "ngrok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ngrok": {
+      "main": [
+        [
+          {
+            "node": "Workspace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workspace": {
+      "main": [
+        [
+          {
+            "node": "Register",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register": {
+      "main": [
+        [
+          {
+            "node": "Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Account": {
+      "main": [
+        [
+          {
+            "node": "Verify email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify email": {
+      "main": [
+        [
+          {
+            "node": "Check OTP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check OTP": {
+      "main": [
+        [
+          {
+            "node": "User lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User lookup": {
+      "main": [
+        [
+          {
+            "node": "Sign in",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign in": {
+      "main": [
+        [
+          {
+            "node": "Request access",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request access": {
+      "main": [
+        [
+          {
+            "node": "Create request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create request": {
+      "main": [
+        [
+          {
+            "node": "Save pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save pending": {
+      "main": [
+        [
+          {
+            "node": "Sync request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sync request": {
+      "main": [
+        [
+          {
+            "node": "Insert request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert request": {
+      "main": [
+        [
+          {
+            "node": "Queue event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue event": {
+      "main": [
+        [
+          {
+            "node": "Save reference",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save reference": {
+      "main": [
+        [
+          {
+            "node": "Load queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load queue": {
+      "main": [
+        [
+          {
+            "node": "Review request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review request": {
+      "main": [
+        [
+          {
+            "node": "POST /approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /approval": {
+      "main": [
+        [
+          {
+            "node": "Pending only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pending only": {
+      "main": [
+        [
+          {
+            "node": "Approve?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve?": {
+      "main": [
+        [
+          {
+            "node": "Validate user",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record rejection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate user": {
+      "main": [
+        [
+          {
+            "node": "Map fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map fields": {
+      "main": [
+        [
+          {
+            "node": "Resolve user",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve user": {
+      "main": [
+        [
+          {
+            "node": "Mark approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark approved": {
+      "main": [
+        [
+          {
+            "node": "Approval send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval send": {
+      "main": [
+        [
+          {
+            "node": "REST Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record rejection": {
+      "main": [
+        [
+          {
+            "node": "Async rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Async rule": {
+      "main": [
+        [
+          {
+            "node": "Claim callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim callback": {
+      "main": [
+        [
+          {
+            "node": "Rejection send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rejection send": {
+      "main": [
+        [
+          {
+            "node": "REST Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "REST Message": {
+      "main": [
+        [
+          {
+            "node": "HTTPS tunnel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTPS tunnel": {
+      "main": [
+        [
+          {
+            "node": "Verify hook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify hook?": {
+      "main": [
+        [
+          {
+            "node": "Parse decision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hook failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse decision": {
+      "main": [
+        [
+          {
+            "node": "Lock approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock approval": {
+      "main": [
+        [
+          {
+            "node": "Still pending?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still pending?": {
+      "main": [
+        [
+          {
+            "node": "Grant access?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replay blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grant access?": {
+      "main": [
+        [
+          {
+            "node": "Link identity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save rejection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link identity": {
+      "main": [
+        [
+          {
+            "node": "Commit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save rejection": {
+      "main": [
+        [
+          {
+            "node": "Commit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit": {
+      "main": [
+        [
+          {
+            "node": "Load recipient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load recipient": {
+      "main": [
+        [
+          {
+            "node": "Which email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which email?": {
+      "main": [
+        [
+          {
+            "node": "Access granted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Access denied",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Access granted": {
+      "main": [
+        [
+          {
+            "node": "Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Access denied": {
+      "main": [
+        [
+          {
+            "node": "Accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted?": {
+      "main": [
+        [
+          {
+            "node": "Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log mail error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted": {
+      "main": [
+        [
+          {
+            "node": "Return 2xx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log mail error": {
+      "main": [
+        [
+          {
+            "node": "Return 2xx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return 2xx": {
+      "main": [
+        [
+          {
+            "node": "Record result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record result": {
+      "main": [
+        [
+          {
+            "node": "GET /summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /summary": {
+      "main": [
+        [
+          {
+            "node": "Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Report VPN",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No access",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report VPN": {
+      "main": [
+        [
+          {
+            "node": "Check caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check caller": {
+      "main": [
+        [
+          {
+            "node": "Gemini ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini ready?": {
+      "main": [
+        [
+          {
+            "node": "Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ollama ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "main": [
+        [
+          {
+            "node": "Validate fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama ready?": {
+      "main": [
+        [
+          {
+            "node": "Ollama",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama": {
+      "main": [
+        [
+          {
+            "node": "Validate fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules": {
+      "main": [
+        [
+          {
+            "node": "Validate fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate fields": {
+      "main": [
+        [
+          {
+            "node": "POST /resolve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /resolve": {
+      "main": [
+        [
+          {
+            "node": "Check member",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check member": {
+      "main": [
+        [
+          {
+            "node": "INC0010081",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "INC0010081": {
+      "main": [
+        [
+          {
+            "node": "Ticket receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket receipt": {
+      "main": [
+        [
+          {
+            "node": "Agent resolves",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent resolves": {
+      "main": [
+        [
+          {
+            "node": "Resolution rule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolution rule": {
+      "main": [
+        [
+          {
+            "node": "Send resolution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send resolution": {
+      "main": [
+        [
+          {
+            "node": "Resolution API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolution API": {
+      "main": [
+        [
+          {
+            "node": "Match caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match caller": {
+      "main": [
+        [
+          {
+            "node": "New event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New event?": {
+      "main": [
+        [
+          {
+            "node": "Persist event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already notified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist event": {
+      "main": [
+        [
+          {
+            "node": "Resolution mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolution mail": {
+      "main": [
+        [
+          {
+            "node": "Read history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read history": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Group symptoms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group symptoms": {
+      "main": [
+        [
+          {
+            "node": "Root cause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Root cause": {
+      "main": [
+        [
+          {
+            "node": "Compare cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare cases": {
+      "main": [
+        [
+          {
+            "node": "Submit eligible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit eligible?": {
+      "main": [
+        [
+          {
+            "node": "Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Dry run only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Peer review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Peer review": {
+      "main": [
+        [
+          {
+            "node": "Approve run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve run?": {
+      "main": [
+        [
+          {
+            "node": "Preflight",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preflight": {
+      "main": [
+        [
+          {
+            "node": "Checkpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checkpoint": {
+      "main": [
+        [
+          {
+            "node": "Create Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Problem": {
+      "main": [
+        [
+          {
+            "node": "Reply received?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply received?": {
+      "main": [
+        [
+          {
+            "node": "Verify record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reconcile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile": {
+      "main": [
+        [
+          {
+            "node": "Verify record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify record": {
+      "main": [
+        [
+          {
+            "node": "Link incidents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link incidents": {
+      "main": [
+        [
+          {
+            "node": "Cause routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cause routing": {
+      "main": [
+        [
+          {
+            "node": "Close Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close Problem": {
+      "main": [
+        [
+          {
+            "node": "Sign out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "d3d61c68-74e7-5da4-8a6e-79c9b48330ed",
+  "tags": []
+}
