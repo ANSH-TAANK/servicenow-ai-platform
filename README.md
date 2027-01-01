@@ -1,3 +1,5 @@
+[![CI](https://github.com/ANSH-TAANK/servicenow-ai-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ANSH-TAANK/servicenow-ai-platform/actions/workflows/ci.yml)
+
 <h1 align="center">ServiceNow AI Platform</h1>
 
 <p align="center">
