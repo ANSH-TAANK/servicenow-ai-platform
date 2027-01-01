@@ -74,6 +74,8 @@ The interactive demo supports playback controls, scenario selection, zoom, pan, 
 
 ## ServiceNow AI ITSM workspace
 
+**Docker alternative:** Run the local workspace, FastAPI, PostgreSQL and optional ngrok together using the [Docker Compose setup](#docker-compose-optional).
+
 Report an incident, investigate recurring problems or request access from one local workspace. The UI builds its forms from the running FastAPI server’s OpenAPI schema.
 
 [![Local workspace with the service catalog and incident reporting actions](frontend/preview/home.png)](frontend/README.md)
@@ -1200,6 +1202,30 @@ machine has not been established by this validation snapshot.
 
 <a href="docs/TESTING.md"><img src="https://img.shields.io/badge/Explore%20Testing%20and%20Validation-15803D?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjkiLz48cGF0aCBkPSJtOCAxMiAzIDMgNS02Ii8%2BPC9zdmc%2B&amp;logoColor=white" height="28" alt="Explore Testing"></a>
 
+### Validation snapshot — January 2, 2027
+
+| Validation | Observed result |
+| --- | --- |
+| Backend regression after targeted dependency upgrades | 1,619 passed, 147 subtests passed; one existing deprecation warning |
+| Dependency security audit | Zero known vulnerabilities reported by the pinned Python requirements audit at the time; not a guarantee of future security |
+| Runtime / development separation | 78 runtime and 25 development-only pins; all 103 tested versions preserved |
+| Frontend automated checks | 5 passed, including Docker bridge origin restrictions |
+| GitHub Actions | All three PR #8 checks passed: backend and migrations, frontend tests, Docker Compose smoke test |
+| Live Docker Compose | PostgreSQL, FastAPI, frontend and optional ngrok started together |
+| Live access and incident workflows | Registration, OTP, sign-in, ServiceNow approval, identity mapping, incident creation and both callback-driven emails validated |
+| Callback exposure | Public documentation request rejected (403); approval callback without webhook authentication rejected (401) |
+| Live Docker Problem Management | 17 historical incidents analyzed, two recurring RCA patterns identified; submission and reviewer queue requests succeeded, but no eligible candidate was registered |
+
+Full live Docker candidate approval and execution were not exercised.
+Intermittent malformed Gemini causal-evidence responses caused some RCA
+requests to fail before a later successful attempt; strict evidence validation
+remains intact. Python dependency auditing is separate from container image
+security: unresolved Docker image advisories require remediation before
+production exposure.
+
+See [Testing](docs/TESTING.md), [CI](docs/CI.md) and [Docker](docs/DOCKER.md)
+for reproducible commands and validation scope.
+
 ---
 
 ## Security and reliability
@@ -1261,7 +1287,7 @@ Its current boundaries are documented explicitly:
 - Approval decision email delivery is best-effort. No durable notification outbox, automatic retry queue or guaranteed delivery is implemented.
 - Scheduled autonomous analysis, production deployment and additional
   account-recovery workflows are outside the verified milestone.
-- Dependency audit remediation, startup secret-strength enforcement and full account-enumeration prevention remain follow-up work. Historical credentials must be treated as exposed until confirmed retired or rotated. Do not treat this application-level hardening release as a complete security assessment.
+- Targeted Python dependency audit remediation was completed and regression-tested in January 2027. Startup secret-strength enforcement, full account-enumeration prevention and container-image advisory remediation remain follow-up work. Historical credentials must be treated as exposed until confirmed retired or rotated. Do not treat application-level hardening or a passing dependency audit as a complete security assessment.
 - The native ServiceNow companion application is maintained separately. The local API workspace lives in `frontend/`.
 
 <a href="docs/DESIGN_DECISIONS.md"><img src="https://img.shields.io/badge/Explore%20Design%20Decisions-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiA1Yy0yLTItNi0yLTktMXYxNWMzLTEgNy0xIDkgMSAyLTIgNi0yIDktMVY0Yy0zLTEtNy0xLTkgMXYxNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="28" alt="Explore Design Decisions"></a>
@@ -1347,5 +1373,51 @@ Private environment files are excluded from Git. Only templates are committed.
 See the [Docker setup guide](docs/DOCKER.md) for configuration, startup, validation and cleanup instructions.
 
 The Docker database is separate from the existing local PostgreSQL database.
+
+### One-command Docker startup
+
+For first-time setup, configure the private environment files using the
+[Docker guide](docs/DOCKER.md). The default smoke-test profile requires no
+live ServiceNow, Gemini, Resend or ngrok credentials.
+
+Start the three-service smoke-test stack:
+
+```powershell
+python scripts/init_docker_env.py
+docker compose --env-file .env.docker up -d --build --wait
+```
+
+For a configured live environment, provision the authorized ServiceNow and
+email settings, copy the ngrok template to a private `.env.ngrok` if it does
+not exist, and use the existing authorized HTTPS domain and matching webhook
+key. Keep the original local backend and ngrok agent stopped during the
+Docker callback test.
+
+Start all four services with one command:
+
+```powershell
+docker compose --env-file .env.docker --env-file .env.ngrok --profile live up -d --build --wait
+```
+
+| Docker service | Access |
+| --- | --- |
+| Frontend | [http://127.0.0.1:5178/](http://127.0.0.1:5178/) |
+| FastAPI / Swagger | [http://127.0.0.1:8001/docs](http://127.0.0.1:8001/docs) |
+| PostgreSQL | Internal Compose service; independent persistent database |
+| ngrok (optional live profile) | Existing authorized HTTPS domain; approval and incident-resolution POST callbacks only |
+
+The normal local three-terminal setup remains available. Docker Problem
+Management submitter and reviewer UUIDs must refer to distinct eligible
+Docker database users, not copied UUIDs from the native local database.
+
+Stop the live stack while preserving database data:
+
+```powershell
+docker compose --env-file .env.docker --env-file .env.ngrok --profile live down
+```
+
+Do not use `down -v` unless deliberately deleting the Docker database volume.
+The live setup is for authorized local development, not production deployment.
+See [Docker configuration and validation](docs/DOCKER.md) for details.
 
 ---
