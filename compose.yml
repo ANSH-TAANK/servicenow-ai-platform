@@ -63,5 +63,22 @@ services:
       timeout: 5s
       retries: 6
 
+
+  ngrok:
+    image: ngrok/ngrok:alpine
+    profiles: ["live"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    command:
+      - http
+      - http://backend:8000
+      - --url=${NGROK_URL:-}
+      - --traffic-policy-file=/etc/ngrok-policy.yml
+    volumes:
+      - ./ngrok-policy.yml:/etc/ngrok-policy.yml:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   postgres_data:

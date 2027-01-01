@@ -77,3 +77,76 @@ requirements audit, which reported no known vulnerabilities.
 This setup is intended for local development and demonstration.
 Review and remediate image advisories before production deployment
 or public exposure. No scanner findings have been suppressed.
+
+## Live ServiceNow integration
+
+Configure actual ServiceNow, Gemini, Resend and AI settings in .env.docker.
+Preserve Docker database credentials and JWT secrets.
+
+For host-based Ollama, use http://host.docker.internal:11434.
+
+Copy ngrok.env.example to .env.ngrok if it does not already exist, then configure your actual credentials:
+
+```dotenv
+NGROK_AUTHTOKEN=your_ngrok_authtoken
+NGROK_URL=https://your_existing_ngrok_domain
+```
+
+Use the same authorized callback domain and matching webhook key.
+Stop any conflicting Windows ngrok agent first.
+Only the two POST callback routes are exposed.
+
+### Start all four services
+
+```powershell
+docker compose --env-file .env.docker --env-file .env.ngrok --profile live up -d --build --wait
+```
+
+Frontend: http://127.0.0.1:5178/
+
+Swagger: http://127.0.0.1:8001/docs
+
+### Problem Management authorization
+
+Register, verify and provision two distinct users in the Docker database.
+Retrieve their UUIDs:
+
+```powershell
+docker compose --env-file .env.docker exec db psql -U itsm -d servicenow_ai_docker -c "SELECT id, username, is_verified, is_servicenow_user FROM users;"
+```
+
+Configure .env.docker:
+
+```dotenv
+PROBLEM_AUTHORIZED_INSTANCE_URL=https://your-instance.service-now.com
+PROBLEM_SUBMITTER_USER_IDS=submitter_uuid
+PROBLEM_REVIEWER_USER_IDS=reviewer_uuid
+```
+
+Restart the live stack. Preserve separation of duties.
+The original database user UUIDs are not automatically available in Docker.
+
+### Live validation
+
+Registration, OTP, authentication, ServiceNow approval, identity mapping,
+incident creation, approval callbacks, resolution callbacks and email
+delivery were successfully validated.
+
+RCA analysis, submission requests and reviewer queue access were validated.
+No eligible candidates were registered, so live candidate approval and
+execution remain unverified in Docker.
+
+Experimental Gemini causal evidence extraction can intermittently reject
+invalid provider responses. Strict evidence validation remains enabled.
+
+### Stop all services
+
+```powershell
+docker compose --env-file .env.docker --env-file .env.ngrok --profile live down
+```
+
+The PostgreSQL volume is preserved. Avoid down -v unless deliberately
+deleting Docker database data.
+
+Keep .env.docker and .env.ngrok private and excluded from Git.
+This configuration is intended for local development testing.

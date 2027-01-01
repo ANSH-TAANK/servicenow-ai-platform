@@ -1,0 +1,5 @@
+on_http_request:
+  - expressions:
+      - "req.method != 'POST' || !(req.url.path in ['/api/v1/servicenow/callback', '/api/v1/servicenow/incident/resolution/callback'])"
+    actions:
+      - type: deny
