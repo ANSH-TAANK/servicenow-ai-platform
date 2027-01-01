@@ -1331,7 +1331,7 @@ Developed by **Ansh Taank**.
 
 ## Docker Compose (optional)
 
-Run the frontend, FastAPI backend and PostgreSQL together in an isolated local environment.
+Run the frontend, FastAPI backend and PostgreSQL together in an isolated local environment. Optional ngrok integration enables live ServiceNow callbacks.
 
 See the [Docker setup guide](docs/DOCKER.md) for configuration, startup, validation and cleanup instructions.
 
