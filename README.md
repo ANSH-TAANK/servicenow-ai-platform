@@ -1182,7 +1182,7 @@ python -m pip check
 | Focused security/JWT/OTP regression | 26 passed in 3.81 seconds (included in full suite) |
 | Problem routing suite | 35 passed, included in the full suite (23 Dec) |
 | Approval decision email suite | 12 passed in 0.37 seconds, included in full suite (24 Dec) |
-| Alembic migration head | `c84a21e9b6d7` (head; verified security upgrade) |
+| Alembic migration head | `b7e1c2d3f4a5` (head; verified fresh and existing database upgrades, no schema drift) |
 | Dependency consistency | No broken requirements found (23 Dec) |
 | Requirements pins | Unchanged during security hardening; advisory remediation deferred |
 | Dependency vulnerability audit | 97 reported entries across 10 packages (including duplicate advisory entries); upgrades deferred |

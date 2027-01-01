@@ -273,7 +273,7 @@ python -m alembic current
 python -m alembic heads
 ```
 
-The verified security migration head is `c84a21e9b6d7 (head)`. Upgrade from v0.3.0 to add the persistent rate-limit and revocable authentication-session tables without replacing existing identity or Problem records. For an existing installation, stop the app, back up the intended database, apply migrations, restart, and sign in again. Old JWTs without a stored session are no longer accepted.
+The verified migration head is `b7e1c2d3f4a5 (head)`. Upgrade from v0.3.0 to add the persistent rate-limit and revocable authentication-session tables without replacing existing identity or Problem records. The latest corrective migration ensures that `users.is_verified` exists on fresh installations and preserves existing verification values. For an existing installation, stop the app, back up the intended database, apply migrations, restart, and sign in again. Old JWTs without a stored session are no longer accepted.
 
 ```mermaid
 flowchart LR
@@ -282,10 +282,11 @@ flowchart LR
     Candidate --> Links["5ad72112d5e6<br/>Incident-link checkpoints"]
     Links --> Limits["71f4a93c2b80<br/>Persistent rate limits"]
     Limits --> Sessions["c84a21e9b6d7<br/>Revocable auth sessions"]
+    Sessions --> Verification["b7e1c2d3f4a5<br/>User verification column"]
     classDef base fill:#DBEAFE,stroke:#2563EB,color:#172554,stroke-width:2px
     classDef recent fill:#D1FAE5,stroke:#059669,color:#064E3B,stroke-width:2px
     class Base,Events base
-    class Candidate,Links,Limits,Sessions recent
+    class Candidate,Links,Limits,Sessions,Verification recent
 ```
 
 Diagram is a conceptual progression, not a complete revision graph. Use [alembic/versions](../alembic/versions/) and Alembic history for exact parent revision relationships.

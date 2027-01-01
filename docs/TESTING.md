@@ -59,7 +59,7 @@ Latest full regression run: **25 December 2026**, after removing 28 empty placeh
 | Focused session/enumeration/OTP/JWT tests | **26 passed**, 3.81 seconds (included in total) |
 | Python | 3.11.4 |
 | Pytest | 9.1.1 |
-| PostgreSQL migration (security upgrade) | c84a21e9b6d7 (head) |
+| PostgreSQL migration (fresh and existing database upgrades) | b7e1c2d3f4a5 (head); Alembic check clean |
 | Dependency check (23 Dec) | No broken requirements found |
 | Requirements comparison | Unchanged in the security branch |
 | Dependency audit | 97 reported advisory entries across 10 packages; duplicate entries present, remediation deferred |
@@ -84,6 +84,8 @@ from December 23–25, 2026, with local paths omitted:
 ```text
 c84a21e9b6d7 (head)
 ```
+
+The current migration head was subsequently verified as `b7e1c2d3f4a5` on 1 January 2027.
 
 The 35 focused routing cases, 12 focused approval decision email tests and 26 focused session/enumeration/OTP/JWT tests are included in the 1,619-test regression result,
 not added to it. Subtests are reported separately by the runner. Timings are

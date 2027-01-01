@@ -279,7 +279,7 @@ Repository locking and conditional state transitions coordinate approved executi
 the external write is not part of a PostgreSQL transaction. Durable recovery
 records therefore matter as much as the local transaction itself.
 
-The incident-link checkpoint revision is [`5ad72112d5e6`](../alembic/versions/5ad72112d5e6_add_incident_link_checkpoints.py). The security upgrade adds [`71f4a93c2b80`](../alembic/versions/71f4a93c2b80_add_security_rate_limits.py) and [`c84a21e9b6d7`](../alembic/versions/c84a21e9b6d7_add_auth_sessions.py), the verified current head.
+The incident-link checkpoint revision is [`5ad72112d5e6`](../alembic/versions/5ad72112d5e6_add_incident_link_checkpoints.py). The security upgrade adds [`71f4a93c2b80`](../alembic/versions/71f4a93c2b80_add_security_rate_limits.py) and [`c84a21e9b6d7`](../alembic/versions/c84a21e9b6d7_add_auth_sessions.py). The verified current head, [`b7e1c2d3f4a5`](../alembic/versions/b7e1c2d3f4a5_add_is_verified_to_users.py), ensures that `users.is_verified` exists on fresh installations while preserving existing verification values.
 See [Testing](TESTING.md) for validation and transaction isolation.
 
 ---
