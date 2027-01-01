@@ -54,6 +54,24 @@
 
 ---
 
+## ServiceNow AI ITSM workspace
+
+Report an incident, investigate recurring problems or request access from one local workspace. The UI builds its forms from the running FastAPI server’s OpenAPI schema.
+
+[![Local workspace with the service catalog and incident reporting actions](frontend/preview/home.png)](frontend/README.md)
+
+**Try it locally.** Start the backend using [Getting started](#getting-started). With Node.js 20 or newer, open a second terminal in the repository root and run the following command.
+
+```sh
+node frontend/server.mjs
+```
+
+Open [the workspace](http://127.0.0.1:5177). Choose **Tools → System health** for a read-only check. The UI uses the local API on port 8000. Actions such as submitting an incident can change real records.
+
+[Workspace guide](frontend/README.md) · [API explorer](frontend/preview/explorer.png) · [Request history](frontend/preview/history.png) · [Mobile view](frontend/preview/mobile.png)
+
+---
+
 ## Documentation navigator
 
 Explore the platform through seven interconnected technical guides,
@@ -1180,8 +1198,7 @@ Its current boundaries are documented explicitly:
 - Scheduled autonomous analysis, production deployment and additional
   account-recovery workflows are outside the verified milestone.
 - Dependency audit remediation, startup secret-strength enforcement and full account-enumeration prevention remain follow-up work. Historical credentials must be treated as exposed until confirmed retired or rotated. Do not treat this application-level hardening release as a complete security assessment.
-- The companion ServiceNow frontend is maintained separately from
-  this backend repository.
+- The native ServiceNow companion application is maintained separately. The local API workspace lives in `frontend/`.
 
 <a href="docs/DESIGN_DECISIONS.md"><img src="https://img.shields.io/badge/Explore%20Design%20Decisions-475569?style=flat&amp;logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiA1Yy0yLTItNi0yLTktMXYxNWMzLTEgNy0xIDkgMSAyLTIgNi0yIDktMVY0Yy0zLTEtNy0xLTkgMXYxNSIvPjwvc3ZnPg%3D%3D&amp;logoColor=white" height="28" alt="Explore Design Decisions"></a>
 
@@ -1222,7 +1239,7 @@ The platform consists of two separately maintained codebases.
 
 | Repository | Responsibility | Source |
 | :--- | :--- | :--- |
-| ServiceNow AI Platform | FastAPI backend, AI orchestration, identity management, approvals, Incident Management and Problem Management | <a href="https://github.com/ANSH-TAANK/servicenow-ai-platform"><img src="https://img.shields.io/badge/GitHub-24292F?style=flat&amp;logo=github&amp;logoColor=white" height="26" alt="GitHub"></a> |
+| ServiceNow AI Platform | FastAPI backend, local API workspace, AI orchestration, identity management, approvals, Incident Management and Problem Management | <a href="https://github.com/ANSH-TAANK/servicenow-ai-platform"><img src="https://img.shields.io/badge/GitHub-24292F?style=flat&amp;logo=github&amp;logoColor=white" height="26" alt="GitHub"></a> |
 | ServiceNow Companion Application | Native ServiceNow application, enterprise approval workflows, operational dashboards and platform integrations | <a href="https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/"><img src="https://img.shields.io/badge/GitLab%20Snapshot-C2410C?style=flat&amp;logo=gitlab&amp;logoColor=white" height="26" alt="GitLab Snapshot"></a> |
 
 The backend and ServiceNow companion application are maintained

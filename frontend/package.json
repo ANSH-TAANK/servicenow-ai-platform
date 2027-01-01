@@ -1,0 +1,9 @@
+{
+  "name": "servicenow-ai-workspace",
+  "version": "0.7.0",
+  "private": true,
+  "description": "Local standalone API workspace for the ServiceNow AI ITSM Platform",
+  "type": "module",
+  "scripts": {"start": "node server.mjs", "test": "node --test test.mjs"},
+  "engines": {"node": ">=20"}
+}
