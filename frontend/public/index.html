@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ServiceNow AI ITSM Platform</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+<header class="top">
+  <button id="menu-toggle" class="icon-btn mobile" aria-label="Toggle navigation"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+<button id="home" aria-label="ServiceNow AI ITSM Platform home"><img src="/mark.svg" width="32" height="32" alt="">ServiceNow AI ITSM Platform</button>
+<div id="sidebar"><nav id="nav"></nav><nav id="tools-nav"></nav></div>
+<div class="end"><span id="connection-badge"></span><button id="session-btn">Sign in</button></div>
+<div hidden><input id="global-search"><button id="refresh"></button><span id="backend-label"></span></div></header>
+<main id="main" tabindex="-1"><div id="content"></div></main>
+</div>
+<dialog id="session-dialog"><div id="session-content"></div></dialog>
+<dialog id="confirm-dialog"><form method="dialog"><h2>Run this operation?</h2><p>This sends an actual request to your configured backend. It may create or change records, send notifications, or invoke an AI provider.</p><p id="confirm-route" class="mono"></p><div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" value="run">Run request</button></div></form></dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+<script type="module" src="/app.js"></script>
+</body></html>
