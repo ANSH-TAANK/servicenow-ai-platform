@@ -1279,17 +1279,19 @@ docs/
 </p>
 
 ---
-## Related repositories
+## Project components
 
-The platform consists of two separately maintained codebases.
+The project provides the backend and local ITSM workspace in this repository, with a separate native ServiceNow application installation package.
 
-| Repository | Responsibility | Source |
+| Component | Responsibility | Availability |
 | :--- | :--- | :--- |
 | ServiceNow AI Platform | FastAPI backend, local API workspace, AI orchestration, identity management, approvals, Incident Management and Problem Management | <a href="https://github.com/ANSH-TAANK/servicenow-ai-platform"><img src="https://img.shields.io/badge/GitHub-24292F?style=flat&amp;logo=github&amp;logoColor=white" height="26" alt="GitHub"></a> |
-| ServiceNow Companion Application | Native ServiceNow application, enterprise approval workflows, operational dashboards and platform integrations | <a href="https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/"><img src="https://img.shields.io/badge/GitLab%20Snapshot-C2410C?style=flat&amp;logo=gitlab&amp;logoColor=white" height="26" alt="GitLab Snapshot"></a> |
+| ServiceNow Companion Application | Native ServiceNow application, enterprise approval workflows, operational dashboards and platform integrations | <a href="https://github.com/ANSH-TAANK/servicenow-ai-platform/releases/tag/servicenow-preview-2026-12-31"><img src="https://img.shields.io/badge/Installation%20Package-007F73?style=flat&amp;logo=github&amp;logoColor=white" height="26" alt="Installation package"></a> |
 
-The backend and ServiceNow companion application are maintained
-separately and communicate through REST integrations.
+The native companion application is installed inside ServiceNow and communicates
+with the FastAPI backend through REST integrations. Download its installation
+preview from the release above and follow the included installation guide.
+Fresh-instance validation is pending.
 
 ---
 
@@ -1302,10 +1304,6 @@ Developed by **Ansh Taank**.
 <p align="center">
   <a href="https://github.com/ANSH-TAANK">
     <img src="https://img.shields.io/badge/GitHub-24292F?style=flat&logo=github&logoColor=white" height="30" alt="GitHub">
-  </a>
-  &nbsp;
-  <a href="https://gitlab.com/ANSH-TAANK">
-    <img src="https://img.shields.io/badge/GitLab-C2410C?style=flat&logo=gitlab&logoColor=white" height="30" alt="GitLab">
   </a>
   &nbsp;
   <a href="https://www.linkedin.com/in/ansh-taank/">

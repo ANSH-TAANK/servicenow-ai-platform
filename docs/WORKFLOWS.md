@@ -891,9 +891,11 @@ December 24, 2026. The dashboard and selected-period analytics need not have
 identical populations or denominators. Stage drop-off may reflect a rejected
 or incomplete request rather than an infrastructure failure.
 
-The companion frontend implementation is not part of this Python repository.
-See the [pinned ServiceNow companion source snapshot](https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/)
-for its separate application code.
+The native ServiceNow dashboard runs within the ServiceNow companion application.
+See the [companion installation preview](https://github.com/ANSH-TAANK/servicenow-ai-platform/releases/tag/servicenow-preview-2026-12-31)
+for the update set, installation instructions and demonstration data.
+The repository also includes a separate [local ITSM workspace](../frontend/README.md)
+for interacting with the FastAPI backend.
 
 ---
 

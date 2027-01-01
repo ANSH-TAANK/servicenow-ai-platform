@@ -347,11 +347,12 @@ The backend is not a ServiceNow application installer. The companion
 scoped application and PDI administration setup must be configured
 independently.
 
-The separately maintained companion source is referenced at the following
-pinned GitLab snapshot. Verify its accessibility, branch and deployed
-application configuration before using it for a new instance.
+The native companion application is available through the installation preview
+on GitHub. Download the package, extract it and follow its included
+`docs/INSTALLATION.md` in an authorized development instance. Fresh-instance
+validation is pending.
 
-<a href="https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/"><img src="https://img.shields.io/badge/ServiceNow%20companion%20source%20snapshot-C2410C?style=flat&amp;logo=gitlab&amp;logoColor=white" height="28" alt="ServiceNow companion source snapshot"></a>
+<a href="https://github.com/ANSH-TAANK/servicenow-ai-platform/releases/tag/servicenow-preview-2026-12-31"><img src="https://img.shields.io/badge/Installation%20Package-007F73?style=flat&amp;logo=github&amp;logoColor=white" height="28" alt="Installation package"></a>
 
 ### Required integration checklist
 
@@ -369,7 +370,7 @@ application configuration before using it for a new instance.
 - [ ] `PROBLEM_AUTHORIZED_INSTANCE_URL` matches the configured normalized HTTPS instance URL. Blank/mismatched authorization denies Problem access.
 - [ ] Native agents responsible for confirmation and resolution receive only the necessary Problem Management permissions.
 
-The routing adapter calls the scoped resource declared in [endpoints.py](../app/infrastructure/servicenow/endpoints.py). The instance credentials and private deployment configuration are deliberately not included in this public documentation. The GitLab link above identifies a source snapshot, not a verified installation bundle.
+The routing adapter calls the scoped resource declared in [endpoints.py](../app/infrastructure/servicenow/endpoints.py). The instance credentials and private deployment configuration are deliberately not included in this public documentation. The installation preview above contains sanitized configuration and demonstration data. Review the installation guide and validate the imported configuration before use.
 
 ### Configured assignment groups and managers
 

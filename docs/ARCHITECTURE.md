@@ -79,11 +79,13 @@ flowchart LR
 
 The Python repository is a single modular backend, not a distributed microservice deployment.
 The companion ServiceNow SDK application is separate from it. It provides the
-approval and dashboard experience within ServiceNow; Swagger UI and HTTP clients
-are entry points for this backend's APIs.
+approval and dashboard experience within ServiceNow. The local ITSM workspace
+in [frontend/](../frontend/README.md), Swagger UI and HTTP clients provide entry
+points to the backend's APIs.
 
-Companion source: [ServiceNow application snapshot on GitLab](https://gitlab.com/ANSH-TAANK/servicenow-ai-platform/-/tree/01b6864d7d8fa5c9b850563d9bf8e9bdd734ddd9/).
-This is a pinned source reference, not a deployment or synchronization guarantee.
+Companion installation: [ServiceNow application installation preview](https://github.com/ANSH-TAANK/servicenow-ai-platform/releases/tag/servicenow-preview-2026-12-31).
+The release includes an update set, configuration, sample data and installation
+instructions. Fresh-instance deployment has not yet been validated.
 
 ### System-of-record boundaries
 
