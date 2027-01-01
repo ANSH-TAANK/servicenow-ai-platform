@@ -1183,9 +1183,9 @@ python -m pip check
 | Problem routing suite | 35 passed, included in the full suite (23 Dec) |
 | Approval decision email suite | 12 passed in 0.37 seconds, included in full suite (24 Dec) |
 | Alembic migration head | `b7e1c2d3f4a5` (head; verified fresh and existing database upgrades, no schema drift) |
-| Dependency consistency | No broken requirements found (23 Dec) |
-| Requirements pins | Unchanged during security hardening; advisory remediation deferred |
-| Dependency vulnerability audit | 97 reported entries across 10 packages (including duplicate advisory entries); upgrades deferred |
+| Dependency consistency | No broken requirements found after dependency upgrades |
+| Requirements pins | 12 targeted dependency version updates, validated by the full regression suite |
+| Dependency vulnerability audit | 0 known vulnerabilities reported by pip-audit for pinned requirements (1-2 Jan 2027); previously 97 reported entries |
 | ServiceNow integration | PDI Problem lifecycle and approval/rejection email demonstrations completed |
 
 One Starlette/httpx TestClient deprecation warning remained.
