@@ -60,9 +60,10 @@ Latest full regression run: **25 December 2026**, after removing 28 empty placeh
 | Python | 3.11.4 |
 | Pytest | 9.1.1 |
 | PostgreSQL migration (fresh and existing database upgrades) | b7e1c2d3f4a5 (head); Alembic check clean |
-| Dependency check (23 Dec) | No broken requirements found |
-| Requirements comparison | Unchanged in the security branch |
-| Dependency audit | 97 reported advisory entries across 10 packages; duplicate entries present, remediation deferred |
+| Dependency check after upgrades | No broken requirements found |
+| Requirements comparison | 12 targeted dependency version updates |
+| Dependency audit | 0 known vulnerabilities reported by pip-audit for pinned requirements (1-2 Jan 2027); previously 97 reported entries |
+| Dependency upgrade regression (2 Jan 2027) | 1,619 tests and 147 subtests passed in 18.05 seconds; one existing deprecation warning |
 | Remaining warning | One Starlette/httpx TestClient deprecation warning |
 | Test runner environment | Windows, virtual environment; pytest-asyncio, AnyIO and pytest-cov plugins |
 
