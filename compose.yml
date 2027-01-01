@@ -1,0 +1,67 @@
+name: itsm-docker
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: servicenow_ai_docker
+      POSTGRES_USER: itsm
+      POSTGRES_PASSWORD: ${DOCKER_DB_PASSWORD:?Run python scripts/init_docker_env.py and use --env-file .env.docker}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "itsm", "-d", "servicenow_ai_docker"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env.docker
+    environment:
+      ENV_FILE: /app/.env.disabled
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: servicenow_ai_docker
+      DB_USERNAME: itsm
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Run python scripts/init_docker_env.py and use --env-file .env.docker}
+    command:
+      - /bin/sh
+      - -c
+      - python -m alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).status == 200"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      ITSM_DOCKER_MODE: "1"
+      UI_PORT: "5178"
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:5178:5178"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5178/bridge/api/v1/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  postgres_data:

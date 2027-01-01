@@ -149,3 +149,36 @@ test('sessions, redacted history, retry and logout', async () => {
     ctx,
   );
 });
+
+test('Docker mode pins the backend origin and keeps local browser restrictions', { timeout: 10000 }, async (t) => {
+  const spare = http.createServer();
+  const uiPort = await listen(spare);
+  await new Promise((ok) => spare.close(ok));
+  const child = spawn(process.execPath, ['server.mjs'], {
+    cwd: new URL('.', import.meta.url),
+    env: { ...process.env, ITSM_DOCKER_MODE: '1', UI_PORT: String(uiPort), BACKEND_URL: 'http://backend:8000' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  t.after(() => child.kill());
+  await once(child.stdout, 'data');
+  const url = 'http://127.0.0.1:' + uiPort;
+  const config = await fetch(url + '/workspace/config').then((r) => r.json());
+  assert.equal(config.backend, 'http://backend:8000');
+  assert.equal((await fetch(url + '/workspace/config', { headers: { Origin: 'https://external.test' } })).status, 403);
+  assert.equal((await fetch(url + '/bridge//example.com/')).status, 400);
+});
+
+test('non-loopback backend is rejected without Docker mode; Docker mode rejects arbitrary origins', { timeout: 10000 }, async () => {
+  for (const [mode, backend] of [['0', 'http://backend:8000'], ['1', 'http://example.invalid:8000']]) {
+    const child = spawn(process.execPath, ['server.mjs'], {
+      cwd: new URL('.', import.meta.url),
+      env: { ...process.env, ITSM_DOCKER_MODE: mode, BACKEND_URL: backend },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stderr = '';
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    const [code] = await once(child, 'close');
+    assert.notEqual(code, 0);
+    assert.match(stderr, /BACKEND_URL must be a loopback origin|Docker mode requires BACKEND_URL/);
+  }
+});
